@@ -12,7 +12,7 @@
 <link href="/fonts/fonts.css" rel="stylesheet">
 <link rel="icon" href="/marca/solflag-icono.svg?v=1" type="image/svg+xml"><link rel="icon" href="/marca/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/marca/app-180.png"><link rel="manifest" href="/en/manifest.webmanifest"><meta name="theme-color" content="#05040d"><meta name="apple-mobile-web-app-title" content="SolFlag">
 <style>
-/* «Dónde cotiza · todos» (maqueta aprobada el 13/11: maquetas\web\donde-cotiza-todos.html).
+/* “Dónde cotiza · todos” (maqueta aprobada el 13/11: maquetas\web\donde-cotiza-todos.html).
    Datos en vivo: https://api.solflag.com/api/cotiza/<mint> (tools/api/cotiza.js) y el coste en la cadena con Jupiter.
    ?t=<mint> el token · ?r=1 riesgo alto · ?r=0 lo abre el análisis y no es riesgo alto. Sin r (Google, un enlace
    copiado a mano) no hay botones para ir a comprar; tampoco si al lanzarse lo apuntamos en rojo, naranja o riesgo alto (nivel de la API) */
@@ -157,8 +157,8 @@ tbody tr[data-m]{cursor:pointer}
     <label><input type="checkbox" id="noId"> No ID (or up to a limit)</label>
   </div>
   <div class="card" id="tbl"><p class="load">Loading…</p></div>
-  <p class="fine"><b>How it is worked out.</b> On-chain, the Jupiter quote already includes each pool fee; your app fee is not included. On an exchange: spread of its cheapest pair + fee to buy + fee to sell, at the standard tier and without token discounts. Withdrawal fees to your wallet are not included. «Up to a limit»: you can trade and withdraw without ID up to that amount per day, according to its website. Fees, ID and MiCA checked by hand on <span id="rev"></span>. Volume is self-reported by each exchange.</p>
-  <p class="fine">The «Go» buttons take you straight to the pair on each venue. SolFlag is not paid by any of them and the order never depends on that. This is information, not a recommendation to buy. Pools: DexScreener · Exchanges: <a href="https://www.coingecko.com/" target="_blank" rel="noopener">Powered by CoinGecko</a></p>
+  <p class="fine"><b>How it is worked out.</b> The order is only by what it costs to buy and sell: it is not a recommendation. On-chain, the Jupiter quote already includes each pool fee; your app fee is not included. On an exchange: spread of its cheapest pair + fee to buy + fee to sell, at the standard tier and without token discounts. Withdrawal fees to your wallet are not included. “Up to a limit”: you can trade and withdraw without ID up to that amount per day, according to its website. Fees, ID and MiCA checked by hand on <span id="rev"></span>. Volume is self-reported by each exchange.</p>
+  <p class="fine">The “Go” buttons take you straight to the pair on each venue. SolFlag is not paid by any of them and the order never depends on that. This is information, not a recommendation to buy. Pools: DexScreener · Exchanges: <a href="https://www.coingecko.com/" target="_blank" rel="noopener">Powered by CoinGecko</a></p>
 </section>
 </div>
 <footer class="wrap">
@@ -166,11 +166,16 @@ tbody tr[data-m]{cursor:pointer}
   <a href="/en/">Scanner</a>
   <a href="/en/ecosystem/">Ecosystem</a>
   <a href="/en/stocks/">Stocks</a>
+  <a href="/en/blog/">Blog</a>
   <a href="/en/accuracy/">Data and accuracy</a>
   <a href="/en/how-it-works/">How it works</a>
+  <a href="/en/guides/">Guides</a>
+  <a href="https://token.solflag.com/en/">Token pages</a>
   <a href="/en/privacy/">Privacy</a>
   <a href="/en/terms/">Terms</a>
   <a href="/en/support/" style="color:#ffb4c8">♥ Support SolFlag</a>
+  <a href="https://x.com/solflagTeam" target="_blank" rel="noopener">X @solflagTeam</a>
+  <a href="https://github.com/panpontomate/solana-risk-engine" target="_blank" rel="noopener">Open source</a>
   <a href="mailto:solflag.team@gmail.com">solflag.team@gmail.com</a>
   <p>Pools: DexScreener. Exchanges: CoinGecko. On-chain cost: Jupiter. SolFlag is a guidance tool, not financial advice.</p>
 </footer>

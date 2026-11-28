@@ -63,7 +63,8 @@ test("token: who is behind it with their history (without this launch) and its f
 
 test("bad requests: not an address, unknown token, wrong path or method", async () => {
   assert.equal((await get("/api/wallet/<script>")).status, 400);
-  assert.equal((await get("/api/token/" + "Nope1111111111111111111111111111111")).status, 404);
+  const nope = await get("/api/token/" + "Nope1111111111111111111111111111111");
+  assert.equal(nope.status, 200); assert.equal(nope.body.found, false);
   assert.equal((await get("/api/other/" + A)).status, 404);
   assert.equal((await get("/api/wallet/" + A, "POST")).status, 405);
   assert.equal((await get("/api/visto/" + A)).status, 404);           // visto is only POST

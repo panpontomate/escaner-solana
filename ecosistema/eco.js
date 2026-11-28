@@ -8,7 +8,7 @@
   const dec = (n, d) => n.toFixed(d).replace(".", EN ? "." : ",");
   const fm = (n) => n == null ? "—" : EN
     ? (n >= 1e9 ? "$" + dec(n / 1e9, 1) + "B" : n >= 1e6 ? "$" + dec(n / 1e6, 1) + "M" : "$" + Math.round(n / 1e3) + "k")
-    : (n >= 1e9 ? dec(n / 1e9, 1) + " B$" : n >= 1e6 ? dec(n / 1e6, 1) + " M$" : Math.round(n / 1e3) + " k$");
+    : (n >= 1e9 ? dec(n / 1e9, 1) + " mil M$" : n >= 1e6 ? dec(n / 1e6, 1) + " M$" : Math.round(n / 1e3) + " k$");
   const fp = (p) => "$" + (p >= 1 ? dec(p, 2) : p >= 0.01 ? dec(p, 4) : p.toPrecision(3).replace(".", EN ? "." : ","));
   const sp = EN ? "" : " ";
   const pc1 = (x) => x == null || Math.abs(x) < 0.0005 ? "" : (x > 0 ? "+" : "") + dec(x * 100, 1) + sp + "%";
@@ -86,9 +86,9 @@
   function cabecera() {
     const rs = deAp();
     $("#aps").innerHTML = ["Todos", ...AP.map((a) => a[0])].map((a) => {
-      // Activos tokenizados: lo que enseña la vista completa (activos, dólares y otros activos reales), cuando ya ha cargado
-      const rwaFilas = D.rows.filter((r) => r.ap === "Activos tokenizados").length;
-      const n = a === "Todos" ? D.rows.length + (nRwa != null ? nRwa - rwaFilas : 0) : a === "Activos tokenizados" && nRwa != null ? nRwa : D.rows.filter((r) => r.ap === a).length;
+      // Activos tokenizados: lo que enseña la vista completa (activos, dólares y otros activos reales), cuando ya ha cargado.
+      // 28/11: «Todos» cuenta lo mismo que enseña su tabla (antes sumaba los 110 activos de la lista de Activos tokenizados: 276 frente a 176)
+      const n = a === "Todos" ? D.rows.length : a === "Activos tokenizados" && nRwa != null ? nRwa : D.rows.filter((r) => r.ap === a).length;
       return n ? `<button class="${a === ap ? "on" : ""}" data-a="${esc(a)}">${esc(a === "Todos" ? T.todos : apNom(a))}<em>${n}</em></button>` : "";
     }).join("");
     const d = AP.find((a) => a[0] === ap);
@@ -656,7 +656,7 @@
     meme: (n) => `of the ${n} new tokens we saw being born were dead after 24 h.`,
     rwa: (c) => `in stablecoins on Solana (${c} vs the previous month). Plus tokenized stocks and funds.`,
     defi: (n) => `Of every $100 Solana DeFi charges, ${n} go to Pump.fun and Jupiter.`, de100: (n) => `${n} of 100`,
-    juegos: (c, m, t) => `people traded the 3 most valuable game tokens in 24 h. ${c}, which charges ${m} a month, had ${t}.`,
+    juegos: (c, m, t) => `people traded the 3 most valuable game tokens in 24 h. By contrast, ${c}, which charges ${m} a month, had ${t}.`,
     ia: "AI tokens show no public code or haven't touched it in over 6 months.", de: (a, b) => `${a} of ${b}`,
     apps: (s, n) => `more is what trading apps charge vs Telegram bots. And ${s} of ${n} have no token.`,
     otros: (p) => `is how many times Render's token is worth what it earns in a year, even though it returns ${p}% to the token.`,
@@ -669,7 +669,7 @@
     meme: (n) => `de los ${n} tokens nuevos que vimos nacer estaban muertos a las 24 h.`,
     rwa: (c) => `en stablecoins en Solana (${c} frente al mes anterior). Además, acciones y fondos tokenizados.`,
     defi: (n) => `De cada 100 $ que cobra la DeFi de Solana, ${n} se los llevan Pump.fun y Jupiter.`, de100: (n) => `${n} de 100`,
-    juegos: (c, m, t) => `personas movieron en 24 h los 3 tokens de juegos que más valen. ${c}, que cobra ${m} al mes, tuvo ${t}.`,
+    juegos: (c, m, t) => `personas movieron en 24 h los 3 tokens de juegos que más valen. En cambio, ${c}, que cobra ${m} al mes, tuvo ${t}.`,
     ia: "tokens de IA no enseñan código público o lo tienen parado hace más de 6 meses.", de: (a, b) => `${a} de ${b}`,
     apps: (s, n) => `cobran las apps de trading frente a los bots de Telegram. Y ${s} de ${n} no tienen token.`,
     otros: (p) => `vale el token de Render lo que ingresa en un año, aunque devuelve al token el ${p} %.`,
@@ -708,8 +708,11 @@
       B.push({ a: "Apps y bots", big: v >= 2 ? v + "×" : "", txt: v >= 2 ? TD.apps(l.filter((r) => !r.tok).length, l.length) : "", th: [TD.th.cobra, TD.th.tok], rs: top(l),
         c: (r) => [`${fmv(r.m)}${cambioV(r)}`, r.cad ? `<span class="mz-na">${V.tokEn} ${esc(r.cad)}</span>` : r.tok ? `<b class="td-sy">${esc(r.sym)}</b>` : sinV] }); }
     { const l = de("Otros"), rn = l.find((r) => /^Render Network/.test(r.n)), ok = rn && rn.vx && rn.h30 && rn.ing;
-      B.push({ a: "Otros", big: ok ? num(rn.vx) + "×" : "", txt: ok ? TD.otros(Math.round(rn.h30 / rn.ing * 100)) : "", th: [TD.th.cobra, TD.th.dev], rs: top(l),
-        c: (r) => [`${fmv(r.m)}${cambioV(r)}`, r.h30 ? fm(r.h30) : `<span class="mz-na">—</span>`] }); }
+      B.push({ a: "Otros", big: ok ? num(rn.vx) + "×" : "", txt: ok ? TD.otros(Math.round(rn.h30 / rn.ing * 100)) : "", th: [TD.th.cobra, TD.th.dev],
+        // 28/11: en Otros unos se miden por comisiones y otros (DePIN como Grass) por lo que vale el token: bajo «Cobra» solo van
+        // las comisiones, y los mayores se eligen por lo que cobran (antes salía Grass con su valor, 255 M$, como si lo cobrara)
+        rs: top(l.map((r) => r.med === "fees" ? r : Object.assign({}, r, { m: 0, mOrig: r.m }))).map((r) => r.mOrig != null ? Object.assign({}, r, { m: r.mOrig, noFees: true }) : r),
+        c: (r) => [r.noFees ? `<span class="mz-na">—</span>` : `${fmv(r.m)}${cambioV(r)}`, r.h30 ? fm(r.h30) : `<span class="mz-na">—</span>`] }); }
     const bloque = (b) => { const cls = b.ancho ? "tdw" : "tdr", nom = apNom(b.a);
       return `<section class="mz-card td${b.ancho ? " td-ancho" : ""}"><div class="td-cab"><h2>${esc(nom)}, <small>${TD.sub[b.a]}</small></h2><button class="td-ver" data-a="${esc(b.a)}">${T.ver(esc(nom))}</button></div>` +
         (b.big ? `<p class="td-dato"><b>${b.big}</b> ${b.txt}</p>` : "") +

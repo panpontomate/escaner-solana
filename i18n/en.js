@@ -10,6 +10,8 @@
 // wallet, token, con, spam, hoy, cancelado, helius, sol, dex) are deliberately not here.
 
 export const CODE = [
+  // portada (28/11): dinero en formato inglés ($6.6B, $23M) en vez de «6,6 mil M$»
+  ["function peUsd(v){ return v>=1e9?(v/1e9).toLocaleString(\"es-ES\",{maximumFractionDigits:1})+\" mil M$\":v>=1e6?(v/1e6).toLocaleString(\"es-ES\",{maximumFractionDigits:v>=1e7?0:1})+\" M$\":v>=1e3?Math.round(v/1e3)+\" k$\":Math.round(v)+\" $\"; }", "function peUsd(v){ return v>=1e9?\"$\"+(v/1e9).toLocaleString(\"en-US\",{maximumFractionDigits:1})+\"B\":v>=1e6?\"$\"+(v/1e6).toLocaleString(\"en-US\",{maximumFractionDigits:v>=1e7?0:1})+\"M\":v>=1e3?\"$\"+Math.round(v/1e3)+\"k\":\"$\"+Math.round(v); }"],
   // la app en el móvil (27/11): el manifest en inglés abre /en/
   ['<b>«Instalar app»</b> o <b>«Añadir a pantalla de inicio»</b>', '<b>«Install app»</b> or <b>«Add to Home Screen»</b>'],
   ['<link rel="manifest" href="/manifest.webmanifest">', '<link rel="manifest" href="/en/manifest.webmanifest">'],
@@ -107,6 +109,10 @@ export const CODE = [
 ];
 
 export const TEXT = {
+  // 28/11: explicar Confluencia, Ajustes y los puntos donde se ven
+  "Compara varias wallets: qué tokens tienen en común y quién entró antes": "Compare several wallets: which tokens they share and who got in first",
+  "Opcional: tu URL de Helius para ir más rápido y el valor mínimo de los tokens que se enseñan": "Optional: your Helius URL to go faster and the minimum value of the tokens shown",
+  "<p class='pb-ayuda'><a href='/como-funciona/#nivel'>Qué son los puntos y los 5 niveles (de diamante a rojo) →</a></p></div>": "<p class='pb-ayuda'><a href='/en/how-it-works/#nivel'>What the points and the 5 levels mean (from diamond to red) →</a></p></div>",
   // puntos por apartado (motor 0.7.0, 21/11/2026)
   " que cobra ": " that earns ",
   " al mes": " a month",
@@ -256,7 +262,7 @@ export const TEXT = {
   "móvil y tienda de apps de Solana": "Solana phone and app store",
   "sin dato a 30 días": "no 30-day data",
   " % en 30 días": "% in 30 days",
-  "El {d} nacieron <b>{n}</b> tokens nuevos en Solana.": "On {d}, <b>{n}</b> new tokens were born on Solana.",
+  "El {d} analizamos <b>{n}</b> tokens nuevos de Solana al nacer.": "On {d} we analyzed <b>{n}</b> new Solana tokens at launch.",
   "Ver {a} en el Ecosistema →": "See {a} in the Ecosystem →",
   // la app en el móvil (27/11)
   "SolFlag en tu móvil": "SolFlag on your phone",
@@ -311,7 +317,7 @@ export const TEXT = {
   "Y {n} tokens más con cambios: filtra por «Con cambios».": "And {n} more tokens with changes: filter by «Changed».",
   "Sin cambios que contar:": "Nothing to report:",
   // «Los 3 que más se mueven hoy» (27/11)
-  "Los 3 que más": "The 3 moving most",
+  "Los que más": "The ones moving most",
   "se mueven hoy.": "today.",
   "De los 27 del ecosistema, los que hoy mueven más dinero frente a lo que suelen mover, y por qué.": "Of the 27 in the ecosystem, the ones trading the most today compared with what they usually trade, and why.",
   "Mayor operación": "Largest trade",
@@ -373,8 +379,8 @@ export const TEXT = {
   "Peligro: algo grave, aunque sin trampa (difícil de vender o en pocas manos).": "Danger: something serious, though not a trap (hard to sell or in few hands).",
   "Una alerta leve o algo sin comprobar: vigílalo.": "One mild warning or something unchecked: keep an eye on it.",
   "Los chequeos no han encontrado ninguna alerta.": "The checks found no warning at all.",
-  "Gran proyecto de nuestra lista revisada a mano.": "A big project on our hand-reviewed list.",
-  "◆ Gran proyecto": "◆ Big project",
+  "Proyecto conocido de nuestra lista revisada a mano.": "A well-known project on our hand-reviewed list.",
+  "◆ Proyecto conocido": "◆ Well-known project",
   "Sin alertas, pero con menos de 7 días todavía no ha demostrado nada.": "No warnings, but under 7 days old it has not proven anything yet.",
   "● Recién nacido: con menos de 7 días, el amarillo es lo máximo que puede sacar": "● Newborn: under 7 days old, yellow is the best it can get",
   "Podrá salir verde a partir del ": "It can turn green from ",
@@ -475,7 +481,7 @@ export const TEXT = {
   "¿Quieres ver quién tiene más de un token?": "Want to see who holds the most of a token?",
   "Buscar ballenas →": "Find whales →",
   "¿Quién está detrás de un token?": "Who is behind a token?",
-  "Ver su ficha →": "See its file →",
+  "Ver su ficha →": "See its token page →",
   "' target='_blank' rel='noopener'>Ficha →</a>": "' target='_blank' rel='noopener'>File →</a>",
   "' target='_blank' rel='noopener' title='Quién lo lanzó, quién lo financió, quién compró primero y qué pasó después'><span class='ic'>📄</span><span class='lb'>Ficha completa</span></a>": "' target='_blank' rel='noopener' title='Who launched it, who funded it, who bought first and what happened next'><span class='ic'>📄</span><span class='lb'>Full token file</span></a>",
   "' target='_blank' rel='noopener'><span class='ic'>📄</span><span class='lb'>Ficha completa</span></a></div>": "' target='_blank' rel='noopener'><span class='ic'>📄</span><span class='lb'>Full token file</span></a></div>",
@@ -514,7 +520,8 @@ export const TEXT = {
   "Lanzamientos registrados": "Launches recorded",
   "Muertos a las 24 h": "Dead after 24 h",
   "de todo lo que nace": "of everything that launches",
-  "De los ALTO, muertos a 24 h": "Of the HIGH ones, dead after 24 h",
+  "de lo analizado": "of what we analyzed",
+  "Tokens nuevos analizados": "New tokens analyzed",
   "<p class='lwc-attr'><span id='lwcmk'></span><a href='https://www.tradingview.com/' target='_blank' rel='noopener'>Gráfica: TradingView Lightweight Charts</a> · <a href='https://www.coingecko.com/' target='_blank' rel='noopener'>Datos: Powered by CoinGecko</a></p>": "<p class='lwc-attr'><span id='lwcmk'></span><a href='https://www.tradingview.com/' target='_blank' rel='noopener'>Chart: TradingView Lightweight Charts</a> · <a href='https://www.coingecko.com/' target='_blank' rel='noopener'>Data: Powered by CoinGecko</a></p>",
   "Datos de mercado: DexScreener y GeckoTerminal (": "Market data: DexScreener and GeckoTerminal (",
   ") · análisis de RugCheck · Solana vía Helius. Nuestros datos, con": ") · RugCheck analysis · Solana via Helius. Our data, under the",
@@ -675,7 +682,8 @@ export const TEXT = {
   "Analizar otra vez": "Analyse again",
   "' title='Seguir / dejar de seguir' aria-label='Seguir esta wallet'>": "' title='Follow / unfollow' aria-label='Follow this wallet'>",
   "riesgo-": "risk-",
-  "<span>Liquidez <span class='v'>": "<span>Liquidity <span class='v'>",
+  ">Liquidez <span class='v'>": ">Liquidity <span class='v'>",
+  "en {n} pools · el mayor {m}": "in {n} pools · largest {m}",
   "Ya analizaste esta wallet ": "You analysed this wallet ",
   " (la sigues)": " (you follow it)",
   "de-DE": "en-US",
@@ -1640,7 +1648,7 @@ export const TEXT = {
   // sello del veredicto (7/11)
   "falta de datos": "missing data",
   "sin alertas": "no alerts",
-  "gran proyecto": "big project",
+  "proyecto conocido": "well-known project",
   "riesgo": "risk",
   "RIESGO": "RISK",
   "CREADOR DE MERCADO · ": "MARKET MAKER · ",
@@ -1835,6 +1843,7 @@ export const TEXT = {
   ", con comisión, identidad y MiCA →</a>": ", with fees, ID and MiCA →</a>",
   "<p class='wsrc'>La dirección buena termina en <b>…": "<p class='wsrc'>The right address ends in <b>…",
   "</b>: otro token con el mismo nombre es otro token. Coste en la cadena: cotización de Jupiter (ya incluye la comisión de los pools; no la de tu app). ": "</b>: another token with the same name is a different token. On-chain cost: Jupiter quote (it already includes pool fees, not your app fee). ",
+  "El orden es solo por lo que cuesta comprar y vender: no es una recomendación. ": "The order is only by what it costs to buy and sell: it is not a recommendation. ",
   "Exchanges: diferencia de precio + comisión al comprar y al vender, revisado a mano el ": "Exchanges: bid-ask spread + fee to buy and to sell, checked by hand on ",
   "<span class='hint'>Jupiter no encuentra ruta para ": "<span class='hint'>Jupiter finds no route for ",
   " ahora mismo.</span>": " right now.</span>",

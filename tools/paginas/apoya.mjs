@@ -26,7 +26,8 @@ const T = {
     altLang: "en", altHref: "/en/support/", altTitle: "English version", altBtn: "EN", oldAlt: "/en/how-it-works/",
     title: "Apoya SolFlag", desc: "SolFlag es gratis, sin token ni anuncios. Dona en SOL o USDC, mira el saldo de la cartera en directo y en qué se gasta cada dólar.",
     kick: "Apoya SolFlag", h1: "Gratis para todos.<br>Si te sirve, ayuda a que siga así.",
-    intro: "SolFlag no tiene token ni anuncios. Lo pagamos con lo que cuesta mirar la cadena cada día. Si quieres ayudar, aquí puedes donar, ver cuánto hay en la cartera en todo momento y en qué se gasta.",
+    intro: "SolFlag no tiene token ni anuncios, y leer la cadena de Solana cada día cuesta dinero: datos, servidores y herramientas. Si quieres ayudar, aquí puedes donar, ver cuánto hay en la cartera en todo momento y en qué se gasta.",
+    otroIng: "Otro ingreso: el 0,5 % de las compras hechas con «Comprar aquí» en el Escáner (siempre con la opción sin comisión al lado). Cuando lo haya, lo sumaremos aquí.",
     k1: "1 · Donar", h2a: "Desde cualquier wallet de Solana", n1: "SOL o USDC, en la red de Solana. Escanea el código con el móvil o copia la dirección.",
     qrAl: "Código QR para donar a SolFlag", copiar: "Copiar dirección", copiado: "Copiada ✓", abrir: "Abrir en mi wallet", msg: "Gracias",
     av1: `<b>Comprueba el principio y el final</b> antes de enviar: empieza por <b>${ini}</b> y acaba en <b>${fin}</b>. Hay quien copia direcciones parecidas.`,
@@ -61,7 +62,8 @@ const T = {
     altLang: "es", altHref: "/apoya/", altTitle: "Versión en español", altBtn: "ES", oldAlt: "/como-funciona/",
     title: "Support SolFlag", desc: "SolFlag is free, with no token and no ads. Donate in SOL or USDC, see the wallet balance live and where every dollar goes.",
     kick: "Support SolFlag", h1: "Free for everyone.<br>If it helps you, help keep it that way.",
-    intro: "SolFlag has no token and no ads. We pay for what it costs to read the chain every day. If you want to help, here you can donate, see what is in the wallet at any moment and what it is spent on.",
+    intro: "SolFlag has no token and no ads, and reading the Solana chain every day costs money: data, servers and tools. If you want to help, here you can donate, see what is in the wallet at any moment and what it is spent on.",
+    otroIng: "Other income: 0.5% of purchases made with “Buy here” in the Scanner (always with the no-fee option next to it). When there is some, we will add it here.",
     k1: "1 · Donate", h2a: "From any Solana wallet", n1: "SOL or USDC, on the Solana network. Scan the code with your phone or copy the address.",
     qrAl: "QR code to donate to SolFlag", copiar: "Copy address", copiado: "Copied ✓", abrir: "Open in my wallet", msg: "Thanks",
     av1: `<b>Check the start and the end</b> before sending: it starts with <b>${ini}</b> and ends with <b>${fin}</b>. Some people copy look-alike addresses.`,
@@ -153,7 +155,7 @@ for (const lang of ["es", "en"]) {
 <section class="ap-sec">
   <p class="kick">${t.k3}</p>
   <h2>${t.h2c}</h2>
-  <div class="cub"><div class="bar"><i id="ap-bar"></i></div><p id="ap-cubre">&nbsp;</p></div>
+  <div class="cub"><div class="bar"><i id="ap-bar"></i></div><p id="ap-cubre">&nbsp;</p><p class="ap-src">${t.otroIng}</p></div>
   <div class="acu">
     <p class="k">${t.acuK}</p>
     <p class="big"><span id="ap-acu">—</span><small>${t.acuS}</small></p>

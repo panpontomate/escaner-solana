@@ -183,10 +183,14 @@ export async function logo(env, m, fetchFn) {
 // Devuelve el «result» de la llamada tal cual, o undefined si Helius no contestó (la web vuelve entonces al público)
 export async function top(env, m, fetchFn) {
   if (!env.SOLANA_RPC) return undefined;
-  const j = await fetchFn(env.SOLANA_RPC, { method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTokenLargestAccounts", params: [m] }) })
-    .then((r) => r.ok ? r.json() : null).catch(() => null);
-  return j && j.result && Array.isArray(j.result.value) ? j.result : undefined;
+  // 28/11: con tokens enormes (JUP, BONK) Helius falla a veces a la primera y contesta a la segunda: un reintento
+  for (let i = 0; i < 2; i++) {
+    const j = await fetchFn(env.SOLANA_RPC, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTokenLargestAccounts", params: [m] }) })
+      .then((r) => r.ok ? r.json() : null).catch(() => null);
+    if (j && j.result && Array.isArray(j.result.value)) return j.result;
+  }
+  return undefined;
 }
 // ipfs.io y dweb.link contestan 429 a menudo: lo de IPFS va por la pasarela de Pump.fun. Todo pasa por el CDN de
 // Helius a 192 px (un logo de 320 KB queda en ~13 KB y en su caché)
@@ -514,7 +518,12 @@ export async function handle(req, env) {
   try {
     if (p[2] === "wallet") return json(await wallet(env.DB, p[3]));
     const t = await token(env.DB, p[3]);
-    return t ? json(t) : fail(404, "token not in the registry");
+    // 28/11: un token que no está en el registro (los anteriores al 29/10, como JUP) no es un error: 200 con found:false
+    // (con 404 cada análisis dejaba un error rojo en la consola del navegador)
+    if (t) return json(t);
+    const no = json({ v: V, mint: p[3], found: false });
+    no.headers.set("cache-control", "public, max-age=300");   // el recolector puede apuntarlo en la próxima media hora
+    return no;
   } catch (e) {
     return fail(503, "database unavailable");
   }

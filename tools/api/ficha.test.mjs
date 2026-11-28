@@ -188,3 +188,10 @@ test("si DexScreener no contesta, 503 «no hemos podido cargar» y no «no encon
   assert.doesNotMatch(b, /We couldn't find this token/);
   assert.equal(r.headers.get("cache-control"), "no-store");
 });
+
+// 28/11: un token anterior al registro no promete «lo analizaremos»: dice que se lanzó antes de que registráramos
+test("token anterior al registro: aviso de que se lanzó antes, sin prometer analizarlo", async () => {
+  const { body } = await get("/" + DEX, { [DEX]: [pair(DEX, { pairCreatedAt: Date.UTC(2024, 0, 31) })] });
+  assert.match(body, /Se lanzó antes de que empezáramos a registrar/);
+  assert.doesNotMatch(body, /Aún no está en nuestra base/);
+});

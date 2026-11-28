@@ -509,6 +509,8 @@ html:root:root:root:root{
   --kick:#8ec5cf;
 }
 body{background:radial-gradient(1100px 720px at 88% -8%,rgba(139,92,246,.38),transparent 62%),radial-gradient(900px 640px at -12% 26%,rgba(192,38,211,.16),transparent 60%),linear-gradient(180deg,#140d33 0%,#0e0926 45%,#0a061c 100%) fixed;background-color:var(--bg);padding-block:0 56px}
+/* 28/11: la regla de arriba pisaba el margen del móvil (56 px) y la barra de abajo (72 px) tapaba lo último de la página */
+@media (max-width:700px){body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
 .bgfx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.8}.bgfx .bb{mix-blend-mode:screen}.bgtrio .t1{animation:bgT1 16s ease-in-out infinite}.bgtrio .t2{animation:bgT2 16s ease-in-out infinite}.bgtrio .t3{animation:bgT3 16s ease-in-out infinite}@keyframes bgT1{0%,100%{transform:translate(-70px,-30px)}50%{transform:translate(0,0)}}@keyframes bgT2{0%,100%{transform:translate(70px,-30px)}50%{transform:translate(0,0)}}@keyframes bgT3{0%,100%{transform:translate(0,70px)}50%{transform:translate(0,0)}}.bgjoin .wb{animation:bgW 7s ease-in-out infinite}.bgjoin .wb2{animation-duration:5.5s;animation-delay:-2s}.bgjoin .wb3{animation-duration:8.5s;animation-delay:-4s}@keyframes bgW{0%,100%{transform:translate(0,0)}25%{transform:translate(9px,-7px)}50%{transform:translate(-5px,-12px)}75%{transform:translate(-10px,4px)}}@media (max-width:700px){.bgfx .dsk{display:none}}@media (prefers-reduced-motion:reduce){.bgtrio g{animation:none!important}.bgjoin{display:none}}
 .bgflow{stroke-dasharray:70 550;animation:bgFlow 5s linear infinite}
 @keyframes bgFlow{to{stroke-dashoffset:-620}}
@@ -676,7 +678,9 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   .hero{gap:18px}
   .hero-txt h1{font-size:2rem;margin-top:10px}
   .hero-txt .kick{font-size:.68rem}
-  .trust,.motto{display:none}
+  .motto{display:none}
+  /* 28/11: las pastillas de confianza también en el móvil (antes ocultas), en pequeño */
+  .trust{margin:14px 0 0;gap:6px}.trust li{font-size:.76rem;padding:4px 10px}
   .hero-sub{font-size:.98rem;line-height:1.45;margin-top:12px}
   .scan .sk,.scan .scan-t{display:none}
   .tryw{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -2352,6 +2356,8 @@ input[type=text],input[type=number],input[type=url],textarea,select{background:r
 @media (max-width:760px){ .wkind .wtiles{grid-template-columns:1fr 1fr} }
 @media (max-width:960px){ .wnums span:nth-child(3){border-left:1px solid var(--line);padding-left:24px} .wnums span:nth-child(n+3){border-top:0} .wnums{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (max-width:560px){ .wnums span{padding:14px 8px 12px} .wnums span:nth-child(3){padding-left:8px} .wnums b{font-size:1.45rem} }
+.tchips .lqd{color:#a99fd6;font-size:.78em;font-weight:500;margin-left:4px}
+.pbar .pb-ayuda{margin:6px 0 0;font-size:.8rem}.pbar .pb-ayuda a{color:#a99fd6}
 </style>
 <link rel="icon" href="/marca/solflag-icono.svg?v=1" type="image/svg+xml"><link rel="icon" href="/marca/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/marca/app-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#05040d"><meta name="apple-mobile-web-app-title" content="SolFlag">
 <style>
@@ -2581,6 +2587,10 @@ input[type=text],input[type=number],input[type=url],textarea,select{background:r
 .mktl small{color:var(--muted);font:500 .74rem var(--f-mono)}
 .mktl a{color:var(--kick,#7ab8c4);font-size:.8rem;text-decoration:none;white-space:nowrap}
 @media (max-width:560px){ .mksum div+div{border-left:0;padding-left:0;border-top:1px solid var(--line)} .mktl li{grid-template-columns:44px 10px minmax(0,1fr)} .mktl a{grid-column:3} .mkq{margin-left:0} }
+/* 28/11 (revisión de accesibilidad): la caja de búsqueda marca el foco del teclado en todas las vistas, y en el móvil
+   los ejemplos (BONK, JUP…) y «Ver … en el Ecosistema» tienen al menos 44 px de alto para el dedo */
+#form .row:has(input:focus-visible){box-shadow:0 0 0 3px rgba(142,197,207,.55)}
+@media (max-width:700px){body.landing .tryw .chip{min-height:44px;display:inline-flex;align-items:center}.pe-ver{display:inline-flex;align-items:center;min-height:44px}}
 </style>
 </head>
 <body>
@@ -2627,7 +2637,7 @@ input[type=text],input[type=number],input[type=url],textarea,select{background:r
       <button type="button" class="tab" id="tabM" role="tab" aria-selected="false" hidden><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="4" width="5" height="5" rx="1.2"/><rect x="9" y="15" width="6" height="6" rx="1.5"/><path d="M9 7l6-1M7.5 9l3.5 6M17 9l-3 6"/></svg><span class="tl-lg">On-chain Map</span><span class="tl-sm">Map</span><span class="tbeta">Beta</span></button>
       <button type="button" class="tab" id="tabN" role="tab" aria-selected="false" hidden><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg><span class="tl-lg">Tokens nuevos</span><span class="tl-sm">Nuevos</span></button>
       <button type="button" class="tab" id="tabL" role="tab" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Mi lista <span id="lcount"></span></span></button>
-      <button type="button" class="tab" id="tabC" role="tab" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg><span>Confluencia <span id="ccount"></span></span></button>
+      <button type="button" class="tab" id="tabC" role="tab" aria-selected="false" title="Compara varias wallets: qué tokens tienen en común y quién entró antes"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg><span>Confluencia <span id="ccount"></span></span></button>
       <a class="tab tlink tbot" href="https://t.me/SolFlagBot" target="_blank" rel="noopener"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 12-9"/></svg><span>Bot</span></a>
     </div>
     <a class="botlink" href="https://t.me/SolFlagBot" target="_blank" rel="noopener">Bot de Telegram</a>
@@ -2678,7 +2688,7 @@ input[type=text],input[type=number],input[type=url],textarea,select{background:r
       <p class="hint">Dibuja todo lo que rodea a un token a pantalla completa: sus mayores holders, quién les dio su primer SOL, los grupos que comparten ese origen y las redes por las que se han pasado los tokens.</p>
     </form>
     <details class="adv" id="adv">
-      <summary>Ajustes</summary>
+      <summary title="Opcional: tu URL de Helius para ir más rápido y el valor mínimo de los tokens que se enseñan">Ajustes</summary>
       <div class="adv-body">
         <div>
           <label class="eyebrow" for="rpc">Tu URL de Helius (opcional)</label>
@@ -2784,7 +2794,7 @@ input[type=text],input[type=number],input[type=url],textarea,select{background:r
     </section>
     <div class="seam" id="smseam" hidden><canvas data-seam="3" aria-hidden="true"></canvas></div>
     <section class="lblk" id="semueven" hidden>
-      <div class="sec-head"><h2>Los 3 que más<span class="thin">se mueven hoy.</span></h2><p>De los 27 del ecosistema, los que hoy mueven más dinero frente a lo que suelen mover, y por qué.</p></div>
+      <div class="sec-head"><h2>Los que más<span class="thin">se mueven hoy.</span></h2><p>De los 27 del ecosistema, los que hoy mueven más dinero frente a lo que suelen mover, y por qué.</p></div>
       <div class="sm-g" id="smg"></div>
       <p class="sm-resto" id="smresto"></p>
       <p class="syn" id="smfuente"></p>
@@ -3004,7 +3014,7 @@ function toggleToken(mint){
   lista.t[mint]=snap(r); saveList(); return true;
 }
 function snap(r){
-  return {sym:r.sym,name:r.name,img:r.img||"",lvl:r.lvl,pts:r.pts,type:r.type||"",why:r.why.slice(0,3),
+  return {sym:r.sym,name:r.name,img:r.img||"",lvl:r.lvl,pts:r.pts,type:r.type||"",why:r.why.slice(0,3),whyL:document.documentElement.lang,
     price:Number((r.par&&r.par.priceUsd)||0),liq:(r.par&&r.par.liquidity&&r.par.liquidity.usd)||0,
     pair:(r.par&&r.par.pairAddress)||"",ts:Date.now(),
     team:(typeof MK!=="undefined"&&MK.data[r.mint]&&MK.data[r.mint].team)||(lista.t[r.mint]&&lista.t[r.mint].team)||undefined};
@@ -3056,6 +3066,14 @@ var ML_RANK={ROJO:5,ALTO:5,SPAM:5,NARANJA:4,AMARILLO:3,MEDIO:3,"SIN DATOS":2,"SI
 var ML_DAYS=7;   // un cambio de riesgo se avisa durante 7 días
 var ML_SHOW=8;   // tokens a la vista antes de «Ver los restantes»
 // Lo que ha cambiado en un token que sigues: su riesgo (al volver a analizarlo), su liquidez o su mercado
+// 28/11: el motivo se guarda en el idioma en que se analizó; en la otra versión de la web no se enseña (en /en/ salía en
+// español). Lo guardado antes de whyL se reconoce por las letras del español
+function mlWhyOk(t){
+  if(!t.why||!t.why.length) return false;
+  var L=document.documentElement.lang;
+  if(t.whyL) return t.whyL===L;
+  return L!=="en"||!/[áéíóúñ¿¡]|\b(de|del|la|el|sin|con|nadie|puede)\b/i.test(t.why[0]);
+}
 function mlChanges(t){
   var out=[], now=llive.d[t.mint];
   if(t.prev&&t.prev.lvl&&t.prev.lvl!==t.lvl&&!(OLDPOS[t.prev.lvl]!==undefined&&TIERS5.indexOf(t.lvl)>=0)&&Date.now()-(t.prev.ts||0)<ML_DAYS*864e5)
@@ -3196,7 +3214,7 @@ function mlRow(t){
   return "<article class='ml-row lvl-"+L.cls+(ps.length>=10?" ml-long":"")+"'><div class='ml-tl'>"+mlLogo(t,"ml-logo")+"<div class='ml-tn'>"+
       "<div class='l1'><a href='#' data-analyze='"+esc(t.mint)+"' title='Abrir el análisis de este token'>"+esc(t.sym)+"</a>"+
         (sameName(t.name,t.sym)?"":"<span class='nm2'>"+esc(t.name)+"</span>")+"<span class='pill'>"+L.label+"</span></div>"+
-      (t.why&&t.why.length?"<span class='why' title='"+esc(t.why[0])+"'>"+esc(String(t.why[0]).split(". ")[0])+"</span>":"")+ch.map(mlFlag).join("")+"</div></div>"+
+      (mlWhyOk(t)?"<span class='why' title='"+esc(t.why[0])+"'>"+esc(String(t.why[0]).split(". ")[0])+"</span>":"")+ch.map(mlFlag).join("")+"</div></div>"+
     "<div class='ml-px'><span class='p'>"+esc(ps)+"</span>"+pc+
       "<small>liq. "+usd(liq||0)+" · revisado "+esc(hace(t.ts))+"</small></div>"+
     "<div class='ml-acts'><button class='btn small ghost' type='button' data-analyze='"+esc(t.mint)+"'>Analizar</button>"+
@@ -3762,7 +3780,8 @@ function topFetch(url,init){
   }).catch(function(){ return null; });
   var pub=new Promise(function(r){ setTimeout(r,900); }).then(function(){
     if(aP.signal.aborted) return null;
-    return fetch(url,{method:init.method,headers:init.headers,body:init.body,signal:aP.signal}).then(function(r){ return r.ok?r:null; }).catch(function(){ return null; });
+    var i2={method:init.method,headers:init.headers,body:init.body,signal:aP.signal};
+    return (RPC_PUB[url]?rpcFetch(url,i2):fetch(url,i2)).then(function(r){ return r.ok?r:null; }).catch(function(){ return null; });
   });
   return new Promise(function(res,rej){
     var left=2, done=false;
@@ -3770,7 +3789,7 @@ function topFetch(url,init){
       if(done) return;
       if(sig&&sig.aborted){ done=true; return rej(new DOMException("Aborted","AbortError")); }
       if(v){ done=true; (who==="api"?aP:aA).abort(); return res(v); }
-      if(--left===0){ done=true; fetch(url,init).then(res,rej); }
+      if(--left===0){ done=true; (RPC_PUB[url]?rpcFetch(url,init):fetch(url,init)).then(res,rej); }
     }
     api.then(function(v){ fin(v,"api"); }); pub.then(function(v){ fin(v,"pub"); });
   });
@@ -3783,6 +3802,11 @@ var GT_GAP=1300, gtq={last:0,pause:0,q:[],timer:null};
 // nuestra API, que la pasa a Helius. Si el fallo es de red, 429 o 5xx, ese RPC se salta 5 min y todo va directo a la API
 var RPC_PUB={}; RPC_PUB[PUBLIC_RPC]=1; RPC_PUB[VIBE_RPC]=1;
 var rpcCaido={};
+/* 28/11: Vibe Station no contesta (conexión rechazada) y no hay otro RPC gratis que acepte desde el navegador lo que
+   PublicNode bloquea (getTokenAccountsByOwner, getTokenSupply, getTokenLargestAccounts; el oficial da 403 a las webs).
+   Mientras VIBE_OFF, eso va directo a nuestra API (Helius, con tope diario) sin esperar al fallo ni a la cola de 1,1 s */
+var VIBE_OFF=true;
+if(VIBE_OFF) rpcCaido[VIBE_RPC]=Infinity;
 function rpcB(init){ return fetch(API+"rpc",{method:"POST",headers:{"Content-Type":"application/json"},body:init.body,signal:init.signal}); }
 function rpcFetch(url,init){
   if(rpcCaido[url]>Date.now()) return rpcB(init);
@@ -3798,7 +3822,26 @@ function rpcFetch(url,init){
     return rpcB(init);
   });
 }
+/* 28/11: liquidez TOTAL de un token. El motor pide a DexScreener todos sus pools (token-pairs) pero se queda solo con el
+   mayor; aquí se aprovecha esa misma respuesta (sin otra petición) para sumarlos. JUP: el mayor 1,6 M$, en total 3,4 M$ */
+var DEX_TP="https://api.dexscreener.com/token-pairs/v1/solana/", liqTot={};
+function liqApunta(m,arr){
+  if(!Array.isArray(arr)) return;
+  var n=0,sum=0,max=0;
+  arr.forEach(function(p){ if(p&&p.baseToken&&p.baseToken.address===m){ var l=Number(p.liquidity&&p.liquidity.usd)||0; if(l>0){ n++; sum+=l; if(l>max) max=l; } } });
+  if(n) liqTot[m]={n:n,sum:sum,max:max};
+}
+// «Liquidez» de un token: el total de sus pools y, si hay más de uno, cuántos y el mayor
+function liqTxt(r){
+  var p=r&&r.par, one=(p&&p.liquidity&&Number(p.liquidity.usd))||0, t=r&&liqTot[r.mint];
+  if(!t||t.n<2||t.sum<=one) return {v:usd(one),det:""};
+  return {v:usd(t.sum),det:"en {n} pools · el mayor {m}".replace("{n}",t.n).replace("{m}",usdShort(t.max))};
+}
 function gtFetch(url,init){
+  if(typeof url==="string"&&url.indexOf(DEX_TP)===0){
+    var m0=url.slice(DEX_TP.length).split(/[?#]/)[0];
+    return fetch(url,init).then(function(r){ if(r.ok) r.clone().json().then(function(a){ liqApunta(m0,a); }).catch(function(){}); return r; });
+  }
   if(url===VIBE_RPC&&init&&typeof init.body==="string"&&init.body.indexOf('"getTokenLargestAccounts"')>=0) return topFetch(url,init);
   if(RPC_PUB[url]&&init&&typeof init.body==="string") return rpcFetch(url,init);
   if(typeof url!=="string"||url.indexOf("api.geckoterminal.com")<0) return fetch(url,init);
@@ -3822,7 +3865,7 @@ function gtPump(){
 }
 function client(){
   if(!eng.ac||(eng.ac.signal.aborted&&!state.cancel)){ eng.ac=new AbortController(); eng.c=null; }
-  if(!eng.c||eng.rpc!==state.rpc){ eng.c=SRE.createClient({rpcUrl:state.rpc,signal:eng.ac.signal,fetch:gtFetch}); eng.rpc=state.rpc; }
+  if(!eng.c||eng.rpc!==state.rpc){ eng.c=SRE.createClient({rpcUrl:state.rpc,signal:eng.ac.signal,fetch:gtFetch,vibeIntervalMs:VIBE_OFF?0:undefined}); eng.rpc=state.rpc; }
   return eng.c;
 }
 function cancelEngine(){ if(eng.ac) eng.ac.abort(); }
@@ -4206,7 +4249,7 @@ var TOKEN_TIP={
   NARANJA:"Peligro: algo grave, aunque sin trampa (difícil de vender o en pocas manos).",
   AMARILLO:"Una alerta leve o algo sin comprobar: vigílalo.",
   VERDE:"Los chequeos no han encontrado ninguna alerta.",
-  DIAMANTE:"Gran proyecto de nuestra lista revisada a mano.",
+  DIAMANTE:"Proyecto conocido de nuestra lista revisada a mano.",
   ALTO:"Tiene señales fuertes de alerta. Lee los semáforos antes de comprar.",
   MEDIO:"Sin alertas graves, pero con puntos a vigilar.",
   BAJO:"Los chequeos no han encontrado señales de alerta.",
@@ -4226,13 +4269,13 @@ function stampHtml(r){
       "<circle cx='70' cy='70' r='58.5' stroke-width='1.6' stroke-dasharray='41 7 88 4 26 13 67 3 52 9 60 10' transform='rotate(25 70 70)'/></svg>"+
     (TIERS5.indexOf(r.lvl)>=0?
       // cinco niveles (15/11): el color del aro ya dice el nivel; dentro, «SolFlag» y lo que encontró
-      "<span class='st-in st-new'><span class='st-k'>SolFlag</span><b class='st-two'>"+esc(r.lvl==="DIAMANTE"?"gran proyecto":sub||"sin alertas")+"</b></span></a>":
+      "<span class='st-in st-new'><span class='st-k'>SolFlag</span><b class='st-two'>"+esc(r.lvl==="DIAMANTE"?"proyecto conocido":sub||"sin alertas")+"</b></span></a>":
       "<span class='st-in'><span class='st-k'>SolFlag</span>"+(top?"<span class='st-t'>"+esc(top)+"</span>":"")+"<b>"+esc(lbl)+"</b>"+(sub?"<span class='st-s'>"+esc(sub)+"</span>":"")+"</span></a>");
 }
 // Insignia bajo el veredicto (cinco niveles, 14/11): un gran proyecto de la lista, o un recién nacido que no puede
 // pasar del amarillo hasta los 7 días (y desde cuándo podrá salir verde)
 function tierBadge(r){
-  if(r.tierBig) return "<p class='tbadge tb-dia'>"+"◆ Gran proyecto"+" · "+esc(r.tierBig)+"</p>";
+  if(r.tierBig) return "<p class='tbadge tb-dia'>"+"◆ Proyecto conocido"+" · "+esc(r.tierBig)+"</p>";
   if(r.tierCap) return "<p class='tbadge tb-new'>"+"● Recién nacido: con menos de 7 días, el amarillo es lo máximo que puede sacar"+
     (r.tierCapUntil?". "+"Podrá salir verde a partir del "+esc(fdate(r.tierCapUntil))+" si sigue limpio":"")+"</p>";
   return "";
@@ -4332,7 +4375,8 @@ function pbarHtml(r){
     "<p class='pb-ap'><span class='kick'>Detectado como</span> <b>"+esc(AP_NOM[p.ap]||p.ap)+"</b>"+(p.lanz?" <small>· nació en una lanzadera: se mide como una meme</small>":"")+"</p>"+"<p class='pb-que'>"+esc(queEs(r))+"</p>"+
     "<div class='pb-l1'><span class='sr'>"+esc(L.label||r.lvl)+"</span>"+(p.trap?"<span class='pb-tot'>"+"Trampa"+"</span>":"<span class='pb-tot'>"+pts+"<small> / 110 puntos</small></span>")+(sig?"<span class='pb-sig'>"+esc(sig)+"</span>":"")+"</div>"+
     "<div class='pb-esc' role='img' aria-label='"+esc((L.label||"")+": "+pts+" de 110")+"'><i style='left:"+(p.trap?1.5:pos)+"%'></i></div>"+
-    "<div class='pb-marcas'><span>0</span><span>25</span><span>50</span><span>75</span><span>90</span><span>110</span></div></div>";
+    "<div class='pb-marcas'><span>0</span><span>25</span><span>50</span><span>75</span><span>90</span><span>110</span></div>"+
+    "<p class='pb-ayuda'><a href='/como-funciona/#nivel'>Qué son los puntos y los 5 niveles (de diamante a rojo) →</a></p></div>";
 }
 // El bloque propio de cada apartado (21/11): lo que hace de verdad el proyecto, con las cifras del archivo diario.
 // Solo sale lo que tenemos; las memes y los activos tokenizados tienen sus propios apartados (Quién está detrás, Frente a la acción real)
@@ -4453,7 +4497,7 @@ function renderToken(noScroll){
   var par=r.par||{}, chips=[];
   if(r.par){
     chips.push(["Precio",priceUsd(Number(par.priceUsd||0))]);
-    chips.push(["Liquidez",usd((par.liquidity&&par.liquidity.usd)||0)]);
+    var lq=liqTxt(r); chips.push(["Liquidez",lq.v,lq.det]);
     chips.push(["Volumen 24 h",usd((par.volume&&par.volume.h24)||0)]);
     if(par.pairCreatedAt) chips.push(["Edad",ago(par.pairCreatedAt)]);
   }
@@ -4465,7 +4509,7 @@ function renderToken(noScroll){
     "<div class='taddr'><button class='mono tmint2' type='button' data-copy='"+esc(r.mint)+"' title='Copiar dirección del token'>"+esc(r.mint)+"</button>"+
       "<button class='copy' type='button' data-copy='"+esc(r.mint)+"' title='Copiar dirección del token'>copiar</button></div></div>"+
     "<p class='sub'>"+(r.perfil?"":"<b class='tvl lv-"+esc(L.cls)+"'>"+esc(dataOnly(r)?"Riesgo medio por falta de datos":L.label)+".</b> ")+(r.imp||dataOnly(r)?"":rtags)+esc(tip)+"</p>"+(r.perfil?pbarHtml(r):tierBadge(r))+
-    (chips.length?"<div class='tchips'>"+chips.map(function(c){ return "<span>"+esc(c[0])+" <b>"+esc(c[1])+"</b></span>"; }).join("")+"</div>":"")+
+    (chips.length?"<div class='tchips'>"+chips.map(function(c){ return "<span"+(c[2]?" title='"+esc(c[2])+"'":"")+">"+esc(c[0])+" <b>"+esc(c[1])+"</b>"+(c[2]?" <small class='lqd'>"+esc(c[2])+"</small>":"")+"</span>"; }).join("")+"</div>":"")+
     "<div class='ctrade' id='ctrade' hidden></div>"+
     "</div></div>"+
     "<div class='vsreal' id='vsreal' hidden></div>"+
@@ -4680,7 +4724,7 @@ function renderList(){
     if(state.token===r) meta.push("<span>"+(r.par?"Precio <span class='v'>"+priceUsd(Number(r.par.priceUsd||0))+"</span>":"<span class='v'>Sin precio</span>")+"</span>");
     else meta.push("<span>"+(r.par?"Valor <span class='v'>"+usd(r.valor)+"</span>":"<span class='v'>Sin precio</span>")+"</span>");
     if(r.par){
-      meta.push("<span>Liquidez <span class='v'>"+usd((r.par.liquidity&&r.par.liquidity.usd)||0)+"</span></span>");
+      var lq2=liqTxt(r); meta.push("<span"+(lq2.det?" title='"+esc(lq2.det)+"'":"")+">Liquidez <span class='v'>"+lq2.v+"</span></span>");
       if(r.par.pairCreatedAt) meta.push("<span>Edad <span class='v'>"+ago(r.par.pairCreatedAt)+"</span></span>");
     }
     var why=(r.why.length?r.why:["Sin señales de alerta en los chequeos"]).map(function(w,i){
@@ -4988,7 +5032,7 @@ function paintQuote(r,j,amt){
     (pools.length?"<p class='cq2-pools'>En la cadena: "+pools.slice(0,3).map(function(p){ return esc(p.dex)+" "+esc(p.par)+" ("+esc(usdShort(p.liq))+")"; }).join(" · ")+(pools.length>3?" y "+(pools.length-3)+" más":"")+". Jupiter reparte la compra entre todos.</p>":"")+
     (pools.length+cex.length>3?"<a class='cq-all' href='"+esc(quoteAllLink(r))+"'>Ver "+(pools.length?pools.length+(pools.length>=30?"+ pools":" pools"):"")+(pools.length&&cex.length?" y ":"")+(cex.length?cex.length+" exchanges":"")+", con comisión, identidad y MiCA →</a>":"")+
     "<p class='wsrc'>La dirección buena termina en <b>…"+esc(r.mint.slice(-4))+"</b>: otro token con el mismo nombre es otro token. Coste en la cadena: cotización de Jupiter (ya incluye la comisión de los pools; no la de tu app). "+
-      "Exchanges: diferencia de precio + comisión al comprar y al vender, revisado a mano el "+(j?esc(j.revisado.split("-").reverse().join("/")):"")+". Si compras desde SolFlag con «Comprar aquí», SolFlag se lleva un 0,5 % (Jupiter se queda una parte): así sigue siendo gratis. En jup.ag y en los exchanges no cobramos nada. Es información, no una recomendación de compra. "+
+      "El orden es solo por lo que cuesta comprar y vender: no es una recomendación. "+"Exchanges: diferencia de precio + comisión al comprar y al vender, revisado a mano el "+(j?esc(j.revisado.split("-").reverse().join("/")):"")+". Si compras desde SolFlag con «Comprar aquí», SolFlag se lleva un 0,5 % (Jupiter se queda una parte): así sigue siendo gratis. En jup.ag y en los exchanges no cobramos nada. Es información, no una recomendación de compra. "+
       "Pools: DexScreener · Exchanges: <a href='https://www.coingecko.com/' target='_blank' rel='noopener'>Powered by CoinGecko</a></p>";
   paintQuoteCost(r,null,amt,true);
 }
@@ -5043,7 +5087,8 @@ async function loadWho(mint){
     try{
       // la base de wallets se carga a la vez: marca a los snipers conocidos entre los primeros compradores
       var pr=await Promise.all([fetch(API+"token/"+mint),loadBase()]), res=pr[0];
-      who[mint]=res.status===404?"none":(res.ok?await res.json():"err");
+      var wj=res.ok?await res.json():null;
+      who[mint]=res.status===404||(wj&&wj.found===false)?"none":(wj||"err");
     }catch(e){ who[mint]="err"; }
   }else if(who[mint]==="loading") return;
   var b=box(); if(!b) return;
@@ -5599,7 +5644,7 @@ document.addEventListener("error",function(e){ var im=e.target; if(im&&im.tagNam
    30 días (verde si crece, rojo si baja; sin dato, lila). Datos del día: ecosistema.json, perfiles.json y el historial */
 var PE_AP=[["defi","DeFi","DeFi",["PUMP","JUP","MET","RAY","SANC","JTO","ORCA","KMNO"],1],["juegos","Juegos","Juegos",["CARDS","ORE","ATLAS"]],
   ["apps","Apps y bots","Apps y bots",[],0,["MEFNBXixkEbait3xn9bkm8WsJzXtVsaJEn4c8Sam21u","TNSRxcUxoT9xBG3de7PiJyTDYu7kskLqcpddxnEJAS6","SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3"]],
-  ["rwa","Activos tokenizados","Activos tokenizados",["USDC","PYUSD","HUMA"]],["ia","IA","IA",["GRASS","IO"]],
+  ["rwa","Activos tokenizados","Activos tokenizados",["USDC","PYUSD","HUMA"]],["ia","IA","IA",["ALCH","ARC","SWARMS"]],
   ["otros","Otros","Otros",["RENDER","MASK","MPLX"],2],["meme","Meme","Memes",["PENGU","TRUMP","BONK","WIF","FARTCOIN"],2]];
 var PE={run:false,ok:false,timers:[]}, PE_BASE=document.documentElement.lang==="en"?"/en/":"/";
 function peUsd(v){ return v>=1e9?(v/1e9).toLocaleString("es-ES",{maximumFractionDigits:1})+" mil M$":v>=1e6?(v/1e6).toLocaleString("es-ES",{maximumFractionDigits:v>=1e7?0:1})+" M$":v>=1e3?Math.round(v/1e3)+" k$":Math.round(v)+" $"; }
@@ -5658,8 +5703,8 @@ async function seMueven(eco){
     var L=ms.map(function(m){ var a=nr.t[m], p=pares.filter(function(x){ return x.pairAddress===a[2]; })[0], v=p&&p.volume?p.volume.h24:0,
         r=eco.rows.filter(function(x){ return x.mint===m; })[0], ex=PE_EXTRA[m];
       return {m:m,sym:a[0],ap:a[1],hoy:v||0,nor:a[3],x:a[3]>0&&v?v/a[3]:0,n:r?r.n:ex?ex[0]:a[0],logo:(r&&r.logo)||(p&&p.info&&p.info.imageUrl)||""}; })
-      .filter(function(t){ return t.x>0&&t.hoy>=50000; }).sort(function(a,b){ return b.x-a.x; });
-    if(L.length<3) return;
+      .filter(function(t){ return t.x>=1&&t.hoy>=50000; }).sort(function(a,b){ return b.x-a.x; });
+    if(!L.length) return;   // 28/11: con menos de 3 por encima de lo normal salen los que haya (antes, uno a 0,7× para rellenar)
     var top=L.slice(0,3), B=await Promise.all(top.map(function(t){ return j(API+"ballenas/"+t.m); }));
     top.forEach(function(t,i){ t.ops=B[i]&&B[i].ops||[]; t.av=B[i]&&B[i].avisos||[]; });
     $("#smg").innerHTML=top.map(smFila).join("");
@@ -5684,7 +5729,7 @@ async function loadEcoHome(){
       var c=peCrec(eco.rows,a[0]),   // por el código del apartado (apc): el nombre se traduce en inglés
        gt=c==null?"sin dato a 30 días":(c>0?"+":"−")+Math.abs(Math.round(c*100))+" % en 30 días";
       var vel=c==null?6:Math.max(1.4,5-Math.min(1,Math.abs(c))*3.6), fu=c==null?.18:.25+Math.min(1,Math.abs(c))*.55, pul=c==null?"196,181,253":c>0?"74,222,128":"255,107,107";
-      var nota=a[0]==="meme"&&ud?"<p class='pe-nota'>"+"El {d} nacieron <b>{n}</b> tokens nuevos en Solana.".replace("{d}",fdate(Date.parse(ud))).replace("{n}",ix.days[ud].n.toLocaleString("de-DE"))+"</p>":"";
+      var nota=a[0]==="meme"&&ud&&Date.now()-Date.parse(ud)<3*864e5?"<p class='pe-nota'>"+"El {d} analizamos <b>{n}</b> tokens nuevos de Solana al nacer.".replace("{d}",fdate(Date.parse(ud))).replace("{n}",ix.days[ud].n.toLocaleString("de-DE"))+"</p>":"";
       var lista=a[4]===1?"<ul class='pe-lista'>"+ej.map(function(e){ return "<li><a href='"+PE_BASE+"?token="+esc(e.mint)+"'>"+(e.logo?"<img src='"+esc(e.logo)+"' alt='' loading='lazy'>":"<span></span>")+"<b>"+esc(e.n)+"</b><span>"+esc(e.dato)+"</span><small>"+(e.trad!=null?e.trad.toLocaleString("de-DE")+" traders":"")+"</small></a></li>"; }).join("")+"</ul>":"";
       return "<article class='pe-t"+(a[4]===1?" pe-big":a[4]===2?" pe-an":"")+"' style='--vel:"+vel.toFixed(1)+"s;--pul:"+pul+";--fu:"+fu.toFixed(2)+"' data-ej='"+esc(JSON.stringify(ej))+"'>"+
         "<header><span class='kick'>"+esc(a[2])+"</span><span class='pe-g' style='color:"+(c==null?"var(--muted)":c>0?"var(--bajo)":"var(--alto)")+"'>"+esc(gt)+"</span></header>"+
@@ -5897,12 +5942,18 @@ function loadDatos(){
     $("#sdatos").hidden=false; sdatos.ok=true; paintCinta();
     // portada: las mismas cifras en grande
     var pct=function(a,b){ var v=100*a/b; return (a<b&&v>99.9?99.9:v).toFixed(1).replace(".",",")+" %"; }, dm=/^\d{4}-(\d{2})-(\d{2})$/.exec(d0);
-    var st=[[n.toLocaleString("de-DE"),"Lanzamientos registrados",dm?"desde el "+(+dm[2])+"/"+(+dm[1]):""],[pt+" %","Muertos a las 24 h","de todo lo que nace"]];
-    if(a24) st.push([pct(ad24,a24),"De los ALTO, muertos a 24 h",a24.toLocaleString("de-DE")+" tokens"]);
-    // 25/11: antes «En verde y vivos a 24 h» (2 de 3, congelado: un recién nacido ya no puede ser verde)
-    st.push([(h24-d24).toLocaleString("de-DE")+" de "+h24.toLocaleString("de-DE"),"Siguen vivos a las 24 h","con sus 24 h cumplidas"]);
-    $("#lsgrid").innerHTML=st.map(function(x){ return "<div class='stat'><b>"+esc(x[0])+"</b><span>"+esc(x[1])+"</span>"+(x[2]?"<em>"+esc(x[2])+"</em>":"")+"</div>"; }).join("");
-    $("#lstats").hidden=false;
+    /* 28/11: la portada cuenta TODOS los lanzamientos que vemos (la base de la API, como el Ecosistema), no solo los que
+       analizó el escáner (indice.json): antes salían 32.988 y 99,4 % aquí y 47.018 y 99,0 % en el Ecosistema. Fuera
+       «De los ALTO» (ese nivel ya no existe). Si la API no contesta, las cifras del índice, con su nombre de verdad */
+    var pinta=function(st){ $("#lsgrid").innerHTML=st.map(function(x){ return "<div class='stat'><b>"+esc(x[0])+"</b><span>"+esc(x[1])+"</span>"+(x[2]?"<em>"+esc(x[2])+"</em>":"")+"</div>"; }).join(""); $("#lstats").hidden=false; };
+    fetch(API+"lanzaderas").then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }).then(function(L){
+      var t=L&&L.total, dd=L&&L.desde?new Date(L.desde):null;
+      if(t&&t.n&&t.con) return pinta([[t.n.toLocaleString("de-DE"),"Lanzamientos registrados",dd?"desde el "+dd.getDate()+"/"+(dd.getMonth()+1):""],
+        [pct(t.muertos,t.con),"Muertos a las 24 h","de todo lo que nace"],
+        [(t.con-t.muertos).toLocaleString("de-DE")+" de "+t.con.toLocaleString("de-DE"),"Siguen vivos a las 24 h","con sus 24 h cumplidas"]]);
+      pinta([[n.toLocaleString("de-DE"),"Tokens nuevos analizados",dm?"desde el "+(+dm[2])+"/"+(+dm[1]):""],[pt+" %","Muertos a las 24 h","de lo analizado"],
+        [(h24-d24).toLocaleString("de-DE")+" de "+h24.toLocaleString("de-DE"),"Siguen vivos a las 24 h","con sus 24 h cumplidas"]]);
+    });
   }).catch(function(){}).then(function(){ sdatos.run=false; });
 }
 

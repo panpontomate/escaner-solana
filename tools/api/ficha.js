@@ -31,6 +31,7 @@ const REPITE = 10;              // un comprador que entró en el primer bloque d
 // hasta el tope y la ficha dice «200+» o «1.000+». (11/11: Google leyó las 21.500 fichas en horas)
 export const TOPE_COMPRAS = 200, TOPE_HISTORIAL = 1000;
 
+export const REGISTRO_DESDE = Date.UTC(2026, 9, 29);   // primer día del registro de lanzamientos
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const short = (a) => (a ? a.slice(0, 4) + "…" + a.slice(-4) : "");
 const pad = (n) => String(n).padStart(2, "0");
@@ -66,7 +67,7 @@ function fechas(lang) {
 const T = {
   es: {
     lang: "es", path: "", web: "https://solflag.com/", acierto: "https://solflag.com/acierto/", como: "https://solflag.com/como-funciona/#nivel", comoTxt: "Cómo se decide el nivel →", cc: "deed.es",
-    nav: [["?v=escaner", "Escáner"], ["?v=lista", "Mi lista"], ["?v=confluencia", "Confluencia"]], bot: "Bot de Telegram", otro: "EN", otroTit: "English version",
+    nav: [["?v=escaner", "Escáner"], ["ecosistema/", "Ecosistema"], ["?v=lista", "Mi lista"], ["?v=confluencia", "Confluencia"]], bot: "Bot de Telegram", otro: "EN", otroTit: "English version",
     niveles: { RED: ["ROJO", "ROJO"], ORANGE: ["NARANJA", "NARANJA"], YELLOW: ["AMARILLO", "AMARILLO"], GREEN: ["VERDE", "VERDE"], DIAMOND: ["DIAMANTE", "DIAMANTE"],
       HIGH: ["RIESGO ALTO", "ALTO"], MEDIUM: ["RIESGO MEDIO", "MEDIO"], LOW: ["RIESGO BAJO", "BAJO"], SPAM: ["SPAM", "SPAM"], NO_DATA: ["SIN DATOS", "SIN DATOS"], NO_MARKET: ["SIN MERCADO", "SIN MERCADO"] },
     curva: "curva de pump.fun",
@@ -100,6 +101,7 @@ const T = {
     detrasNo: "No llegamos a saber quién lo lanzó: tenía demasiadas transacciones cuando lo vimos.", detrasNoBase: "No está en nuestra base todavía.",
     thBloque: "Bloque", thOtros: "Otros lanz.", compNoTabla: "No disponible: no lo analizamos al nacer o tenía demasiadas transacciones.", compNoBase: "No disponible.",
     thToken: "Token", thFecha: "Fecha", thNivel: "Nivel", vivoV: "vivo", ningunoBase: "Ninguno en nuestra base.",
+    avisoAntiguo: "<b>Se lanzó antes de que empezáramos a registrar lanzamientos (29/10/2026).</b> No lo vimos nacer, así que no sabemos quién lo lanzó ni quién compró primero: aquí tienes su mercado y lo que vemos hoy.",
     avisoNoBase: (link) => "<b>Aún no está en nuestra base.</b> No lo vimos nacer, así que no sabemos quién lo lanzó ni quién compró primero. " + link + " y lo analizaremos en la próxima media hora.", escanealo: "Escanéalo en SolFlag",
     avisoParcial: "<b>Ficha parcial.</b> Lo vimos tarde o ya tenía demasiadas transacciones: lo que falta se indica en cada apartado.",
     fichaTec: "Ficha técnica", historial: "historial del token", actualizada: "Actualizada", compartir: "Compartir", copiado: "Enlace copiado", vigilar: "Vigilar en Telegram",
@@ -111,7 +113,7 @@ const T = {
   },
   en: {
     lang: "en", path: "en/", web: "https://solflag.com/en/", acierto: "https://solflag.com/en/accuracy/", como: "https://solflag.com/en/how-it-works/#nivel", comoTxt: "How the level is decided →", cc: "deed.en",
-    nav: [["?v=escaner", "Scanner"], ["?v=lista", "My list"], ["?v=confluencia", "Confluence"]], bot: "Telegram bot", otro: "ES", otroTit: "Versión en español",
+    nav: [["?v=escaner", "Scanner"], ["ecosystem/", "Ecosystem"], ["?v=lista", "My list"], ["?v=confluencia", "Confluence"]], bot: "Telegram bot", otro: "ES", otroTit: "Versión en español",
     niveles: { RED: ["RED", "RED"], ORANGE: ["ORANGE", "ORANGE"], YELLOW: ["YELLOW", "YELLOW"], GREEN: ["GREEN", "GREEN"], DIAMOND: ["DIAMOND", "DIAMOND"],
       HIGH: ["HIGH RISK", "HIGH"], MEDIUM: ["MEDIUM RISK", "MEDIUM"], LOW: ["LOW RISK", "LOW"], SPAM: ["SPAM", "SPAM"], NO_DATA: ["NO DATA", "NO DATA"], NO_MARKET: ["NO MARKET", "NO MARKET"] },
     curva: "pump.fun curve",
@@ -145,6 +147,7 @@ const T = {
     detrasNo: "We couldn't find out who launched it: it had too many transactions when we saw it.", detrasNoBase: "Not in our database yet.",
     thBloque: "Block", thOtros: "Other launches", compNoTabla: "Not available: we didn't analyze it at launch or it had too many transactions.", compNoBase: "Not available.",
     thToken: "Token", thFecha: "Date", thNivel: "Level", vivoV: "alive", ningunoBase: "None in our database.",
+    avisoAntiguo: "<b>It launched before we started recording launches (29/10/2026).</b> We did not see it launch, so we do not know who launched it or who bought first: here is its market and what we see today.",
     avisoNoBase: (link) => "<b>Not in our database yet.</b> We didn't see it launch, so we don't know who launched it or who bought first. " + link + " and we'll analyze it within the next half hour.", escanealo: "Scan it on SolFlag",
     avisoParcial: "<b>Partial file.</b> We saw it late or it already had too many transactions: what's missing is noted in each section.",
     fichaTec: "Token file", historial: "token history", actualizada: "Updated", compartir: "Share", copiado: "Link copied", vigilar: "Watch on Telegram",
@@ -352,7 +355,10 @@ export function pagina(m, d, mk, reg, now, lang) {
     : '<tr><td colspan="4" class="na">' + t.ningunoBase + "</td></tr>";
   otros += "</table>";
 
-  const aviso = !r ? '<div class="warn">' + t.avisoNoBase('<a href="' + scan + '">' + t.escanealo + "</a>") + "</div>"
+  // 28/11: un token anterior al registro (JUP, BONK…) nunca entrará en él: no prometer que «lo analizaremos»
+  const antiguo = !r && mk && mk.created < REGISTRO_DESDE;
+  const aviso = antiguo ? '<div class="warn">' + t.avisoAntiguo + "</div>"
+    : !r ? '<div class="warn">' + t.avisoNoBase('<a href="' + scan + '">' + t.escanealo + "</a>") + "</div>"
     : parcial ? '<div class="warn">' + t.avisoParcial + "</div>" : "";
   const hoy = F.fecha(now), S = t.secciones;
   const img = mk && mk.image ? mk.image : "https://solflag.com/" + (L === "en" ? "og-en.png" : "og.png") + "?v=2";

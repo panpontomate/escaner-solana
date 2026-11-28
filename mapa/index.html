@@ -696,6 +696,14 @@ applyTexts();
 if (/[?&]demo\b/.test(location.search)) show(Object.assign({seed:7}, CASES[CUR]));
 toWeb({type:MINI ? "mm-ready" : "om-ready"});
 requestAnimationFrame(loop);
+// 28/11: abierto suelto (no dentro de la web ni en demo) se veía en negro: un aviso con enlace al Escáner
+if (top === self && !/[?&]demo/.test(location.search)) {
+  var solo = document.createElement("p"), en = /^en/i.test(navigator.language || "");
+  solo.style.cssText = "position:fixed;inset:auto 0 45% 0;margin:0 auto;max-width:420px;padding:0 20px;text-align:center;color:#ddd7f5;font:16px/1.5 Manrope,system-ui,sans-serif;z-index:9";
+  solo.innerHTML = en ? "The on-chain map opens from a token in the Scanner. <a href=\"/en/\" style=\"color:#8ec5cf\">Go to the Scanner →</a>"
+    : "El mapa de la cadena se abre desde un token del Escáner. <a href=\"/\" style=\"color:#8ec5cf\">Ir al Escáner →</a>";
+  document.body.appendChild(solo);
+}
 </script>
 </body>
 </html>
