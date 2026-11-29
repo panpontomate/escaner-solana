@@ -319,3 +319,8 @@ footer a:hover{color:#fff}
 .solt .go{margin-left:auto;font-weight:700;font-size:.86rem;color:#7ab8c4;text-decoration:none;white-space:nowrap}.solt .go:hover{text-decoration:underline}
 .solt .src{margin:4px 0 0;font-size:.7rem;color:var(--mut2)}
 @media (max-width:760px){ .solt .fila{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px} .solt .it{padding:0;border-left:0;white-space:normal;flex-direction:column;gap:1px} .solt .sol{grid-column:1/-1;flex-direction:row;gap:7px} .solt .go{margin-left:0} }
+
+/* 29/11: proyectos de otra red (Hyperliquid por Wormhole): en su puesto, marcados y fuera de las sumas */
+.mz-n small.otra{display:block;color:#93c5fd;font-size:.72rem;margin-top:-2px;white-space:normal}
+.mz-x small .otra{color:#93c5fd}
+.otra-n{display:block;color:#93c5fd;font-size:.8rem;margin-top:2px}

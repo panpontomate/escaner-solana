@@ -16,14 +16,14 @@ const NOM = {
     creador: "Creador y su historial", codigo: "¿Siguen construyendo?", negocio: "¿El token gana con el negocio?", comisiones: "Comisiones",
     tendencia: "Tendencia de las comisiones", ingresos: "Ingresos propios", depositos: "Depósitos", auditorias: "Auditorías",
     traders: "Actividad real", organico: "Compradores reales", titulares: "Titulares", titularesC: "Titulares en 24 h",
-    crear: "Puede crear más", congelar: "Puede congelar", desbloqueos: "Desbloqueos", hackeo: "Hackeos" },
+    crear: "Puede crear más", congelar: "Puede congelar", desbloqueos: "Desbloqueos", hackeo: "Hackeos", puente: "Depende del puente" },
   en: { copia: "Is it a copy?", oficial: "Official token", claves: "Issuer keys", precio: "Price vs the real asset", reservas: "Reserves",
     liquidez: "Liquidity", mover: "The issuer can move tokens", comision: "Transfer fee", uso: "Usage", control: "Creator control",
     reparto: "Who holds it", wallet: "One big wallet", lp: "Locked liquidity", volumen: "24h volume", edad: "Age",
     creador: "Creator and track record", codigo: "Are they still building?", negocio: "Does the token earn from the business?", comisiones: "Fees",
     tendencia: "Fee trend", ingresos: "Own revenue", depositos: "Deposits", auditorias: "Audits",
     traders: "Real activity", organico: "Real buyers", titulares: "Holders", titularesC: "Holders in 24h",
-    crear: "Can mint more", congelar: "Can freeze", desbloqueos: "Unlocks", hackeo: "Hacks" },
+    crear: "Can mint more", congelar: "Can freeze", desbloqueos: "Unlocks", hackeo: "Hacks", puente: "Depends on the bridge" },
 };
 const TXT = {
   es: { tit: "Nota de SolFlag, día a día", hoy: "Hoy", h7: "Hace 7 días", h30: "Hace 30 días", todo: "Todo", d7: "7 d", d30: "30 d",
@@ -41,7 +41,8 @@ const TXT = {
       claves: (c) => c.p > 0 ? "Sin cambios" : "Han cambiado sin revisar",
       crear: "Pueden crear más tokens", congelar: "Pueden congelar saldos", mover: "Puede mover o quemar tokens de cualquiera",
       comision: "Puede cobrar una comisión al transferir", lp: "Solo una parte está bloqueada", creador: "Sus tokens anteriores siguen vivos",
-      uso: "Se usa mucho", copia: "Copia de otro token", edad: "Más de dos años", ingresos: "El proyecto se queda una parte" },
+      uso: "Se usa mucho", copia: "Copia de otro token", edad: "Más de dos años", ingresos: "El proyecto se queda una parte",
+      puente: "Solo el puente puede crear más, al traerlo de su red" },
     en30: " en 30 días", top10: "Las 10 mayores tienen el ", mayor: "La mayor tiene el ", anos: " años", dias: " días",
     traders: " wallets en 24 h", sobre: " sobre 100", wallets: " wallets", defillama: " en DefiLlama", codigo: (d) => "Último cambio hace " + d + " días",
     nadaBloq: "Nada bloqueado", libera: (a, b) => "Se libera el " + a + " en 30 días · bloqueado el " + b,
@@ -61,7 +62,8 @@ const TXT = {
       claves: (c) => c.p > 0 ? "No changes" : "Changed without review",
       crear: "More tokens can be minted", congelar: "Balances can be frozen", mover: "Can move or burn anyone's tokens",
       comision: "Can charge a fee on transfers", lp: "Only part of it is locked", creador: "Their earlier tokens are still alive",
-      uso: "Used a lot", copia: "Copy of another token", edad: "More than two years", ingresos: "The project keeps a share" },
+      uso: "Used a lot", copia: "Copy of another token", edad: "More than two years", ingresos: "The project keeps a share",
+      puente: "Only the bridge can mint more, when bringing it over from its network" },
     en30: " in 30 days", top10: "The top 10 hold ", mayor: "The largest holds ", anos: " years", dias: " days",
     traders: " wallets in 24h", sobre: " out of 100", wallets: " wallets", defillama: " on DefiLlama", codigo: (d) => "Last change " + d + " days ago",
     nadaBloq: "Nothing locked", libera: (a, b) => "Unlocks " + a + " in 30 days · still locked " + b,
@@ -94,6 +96,7 @@ export function dato(c, L) {
     case "codigo": return x.codigo(d);
     case "desbloqueos": return !d.lib && !d.bloq ? x.nadaBloq : x.libera(pct(d.lib / 100, L), pct(d.bloq / 100, L));
     case "hackeo": return d > 0 ? usd(d, L) + x.hackeo : x.hackViejo;
+    case "puente": return (L === "en" ? "Only the bridge (" + d + ") can mint more" : "Solo el puente (" + d + ") puede crear más");
   }
   return "";
 }

@@ -93,7 +93,7 @@
     }).join("");
     const d = AP.find((a) => a[0] === ap);
     $("#apdesc").textContent = d ? d[2] : TD.intro;
-    const fees = rs.filter((r) => r.med === "fees"), val = rs.filter((r) => r.med === "valor");
+    const fees = rs.filter((r) => r.med === "fees" && !r.otra), val = rs.filter((r) => r.med === "valor");   // 29/11: los de otra red no suman
     const sinTok = rs.filter((r) => !r.tok).length;
     let k;
     if (ap === "Activos tokenizados") k = [[T.k.stSol, fm(D.totStables)], [T.k.vsMesK, pc(D.mercado.circ), D.mercado.circ], [T.k.valTok, fm(val.reduce((s, r) => s + (r.m || 0), 0))]];
@@ -442,7 +442,9 @@
   const fechaV = () => new Date(D.fecha).toLocaleDateString(EN ? "en-GB" : "es-ES");
   const sumaV = (l, k) => l.reduce((s, r) => s + (r[k] || 0), 0);
   const goV = (r) => tok(r) ? `<a class="go" href="${tok(r)}">${T.vale}</a>` : `<span class="go"></span>`;
-  const nomV = (r) => { const h = tok(r), n = esc(r.n === "Render Network BME" ? "Render Network" : r.n); return `<span class="mz-n"><b>${h ? `<a href="${h}">${n}</a>` : n}</b></span>`; };
+  const nomV = (r) => { const h = tok(r), n = esc(r.n === "Render Network BME" ? "Render Network" : r.n); return `<span class="mz-n"><b>${h ? `<a href="${h}">${n}</a>` : n}</b>${r.otra ? `<small class="otra">🌉 ${EN ? "from another network · comes through " : "de otra red · llega por "}${esc(r.otra)}</small>` : ""}</span>`; };
+  // 29/11: un proyecto de otra red está en su puesto pero no cuenta en las sumas de Solana: se dice en el dato de arriba
+  const otraNota = (l) => { const o = l.filter((r) => r.otra).map((r) => esc(r.n)); return o.length ? ` <span class="otra-n">🌉 ${o.join(", ")} ${EN ? (o.length > 1 ? "do not count: their fees are on their own network." : "does not count: its fees are on its own network.") : (o.length > 1 ? "no cuentan: sus comisiones son de su red." : "no cuenta: sus comisiones son de su red.")}</span>` : ""; };
   const sinV = `<span class="ab-sin">${T.sinTok}</span>`;
   const cadV = (r) => `<span class="cad"><small>${V.tokEn}</small><b>${esc(r.cad)}</b>${r.gecko ? `<a href="https://www.coingecko.com/${EN ? "en/coins" : "es/monedas"}/${esc(r.gecko)}" target="_blank" rel="noopener">CoinGecko ↗</a>` : ""}</span>`;
   const tokV = (r) => r.cad ? cadV(r) : r.tok ? `<span class="df-tok"><b>${esc(r.sym)}</b><small>${r.mcap ? fm(r.mcap) : V.sinPrecio}</small>${qMini(r)}</span>` : sinV;
@@ -450,7 +452,7 @@
   const qMini = (r) => { const q = qzDe(r); if (!q) return ""; const resto = Math.max(0, 100 - q.top10w - (q.proy || 0) - q.exch - q.pools), p = mnDe(q);
     return `<span class="mq-bar mq-mini" title="${esc((p ? p.rol + " · " + p.n + ": " : "") + MZ.barT(num(q.top10w, 1), num(q.exch, 1), num(q.pools, 1)))}"><i class="w" style="width:${q.top10w}%"></i><i class="j" style="width:${q.proy || 0}%"></i><i class="x" style="width:${q.exch}%"></i><i class="p" style="width:${q.pools}%"></i><i class="r" style="width:${resto}%"></i></span>`; };
   const manoV = (t) => t ? `<small class="mano" title="${esc(V.mano(t.src))}">${esc(EN ? t.en : t.es)}</small>` : "";
-  const cambioV = (r) => `<small><span class="${(r.c || 0) >= 0 ? "up" : "dn"}">${r.c == null ? "&nbsp;" : pcv(r.c) + V.vsMes}</span></small>`;
+  const cambioV = (r) => r.otra ? `<small><span class="otra">🌉 ${EN ? "on its own network" : "en su red"}</span></small>` : `<small><span class="${(r.c || 0) >= 0 ? "up" : "dn"}">${r.c == null ? "&nbsp;" : pcv(r.c) + V.vsMes}</span></small>`;
   // Apps y bots › hackeos y fugas de claves (26/11, maqueta ecosistema-apps-riesgos): DefiLlama, api.llama.fi/hacks
   const HK = [{ n: "Bloom Trading Bot", d: "2026-10-26", cad: "Solana", p: 953000, dev: 0, c: 0 }, { n: "Banana Gun", d: "2024-09-19", cad: "Ethereum", p: 3000000, dev: 3000000, c: 1 },
     { n: "Maestro", d: "2023-10-23", cad: "Ethereum", p: 500000, dev: 465000, c: 2 }];
@@ -530,11 +532,11 @@
     const slug = (g) => "g-" + g.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
     const nav = `<nav class="df-nav" aria-label="${q.nav}">${grupos.map(({ g, l }) => `<a href="#${slug(g)}">${esc(grNom(g))}<em>${l.length}</em></a>`).join("")}</nav>`;
     const tarj = grupos.map(({ g, l }) => { const resto = l.slice(5);
-      return `<section class="mz-card df-g" id="${slug(g)}">${tit2(esc(grNom(g)) + ",", q.sub[g] || "", V.proy(l.length) + V.cobran(fm(sumaV(l, "m"))) + (sumaV(l, "tvl") ? V.depos(fm(sumaV(l, "tvl"))) : ""))}${head}` +
+      return `<section class="mz-card df-g" id="${slug(g)}">${tit2(esc(grNom(g)) + ",", q.sub[g] || "", V.proy(l.length) + V.cobran(fm(sumaV(l.filter((r) => !r.otra), "m"))) + (sumaV(l, "tvl") ? V.depos(fm(sumaV(l, "tvl"))) : ""))}${head}` +
         l.slice(0, 5).map(fila).join("") + (resto.length ? `<details class="df-mas"><summary>${V.verOtros(resto.length)}</summary>${resto.map((r, i) => fila(r, i + 5)).join("")}</details>` : "") + `</section>`; }).join("");
-    const tot = sumaV(rs, "m"), pf = rs.find((r) => r.n === "Pump.fun"), jup = rs.find((r) => r.n === "Jupiter");
+    const rsS = rs.filter((r) => !r.otra), tot = sumaV(rsS, "m"), pf = rs.find((r) => r.n === "Pump.fun"), jup = rs.find((r) => r.n === "Jupiter");
     let dato = "";
-    if (pf && jup && tot) { const c1 = Math.round(pf.m / tot * 100), c2 = Math.round((pf.m + jup.m) / tot * 100); dato = datoV(q.de100(c2), q.dato(c1, c2 - c1, rs.length - 2, 100 - c2)); }
+    if (pf && jup && tot) { const c1 = Math.round(pf.m / tot * 100), c2 = Math.round((pf.m + jup.m) / tot * 100); dato = datoV(q.de100(c2), q.dato(c1, c2 - c1, rsS.length - 2, 100 - c2) + otraNota(rs)); }
     const dev = rs.filter((r) => r.h30 && r.h30 >= 50e3).sort((a, b) => b.h30 - a.h30).slice(0, 8);
     const tira = dev.length ? `<section class="df-vuelve"><div class="top"><b>${q.vH}</b><span>${q.vS}</span></div>` + dev.map((r) => `<div class="fv">${av(r)}<span class="fv-n">${esc(r.sym)}</span><span class="fv-b"><i style="width:${Math.max(2, Math.round(r.h30 / dev[0].h30 * 100))}%"></i></span><span class="fv-v">${fm(r.h30)}</span><span class="fv-p">${MULTI.has(r.sym) ? V.fuera : r.ing ? V.deQueda(Math.min(100, Math.round(r.h30 / r.ing * 100))) : ""}</span></div>`).join("") + `</section>` : "";
     const dlMes = rs.filter((r) => r.dl && r.dl.lib >= 0.1).sort((a, b) => b.dl.lib - a.dl.lib);
@@ -640,7 +642,7 @@
     const dpHead = `<div class="mz-t dp mz-h"><span class="mz-i"></span><span></span>${DPT.th.map((h, k) => `<span class="${k === 2 ? "dp-cob" : k === 4 ? "dp-hecho" : ""}">${h}</span>`).join("")}<span class="go"></span></div>`;
     const tarj = grupos.map(({ g, l }) => g === "DePIN"
       ? `<section class="mz-card">${tit2(esc(grNom(g)) + ",", q.sub[g] || "", V.proy(l.length))}${dpHead}${l.slice().sort((a, b) => (b.cap || b.mcap || 0) - (a.cap || a.mcap || 0)).map(dpFila).join("")}<p class="mz-src">${DPT.src}</p></section>`
-      : `<section class="mz-card">${tit2(esc(grNom(g)) + ",", q.sub[g] || "", V.proy(l.length) + V.cobran(fm(sumaV(l, "m"))))}${head}${l.map(fila).join("")}</section>`).join("");
+      : `<section class="mz-card">${tit2(esc(grNom(g)) + ",", q.sub[g] || "", V.proy(l.length) + V.cobran(fm(sumaV(l.filter((r) => !r.otra), "m"))))}${head}${l.map(fila).join("")}</section>`).join("");
     const rn = rs.find((r) => /^Render Network/.test(r.n));
     const dato = rn && rn.vx && rn.h30 && rn.ing ? datoV(num(rn.vx) + "×", q.dato(fm(rn.m), Math.round(rn.h30 / rn.ing * 100), fm(rn.mcap), num(rn.vx))) : "";
     $("#lista").innerHTML = dato + tarj + `<p class="mz-src">${q.src(fechaV())}</p>` + queV(q);
@@ -685,10 +687,10 @@
     const c24 = (r) => `<small><span class="${(r.c24 || 0) >= 0 ? "up" : "dn"}">${r.c24 == null ? "&nbsp;" : pc1(r.c24)}</span></small>`;
     const B = [];
     { // DeFi, a todo el ancho
-      const l = de("DeFi"), tot = sumaM(l), pf = l.find((r) => r.n === "Pump.fun"), jp = l.find((r) => r.n === "Jupiter");
+      const l = de("DeFi"), tot = sumaM(l.filter((r) => !r.otra)), pf = l.find((r) => r.n === "Pump.fun"), jp = l.find((r) => r.n === "Jupiter");
       const c2 = pf && jp && tot ? Math.round((pf.m + jp.m) / tot * 100) : null;
       const dep = (r) => r.tvl ? fm(r.tvl) : r.mano && r.mano.dep ? manoV(r.mano.dep) : SIN_DEP.has(r.gr) || r.n === "HumidiFi" ? `<span class="mz-na">${V.noAplica}</span>` : "—";
-      B.push({ a: "DeFi", ancho: 1, big: c2 != null ? TD.de100(c2) : "", txt: c2 != null ? TD.defi(c2) : "", th: [TD.th.cobra, TD.th.queda, TD.th.dep, TD.th.dev, TD.th.tok], rs: top(l, 6),
+      B.push({ a: "DeFi", ancho: 1, big: c2 != null ? TD.de100(c2) : "", txt: c2 != null ? TD.defi(c2) + otraNota(l) : "", th: [TD.th.cobra, TD.th.queda, TD.th.dep, TD.th.dev, TD.th.tok], rs: top(l, 6),
         c: (r) => [`${fmv(r.m)}${cambioV(r)}`, (r.r30 != null ? fmv(r.r30) : "—") + (r.mano ? manoV(r.mano.q) : ""), dep(r), r.h30 ? `${fm(r.h30)}<small>${r.ing ? TD.el(Math.min(100, Math.round(r.h30 / r.ing * 100))) : "&nbsp;"}</small>` : `<span class="mz-na">—</span>`, tokV(r)] });
     }
     { const l = de("Meme").filter((r) => r.gr === "Memecoins"), t = REG && REG.total;
@@ -760,7 +762,7 @@
         dato: (x, r, a) => `La red cobra ${r} al mes; solo las apps de DeFi que van encima cobran ${a}.`, src: "SOL: CoinGecko · la red cobra y DeFi: DefiLlama · staking y transacciones: la propia cadena. Se guarda cada día para el cambio a 30 días." };
     const it = (lab, v) => v ? `<span class="it"><span>${lab}</span><b>${v}</b></span>` : "";
     const nM = (x) => x >= 1e6 ? n(x / 1e6, 0) + (EN ? "M" : " M") : n(x);
-    const defi = D.rows.filter((r) => r.ap === "DeFi" && r.med === "fees").reduce((a, r) => a + (r.m || 0), 0), veces = s.fees30 ? Math.round(defi / s.fees30) : 0;
+    const defi = D.rows.filter((r) => r.ap === "DeFi" && r.med === "fees" && !r.otra).reduce((a, r) => a + (r.m || 0), 0), veces = s.fees30 ? Math.round(defi / s.fees30) : 0;
     box.innerHTML = `<div class="fila"><span class="it sol"><i>◎</i><span class="nm">SOL</span><b>${s.precio != null ? (EN ? "$" + n(s.precio, 2) : n(s.precio, 2) + " $") : "—"}</b>${s.c24 != null ? `<span class="${s.c24 >= 0 ? "up" : "dn"}">${pc1(s.c24)}</span>` : ""}</span>` +
       it(ST.fees, s.fees30 ? fm(s.fees30) : "") + it(ST.st, s.pct != null ? n(s.pct, 1) + sp + "%" : "") + it(ST.tx, s.tx ? nM(s.tx) : "") + it(ST.tvl, s.tvl ? fm(s.tvl) : "") + it(ST.stb, D.totStables ? fm(D.totStables) : "") + "</div>" +
       `<p class="dato">${veces >= 2 ? `<b>${veces}×</b>${ST.dato(veces, fm(s.fees30), fm(defi))}` : ""}<a class="go" href="${EN ? "/en/" : "/"}?token=So11111111111111111111111111111111111111112">${ST.go}</a></p><p class="src">${ST.src}</p>`;

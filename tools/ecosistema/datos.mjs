@@ -92,6 +92,20 @@ for (const [k, hijos] of Object.entries(porPadre)) {
 const MOVER = { "StonkFun": ["DeFi", "DEX"], "Infinity Gaming": ["Juegos", "Azar"], "SOLPUMP": ["Juegos", "Azar"], "Solflare": ["Apps y bots", "Wallets"] };
 const mover = (l) => { for (const r of l) if (MOVER[r.n]) [r.ap, r.gr] = MOVER[r.n]; };
 mover(rows);
+// 29/11 (usuario, opción B): proyectos de otra red cuyo token llega a Solana por un puente (HYPE de Hyperliquid, por
+// Wormhole). Van en su apartado y en su PUESTO por comisiones, con la marca de otra red (otra = el puente), pero NO cuentan
+// en las sumas de Solana (eco.js las hace sin r.otra). Comisiones, ingresos y lo que vuelve al token: DefiLlama, de su red.
+const OTRA_RED = [{ slug: "hyperliquid", n: "Hyperliquid", ap: "DeFi", gr: "Derivados", sym: "HYPE", gecko: "hyperliquid", mint: "98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g", puente: "Wormhole" }];
+for (const o of OTRA_RED) {
+  try {
+    const q = (t) => j("https://api.llama.fi/summary/fees/" + o.slug + "?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true&dataType=" + t);
+    const [f, rv, ho] = await Promise.all([q("dailyFees"), q("dailyRevenue").catch(() => ({})), q("dailyHoldersRevenue").catch(() => ({}))]);
+    if (!(f.total30d > 0)) continue;
+    rows.push({ ids: [], pid: null, n: o.n, ap: o.ap, gr: o.gr, med: "fees", m: f.total30d, c: f.total60dto30d > 0 ? f.total30d / f.total60dto30d - 1 : null,
+      r30: rv.total30d || null, h30: ho.total30d || null, tvl: null, tok: true, sym: o.sym, gecko: o.gecko, mcap: null,
+      logo: logo(f.logo || ""), addr: "solana:" + o.mint, otra: o.puente });
+  } catch (e) { console.log(o.n, "(otra red):", e.message); }
+}
 const totFees30 = fees.total30d, totFees60 = fees.total60dto30d;
 
 // 2) Activos reales: valor en Solana. a) TVL de DefiLlama de los protocolos RWA en Solana
@@ -407,6 +421,7 @@ async function hacerPerfiles(sel) {
       // el apartado de la fila que más cobra (Pump: PumpSwap, así que DeFi)
       if (!e.top || r.m > e.top) { e.top = r.m; e.ap = r.apc; }
     }
+    if (r.otra) { e.otra = r.otra; if (r.h30) e.h30 = r.h30; }   // 29/11: de otra red, lo que vuelve al token en su red
     if (r.tvl) e.tvl = (e.tvl || 0) + r.tvl;
     if (r.trad != null) e.trad = r.trad; if (r.orgScore != null) e.org = r.orgScore;
     if (r.tit != null) e.tit = r.tit; if (r.titC != null) e.titC = r.titC;

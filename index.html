@@ -43,7 +43,7 @@
 <meta name="twitter:image" content="https://solflag.com/og.png?v=2">
 <link href="/fonts/fonts.css" rel="stylesheet">
 <!-- 27/11: se piden ya el motor y las dos fuentes del titular (antes salían al final del HTML o tras leer fonts.css) -->
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/solana-risk-engine@0.8.5/+esm" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/solana-risk-engine@0.8.6/+esm" crossorigin>
 <link rel="preload" href="/fonts/fraunces-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/manrope-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Estadísticas anónimas sin cookies (GoatCounter): visitas y cuántos análisis se hacen, nada personal.
@@ -412,6 +412,7 @@ details.pmenu>summary::-webkit-details-marker{display:none}
 #bundlebox{align-items:flex-start} #bundlebox .ld{margin-top:.35em}
 .tag.kb{background:rgba(192,132,252,.16);color:#e9d5ff;border:1px solid rgba(192,132,252,.45)}
 .tag.kb-ex{background:rgba(226,232,240,.12);color:#e2e8f0;border-color:rgba(226,232,240,.4)}
+#summary .pb-br{display:inline-block;margin-left:8px;font:700 12px var(--f-body,Manrope),sans-serif;color:#93c5fd;background:rgba(147,197,253,.1);border:1px solid rgba(147,197,253,.35);border-radius:99px;padding:2px 10px;vertical-align:1px}
 .tag.kb-q{background:rgba(251,146,60,.12);color:#fdba74;border-color:rgba(251,146,60,.45)}
 .tag.kb-warn{background:rgba(251,191,36,.12);color:#fcd34d;border-color:rgba(251,191,36,.45)}
 #bundlebox .sold{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--surface-2);font-size:.9rem}
@@ -2920,7 +2921,7 @@ setTimeout(function(){ if(window.__escOk) return; var e=document.getElementById(
 </script>
 <script type="module">
 // el motor en un solo archivo (jsDelivr lo empaqueta): antes eran 22 archivos en dos tandas, ~0,9 s en un móvil
-import * as SRE from "https://cdn.jsdelivr.net/npm/solana-risk-engine@0.8.5/+esm";
+import * as SRE from "https://cdn.jsdelivr.net/npm/solana-risk-engine@0.8.6/+esm";
 window.__escOk=true;
 // Lista de emisores revisada (emisores.json): una rotación de claves aprobada no necesita otra versión del motor
 // Se baja al momento si se abre un análisis directo (?token=, ?wallet=…); en la portada, en el primer rato libre (22/11).
@@ -4290,14 +4291,14 @@ function perfilesData(){
     .then(function(j){ return j&&j.t?j.t:{}; }).catch(function(){ return {}; });
   return perfMem;
 }
-var AP_NOM={meme:"Meme",rwa:"Activo tokenizado",defi:"DeFi",juegos:"Juego",ia:"IA",apps:"App o bot",otros:"Otros"};
+var AP_NOM={meme:"Meme",rwa:"Activo tokenizado",defi:"DeFi",juegos:"Juego",ia:"IA",apps:"App o bot",otros:"Otros",puente:"Traído de otra red"};
 var CK_NOM={copia:"¿Es una copia?",oficial:"Token oficial",claves:"Claves del emisor",precio:"Precio frente al real",reservas:"Reservas",
   liquidez:"Liquidez",mover:"El emisor puede mover tokens",comision:"Comisión al transferir",uso:"Uso",control:"Control del creador",
   reparto:"Quién lo tiene",wallet:"Una wallet grande",lp:"Liquidez bloqueada",volumen:"Volumen 24 h",edad:"Antigüedad",
   creador:"Creador y su historial",codigo:"¿Siguen construyendo?",negocio:"¿El token gana con el negocio?",comisiones:"Comisiones",
   tendencia:"Tendencia de las comisiones",ingresos:"Ingresos propios",depositos:"Depósitos",auditorias:"Auditorías",
   traders:"Actividad real",organico:"Compradores reales",titulares:"Titulares",titularesC:"Titulares en 24 h",
-  crear:"Puede crear más",congelar:"Puede congelar",desbloqueos:"Desbloqueos",hackeo:"Hackeos"};
+  crear:"Puede crear más",congelar:"Puede congelar",desbloqueos:"Desbloqueos",hackeo:"Hackeos",puente:"Depende del puente"};
 var CK_COL={suma:"var(--bajo)",resta:"var(--medio)",grave:"var(--alto)",neutro:"var(--dia)",falta:"var(--muted)"};
 function perfPct(x){ return (Math.round(Number((x*1000).toPrecision(12)))/10).toLocaleString("es-ES",{maximumFractionDigits:1})+" %"; }
 function perfNum(n){ return Math.round(n).toLocaleString("de-DE"); }
@@ -4310,7 +4311,8 @@ function ckDet(c){
       oficial:c.p>0?"Es el token del proyecto o de un emisor revisado":"Emisor que aún no hemos revisado",claves:c.p>0?"Sin cambios":"Han cambiado sin revisar",
       crear:"Pueden crear más tokens",congelar:"Pueden congelar saldos",mover:"Puede mover o quemar tokens de cualquiera",
       comision:"Puede cobrar una comisión al transferir",lp:"Solo una parte está bloqueada",creador:"Sus tokens anteriores siguen vivos",
-      uso:"Se usa mucho",copia:"Copia de otro token",edad:"Más de dos años",ingresos:"El proyecto se queda una parte"};
+      uso:"Se usa mucho",copia:"Copia de otro token",edad:"Más de dos años",ingresos:"El proyecto se queda una parte",
+      puente:"Solo el puente puede crear más, al traerlo de su red"};
     return T[c.k]||"";
   }
   switch(c.k){
@@ -4328,6 +4330,7 @@ function ckDet(c){
     case "codigo": return "Último cambio hace "+d+" días";
     case "desbloqueos": if(!d.lib&&!d.bloq) return "Nada bloqueado"; return "Se libera el "+perfPct(d.lib/100)+" en 30 días · bloqueado el "+perfPct(d.bloq/100);
     case "hackeo": return d>0?usdShort(d)+" sin devolver en el último año":"Uno antiguo";
+    case "puente": return "Solo el puente ("+d+") puede crear más, al traerlo de su red";
   }
   return "";
 }
@@ -4359,6 +4362,7 @@ function queEs(r){
   var f=d.f30?" que cobra "+usdShort(d.f30)+" al mes":"", tv=d.tvl?" y tiene "+usdShort(d.tvl)+" depositados":"", tr=d.trad?" con "+perfNum(d.trad)+" wallets operando en 24 h":"";
   switch(p.ap){
     case "meme": return "Una memecoin: su valor depende solo de quién la compra. No hay producto, negocio ni emisor detrás.";
+    case "puente": return "Un token que vive en otra red y llega a Solana por un puente"+(p.bridge?" ("+p.bridge+")":"")+": vale lo mismo que el original mientras el puente lo respalde. Aquí miramos lo que se ve en Solana.";
     case "rwa": return "Un activo tokenizado: representa algo de fuera de la cadena (dólares, acciones, bonos…). Lo que importa es quién lo emite y si tiene reservas.";
     case "defi": return "Un protocolo DeFi de Solana"+f+tv+".";
     case "juegos": return "Un juego de Solana"+(tr||f)+".";
@@ -4371,9 +4375,11 @@ function pbarHtml(r){
   var p=r.perfil, L=LEVELS[r.lvl]||{}, col=LVCOL[r.lvl]||"var(--muted)", pts=Math.max(0,Math.min(110,p.pts)), pos=pts/110*100;
   var sig=p.trap?"Tiene una trampa: rojo directo":p.dead?"Sin liquidez: muerto":p.cap?"Con menos de 7 días no pasa de amarillo":
     p.floor?"Lista revisada a mano: como mínimo verde":r.lvl==="DIAMANTE"?"En nuestra lista revisada a mano":
-    p.lanz||p.ap==="meme"?(r.lvl==="VERDE"?"Verde es el tope de una meme":""):r.lvl==="VERDE"?"Diamante solo para la lista revisada a mano":"";
+    p.lanz||p.ap==="meme"?(r.lvl==="VERDE"?"Verde es el tope de una meme":""):p.ap==="puente"?(r.lvl==="VERDE"?"Verde es el tope de un token de otra red sin revisar":""):r.lvl==="VERDE"?"Diamante solo para la lista revisada a mano":"";
+  // 0.8.6: traído de otra red por un puente (en «Traído de otra red» solo el nombre del puente; en un proyecto, la marca entera)
+  var br=p.bridge===null||p.bridge===undefined?"":"<span class='pb-br' title='El token original vive en otra red; aquí llega por un puente'>"+(p.ap==="puente"?"🌉 "+esc(p.bridge||"Puente sin identificar"):"🌉 Traído de otra red"+(p.bridge?" · "+esc(p.bridge):""))+"</span>";
   return "<div class='pbar' style='--pc:"+col+"'>"+
-    "<p class='pb-ap'><span class='kick'>Detectado como</span> <b>"+esc(AP_NOM[p.ap]||p.ap)+"</b>"+(p.lanz?" <small>· nació en una lanzadera: se mide como una meme</small>":"")+"</p>"+"<p class='pb-que'>"+esc(queEs(r))+"</p>"+
+    "<p class='pb-ap'><span class='kick'>Detectado como</span> <b>"+esc(AP_NOM[p.ap]||p.ap)+"</b>"+br+(p.lanz?" <small>· nació en una lanzadera: se mide como una meme</small>":"")+"</p>"+"<p class='pb-que'>"+esc(queEs(r))+"</p>"+
     "<div class='pb-l1'><span class='sr'>"+esc(L.label||r.lvl)+"</span>"+(p.trap?"<span class='pb-tot'>"+"Trampa"+"</span>":"<span class='pb-tot'>"+pts+"<small> / 110 puntos</small></span>")+(sig?"<span class='pb-sig'>"+esc(sig)+"</span>":"")+"</div>"+
     "<div class='pb-esc' role='img' aria-label='"+esc((L.label||"")+": "+pts+" de 110")+"'><i style='left:"+(p.trap?1.5:pos)+"%'></i></div>"+
     "<div class='pb-marcas'><span>0</span><span>25</span><span>50</span><span>75</span><span>90</span><span>110</span></div>"+
@@ -4925,10 +4931,12 @@ function whhHtml(d){
   var O=d.ops, co=0, ve=0; O.forEach(function(o){ if(o[1]) ve+=o[2]; else co+=o[2]; });
   out+="<div class='whh-b'><h3 class='whh-k'>"+"Operaciones grandes"+" <small>"+"más de 1.000 $ · últimas 24 h"+"</small></h3>"+
     (O.length?"<p class='whh-or'><span>"+"Compran"+" <b class='su'>"+sapM(co)+"</b></span><span>"+"Venden"+" <b class='ba'>"+sapM(ve)+"</b></span><span class='n'>"+"{n} operaciones".replace("{n}",O.length)+"</span></p>"+
-      "<div class='whh-ops'>"+O.slice(0,8).map(function(o){ return "<div class='whh-op'><span class='h'>"+esc(ftime(o[0]))+"</span><span class='"+(o[1]?"ba":"su")+"'>"+(o[1]?"vende":"compra")+"</span><b>"+sapM(o[2])+"</b><a href='https://solscan.io/tx/"+esc(o[4])+"' target='_blank' rel='noopener'>"+esc(short(o[3]))+"</a></div>"; }).join("")+"</div>"
+      "<div class='whh-ops'>"+O.slice(0,8).map(function(o){ return "<div class='whh-op'><span class='h'>"+esc(ftime(o[0]))+"</span><span class='"+(o[1]?"ba":"su")+"'>"+(o[1]?"vende":"compra")+"</span><b>"+sapM(o[2])+"</b><a href='https://solscan.io/tx/"+esc(o[4])+"' target='_blank' rel='noopener'>"+esc(opQuien(o[3]))+"</a></div>"; }).join("")+"</div>"
     :"<p class='whh-v'>"+"Ninguna en las últimas 24 h."+"</p>")+"</div>";
   return out+"<p class='whh-pie'>"+"Lo guarda SolFlag desde el {f}: una foto de las 20 mayores cuentas cada 2 h (Helius) y las operaciones de más de 1.000 $ cada 15 min (GeckoTerminal). Exchanges conocidos de nuestra lista revisada a mano. Son hechos de la cadena, no acusaciones.".replace("{f}",fdate(d.desde))+"</p>";
 }
+// quién hizo una operación: su nombre si está en la lista revisada (exchanges, creadores de mercado, proyecto…)
+function opQuien(a){ var k=SRE.knownWallet&&SRE.knownWallet(a); return k?k.n:short(a); }
 function showHfull(){ var b=$("#hfull"), box=$("#t-hold"); if(b&&box&&state.hold&&state.token&&state.hold.mint===state.token.mint) b.hidden=!box.classList.contains("hcompact"); }
 // Sin logo en DexScreener (casi todos los de Pump.fun): se pide a GeckoTerminal y se pone en el resumen
 var logos={};
@@ -5093,7 +5101,7 @@ async function loadWho(mint){
     }catch(e){ who[mint]="err"; }
   }else if(who[mint]==="loading") return;
   var b=box(); if(!b) return;
-  b.innerHTML=whoHtml(who[mint]);
+  b.innerHTML=whoHtml(who[mint],state.token);
 }
 // grupos de wallets conectadas por envíos de SOL (base de wallets, 14/11): solo vienen los de 5 lanzamientos o más
 function eqOf(a){ var b=wbase.data, w=b&&b.wallets&&b.wallets[a]; return w&&w.eq&&b.equipos&&b.equipos[w.eq]||null; }
@@ -5108,9 +5116,16 @@ function whoRow(roles,x,cara){
     "<b class='mono wk' tabindex='0' data-wk='"+esc(x.wallet)+"'"+(cara?" data-cara='1'":"")+">"+esc(short(x.wallet))+"</b><small>"+esc(txt)+"</small>"+(g?"<small class='eqn'>🔗 "+esc(eqTxt(g))+"</small>":"")+(res?"<div class='wbar'><i style='width:"+Math.round(fr*100)+"%'></i></div>":"")+"</div>"+
     "<button type='button' class='btn small ghost' data-analyze='"+esc(x.wallet)+"'>Ver esta wallet</button></div>";
 }
-function whoHtml(j){
+function whoHtml(j,tk){
   if(j==="loading") return "<p class='hint'>Buscando en el registro de SolFlag…</p>";
-  if(j==="none") return "<p class='hint'>Este token no está en el registro de SolFlag. Solo guardamos lanzamientos nuevos de Solana desde el 29/10/2026.</p>";
+  if(j==="none"){
+    // 29/11: uno traído de otra red no tiene creador en Solana; uno anterior al registro no se nos ha escapado
+    var bp=tk&&tk.perfil, br=bp&&bp.bridge!==null&&bp.bridge!==undefined;
+    if(br) return "<p class='hint'>"+esc("Lo crea el puente"+(bp.bridge?" ("+bp.bridge+")":"")+" cada vez que alguien trae el token de su red: no hay un creador en Solana.")+"</p>";
+    var nac=tk&&tk.par&&tk.par.pairCreatedAt;
+    if(nac&&nac<Date.UTC(2026,9,29)) return "<p class='hint'>Se lanzó antes de que empezáramos a registrar lanzamientos (29/10/2026): no lo vimos nacer, así que no sabemos quién lo lanzó.</p>";
+    return "<p class='hint'>Este token no está en el registro de SolFlag. Solo guardamos lanzamientos nuevos de Solana desde el 29/10/2026.</p>";
+  }
   if(j==="err"||!j||!j.behind) return "<p class='hint'>No se pudo consultar el registro ahora. Prueba otra vez en un rato.</p>";
   var B=j.behind, rows=[], seen={};
   // la misma wallet en varios papeles va en una sola fila
