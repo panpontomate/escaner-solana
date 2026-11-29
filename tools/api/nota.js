@@ -32,6 +32,7 @@ const TXT = {
     sinCambios: (f) => "Sin cambios desde el " + f + ".",
     otros: "Cambió el cálculo de un apartado.",
     pie: "La calculamos cada día con el mismo motor del Escáner. Solo cambia cuando cambia un apartado; los días sin cambios no salen en la lista.",
+    pieCorto: "La calculamos cada día con el motor del Escáner.",
     como: "Cómo se decide la nota →", aria: (a, b, n) => "Nota de SolFlag en los últimos " + n + " días: de " + a + " a " + b,
     niv: { RED: "Rojo", ORANGE: "Naranja", YELLOW: "Amarillo", GREEN: "Verde", DIAMOND: "Diamante" },
     det: {
@@ -51,6 +52,7 @@ const TXT = {
     sinCambios: (f) => "No changes since " + f + ".",
     otros: "The way one section is scored changed.",
     pie: "We work it out every day with the same engine as the Scanner. It only moves when a section changes; days without changes are not listed.",
+    pieCorto: "Worked out every day with the Scanner engine.",
     como: "How the score is decided →", aria: (a, b, n) => "SolFlag score over the last " + n + " days: from " + a + " to " + b,
     niv: { RED: "Red", ORANGE: "Orange", YELLOW: "Yellow", GREEN: "Green", DIAMOND: "Diamond" },
     det: {
@@ -138,25 +140,26 @@ function grafica(serie, n, L, x) {
   const s = n ? serie.filter((r) => diaMs(r.dia) > fin - n * DAY) : serie;
   if (s.length < 2) return "";
   const ini = diaMs(s[0].dia), span = Math.max(fin - ini, DAY);
-  const min = Math.min.apply(null, s.map((r) => r.pts)), Y0 = BANDAS.map((b) => b[0]).filter((b) => b <= min - 5).pop() || 0;
-  const W = 640, H = 190, PL = 30, PR = 10, PT = 10, PB = 24;
+  // 29/11: más fina (maqueta maquetas/quemas/quemas-ficha.html): el eje va de 15 por debajo del mínimo a 110, sin huecos
+  const min = Math.min.apply(null, s.map((r) => r.pts)), Y0 = Math.max(0, Math.floor((min - 15) / 5) * 5);
+  const W = 640, H = 96, PL = 26, PR = 8, PT = 6, PB = 16;
   const X = (t) => PL + ((t - ini) / span) * (W - PL - PR), Y = (v) => PT + (1 - (Math.max(v, Y0) - Y0) / (110 - Y0)) * (H - PT - PB);
   let g = "";
   BANDAS.filter((b) => b[1] > Y0).forEach(([a, b, c]) => {
     const lo = Math.max(a, Y0);
     g += '<rect x="' + PL + '" y="' + Y(b) + '" width="' + (W - PL - PR) + '" height="' + (Y(lo) - Y(b)) + '" fill="' + c + '" opacity=".07"/>' +
-      '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Y(b) + '" y2="' + Y(b) + '" stroke="' + c + '" stroke-opacity=".18" stroke-dasharray="2 4"/>' +
-      '<text x="' + (PL - 6) + '" y="' + (Y(b) + 4) + '" text-anchor="end">' + b + "</text>";
+      '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Y(b) + '" y2="' + Y(b) + '" stroke="' + c + '" stroke-opacity=".18" stroke-dasharray="2 4"/>';
   });
+  g += '<text x="' + (PL - 5) + '" y="' + (Y(110) + 9) + '" text-anchor="end">110</text><text x="' + (PL - 5) + '" y="' + Y(Y0).toFixed(1) + '" text-anchor="end">' + Y0 + "</text>";
   let d = "M" + X(ini).toFixed(1) + "," + Y(s[0].pts).toFixed(1), puntos = "";
   for (let i = 1; i < s.length; i++) {
     const t = X(diaMs(s[i].dia)).toFixed(1);
     d += "H" + t + "V" + Y(s[i].pts).toFixed(1);
-    if (s[i].pts !== s[i - 1].pts) puntos += '<circle class="pt" data-d="' + s[i].dia + '" cx="' + t + '" cy="' + Y(s[i].pts).toFixed(1) + '" r="5" fill="#05040d" stroke="' + (COL[s[i].tier] || "#f1eeff") + '" stroke-width="2.5"/>';
+    if (s[i].pts !== s[i - 1].pts) puntos += '<circle class="pt" data-d="' + s[i].dia + '" cx="' + t + '" cy="' + Y(s[i].pts).toFixed(1) + '" r="4.5" fill="#05040d" stroke="' + (COL[s[i].tier] || "#f1eeff") + '" stroke-width="2.5"/>';
   }
   const ult = s[s.length - 1];
   const marcas = [s[0], s[Math.floor((s.length - 1) / 2)], ult].filter((r, i, a) => a.indexOf(r) === i);
-  const ejeX = marcas.map((r, i) => '<text x="' + X(diaMs(r.dia)).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (r === s[0] ? "start" : r === ult ? "end" : "middle") + '">' + fechaDia(r.dia, L) + "</text>").join("");
+  const ejeX = marcas.map((r, i) => '<text x="' + X(diaMs(r.dia)).toFixed(1) + '" y="' + (H - 3) + '" text-anchor="' + (r === s[0] ? "start" : r === ult ? "end" : "middle") + '">' + fechaDia(r.dia, L) + "</text>").join("");
   return '<svg class="hn-g" data-r="' + n + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(x.aria(s[0].pts, ult.pts, Math.round(span / DAY))) + '">' + g +
     '<path d="' + d + '" fill="none" stroke="#f1eeff" stroke-width="2" stroke-linejoin="round"/>' + puntos +
     '<circle cx="' + X(fin).toFixed(1) + '" cy="' + Y(ult.pts).toFixed(1) + '" r="4" fill="' + (COL[ult.tier] || "#f1eeff") + '"/>' + ejeX + "</svg>";
@@ -173,16 +176,19 @@ export function notaHTML(rows, L, como) {
   const niv = x.niv[hoy.tier] || "";
   const topeMeme = hoy.ap === "meme" && hoy.tier === "GREEN" && hoy.pts >= 90;
   const r7 = hace(7), r30 = hace(30);
-  let cab = '<div class="hn-top"><div><span>' + x.hoy + '</span><b style="color:' + (COL[hoy.tier] || "inherit") + '">' + hoy.pts + "</b><small>/ 110" + (niv ? " · " + niv + (topeMeme ? ", " + x.tope : "") : "") + "</small></div>" +
-    (r7 ? "<div><span>" + x.h7 + "</span><b>" + r7.pts + "</b>" + dif(r7) + "</div>" : "") + (r30 ? "<div><span>" + x.h30 + "</span><b>" + r30.pts + "</b>" + dif(r30) + "</div>" : "");
-  if (serie.length < 2) return cab + '</div><p class="hn-pie">' + x.empieza(fechaDia(serie[0].dia, L)) + ' <a href="' + como + '">' + x.como + "</a></p>";
+  // 29/11: una sola fila (la nota | la gráfica | los botones) y un pie de una línea
+  const dd = (r, k) => r ? '<span class="hn-h">' + k + " <b>" + r.pts + "</b>" + (r.pts !== hoy.pts ? dif(r) : "") + "</span>" : "";
+  const izq = '<div class="hn-n"><b style="color:' + (COL[hoy.tier] || "inherit") + '">' + hoy.pts + "</b><small>/ 110</small>" +
+    (niv ? "<span>" + niv + (topeMeme ? ", " + x.tope : "") + "</span>" : "") + (r7 || r30 ? '<div class="hn-hs">' + dd(r7, x.d7) + dd(r30, x.d30) + "</div>" : "") + "</div>";
+  const pie = (txt) => '<p class="hn-pie">' + txt + ' <a href="' + como + '">' + x.como + "</a></p>";
+  if (serie.length < 2) return '<div class="hn-f hn-f1">' + izq + "</div>" + pie(x.empieza(fechaDia(serie[0].dia, L)));
   // rangos: con una semana o menos, una sola gráfica; luego 7 d y 30 d, y «Todo» cuando hay más de 30 días
   const dias = (fin - diaMs(serie[0].dia)) / DAY;
   const rangos = dias <= 7 ? [[0, x.todo]] : [[7, x.d7], [30, x.d30]].concat(dias > 30 ? [[0, x.todo]] : []);
   const sel = dias <= 7 ? 0 : 30;
   const svgs = rangos.map(([n]) => grafica(serie, n, L, x).replace("<svg ", "<svg " + (n === sel ? "" : "hidden "))).join("");
-  if (rangos.length > 1) cab += '<div class="hn-r">' + rangos.map(([n, s]) => '<button type="button" data-r="' + n + '" aria-pressed="' + (n === sel) + '">' + s + "</button>").join("") + "</div>";
-  cab += "</div>";
+  const botones = rangos.length > 1 ? '<div class="hn-r">' + rangos.map(([n, s]) => '<button type="button" data-r="' + n + '" aria-pressed="' + (n === sel) + '">' + s + "</button>").join("") + "</div>" : "";
+  const cab = '<div class="hn-f">' + izq + '<div class="hn-gs">' + svgs + "</div>" + botones + "</div>";
   const cs = cambios(serie);
   const lista = cs.length ? '<ol class="hn-l">' + cs.slice(0, 20).map((c) => {
     const s = c.a - c.de;
@@ -191,20 +197,21 @@ export function notaHTML(rows, L, como) {
       return '<span class="hn-t"><em>' + esc(nom[k.k] || k.k) + "</em>" + esc(antesAhora(ant, aho)) + "</span>";
     }).join("") || '<span class="hn-t">' + x.otros + "</span>";
     return '<li data-d="' + c.dia + '"><span class="when">' + fechaDia(c.dia, L) + '</span><span class="hn-d ' + (s > 0 ? "lo" : "hi") + '">' + c.de + " → " + c.a + " <i>" + (s > 0 ? "+" : "") + s + '</i></span><span class="hn-ws">' + porque + "</span></li>";
-  }).join("") + "</ol>" : '<p class="hn-pie">' + x.sinCambios(fechaDia(serie[0].dia, L)) + "</p>";
-  return cab + svgs + lista + '<p class="hn-pie">' + x.pie + ' <a href="' + como + '">' + x.como + "</a></p>";
+  }).join("") + "</ol>" : "";
+  return cab + lista + pie((cs.length ? "" : x.sinCambios(fechaDia(serie[0].dia, L)).replace(/\.$/, "") + " · ") + x.pieCorto);
 }
 
 export const NOTA_TIT = { es: TXT.es.tit, en: TXT.en.tit };
-export const NOTA_CSS = ".hn-top{display:flex;align-items:flex-end;gap:26px;flex-wrap:wrap;margin-bottom:8px}.hn-top span{display:block;color:var(--dim);font-size:12px}" +
-  ".hn-top b{font:600 26px Fraunces,serif;margin-right:6px}.hn-top b.lo,.hn-top b.hi{font:700 13px Manrope,sans-serif}.hn-top small{color:var(--dim);font-size:12px}" +
-  ".hn-r{margin-left:auto;display:flex;gap:4px}.hn-r button{font:600 12px Manrope,sans-serif;color:var(--dim);background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}" +
-  ".hn-r button[aria-pressed=true]{background:var(--tq);color:var(--bg);border-color:var(--tq)}.hn-g{display:block;width:100%;height:auto;font:11px monospace;fill:var(--dim)}.hn-g[hidden]{display:none}.hn-g .pt{cursor:pointer}" +
-  ".hn-l{list-style:none;margin:10px 0 0;padding:0}.hn-l li{display:grid;grid-template-columns:52px 96px minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line2)}" +
+export const NOTA_CSS = ".hn-f{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}.hn-f1{grid-template-columns:auto}" +
+  ".hn-n b{font:600 30px Fraunces,serif;line-height:1}.hn-n small{color:var(--dim);font-size:12px;margin-left:4px}.hn-n>span{display:block;color:var(--dim);font-size:11px;margin-top:3px;white-space:nowrap}" +
+  ".hn-hs{display:flex;gap:10px;margin-top:4px}.hn-h{color:var(--dim);font-size:11px;white-space:nowrap}.hn-h b{color:var(--txt);font:700 12px Manrope,sans-serif}.hn-h b.lo{color:var(--lo)}.hn-h b.hi{color:var(--hi)}.hn-h b+b{margin-left:3px}" +
+  ".hn-r{display:flex;gap:4px}.hn-r button{font:600 12px Manrope,sans-serif;color:var(--dim);background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}" +
+  ".hn-r button[aria-pressed=true]{background:var(--tq);color:var(--bg);border-color:var(--tq)}.hn-g{display:block;width:100%;height:auto;font:10px monospace;fill:var(--dim)}.hn-g[hidden]{display:none}.hn-g .pt{cursor:pointer}" +
+  ".hn-l{list-style:none;margin:8px 0 0;padding:0}.hn-l li{display:grid;grid-template-columns:52px 96px minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line2)}" +
   ".hn-l li.on{background:rgba(142,197,207,.06)}.hn-d{font:700 13px monospace}.hn-d i{font-style:normal;font-weight:600;opacity:.8}.hn-ws{display:flex;flex-direction:column;gap:4px}.hn-t{font-size:13px}" +
   ".hn-t em{font-style:normal;font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-right:8px;white-space:nowrap}" +
-  ".hn-pie{margin:10px 0 0;font-size:12px;color:var(--dim)}.hn-pie a{color:var(--tq)}" +
-  "@media (max-width:600px){.hn-l li{grid-template-columns:44px minmax(0,1fr)}.hn-ws{grid-column:1/-1}.hn-r{margin-left:0}.hn-g{min-height:150px}}";
+  ".hn-pie{margin:8px 0 0;font-size:12px;color:var(--dim)}.hn-pie a{color:var(--tq)}" +
+  "@media (max-width:600px){.hn-f{grid-template-columns:auto minmax(0,1fr)}.hn-r{grid-column:1/-1}.hn-l li{grid-template-columns:44px minmax(0,1fr)}.hn-ws{grid-column:1/-1}}";
 export const NOTA_JS = '<script>(function(){var c=document.querySelector(".hn");if(!c)return;' +
   'c.querySelectorAll(".hn-r button").forEach(function(b){b.onclick=function(){c.querySelectorAll(".hn-r button").forEach(function(o){o.setAttribute("aria-pressed",o===b);});' +
   'c.querySelectorAll(".hn-g").forEach(function(g){if(g.getAttribute("data-r")===b.getAttribute("data-r"))g.removeAttribute("hidden");else g.setAttribute("hidden","");});};});' +

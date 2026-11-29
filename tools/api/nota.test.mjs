@@ -55,9 +55,14 @@ test("nota: la ficha numera las tarjetas solas y solo pone la de la nota si hay 
   const mk = { name: "Bonk", symbol: "BONK", image: null, mc: 1e8, liq: 2e5, dex: "raydium", created: Date.UTC(2022, 11, 25), vol: 1e5, ch: 1, dexes: [{ dex: "raydium", liq: 2e5 }] };
   const sin = pagina("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", d, mk, null, Date.UTC(2026, 10, 30), "es");
   assert.doesNotMatch(sin, /day by day|día a día/);
-  assert.match(sin, /<span class="n">10<\/span> Otros tokens/);
+  // 29/11: orden del HTML (sin JS y en móvil): izquierda 01-04 (con «Dónde cotiza»), centro, derecha
+  assert.match(sin, /<span class="n">04<\/span> Dónde cotiza/);
+  assert.match(sin, /<span class="n">09<\/span> Otros tokens/);
   const con = pagina("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", Object.assign({}, d, { notas: ROWS }), mk, null, Date.UTC(2026, 10, 30), "es");
-  assert.match(con, /<span class="n">05<\/span> Nota de SolFlag, día a día/);
-  assert.match(con, /<span class="n">11<\/span> Otros tokens/);
-  assert.match(con, /\.hn-top/);
+  assert.match(con, /<span class="n">06<\/span> Nota de SolFlag, día a día/);
+  assert.match(con, /<span class="n">10<\/span> Otros tokens/);
+  assert.match(con, /\.hn-f/);
+  // el coste de entrar y salir lo mide el navegador (ya no «próximamente»)
+  assert.match(con, /class="ce" data-m=/);
+  assert.doesNotMatch(con, /próximamente/);
 });
