@@ -1416,6 +1416,7 @@ export const TEXT = {
   "recompras del proyecto": "project buybacks",
   "recompra y quema": "buys back and burns",
   "reparto del proyecto": "project allocation",
+  "de otra red": "from another network",
   "🔥 Dirección de quemado": "🔥 Burn address",
   "Lo que se manda aquí ya no se puede mover, pero el total de tokens no baja: no es una quema de verdad.": "Whatever is sent here can never move again, but the token supply does not go down: it is not a real burn.",
   "<span class='tag kb kb-q' title='Dirección de quemado: lo que hay aquí ya no se puede mover, pero sigue contando en el total de tokens'>Dirección de quemado</span>": "<span class='tag kb kb-q' title='Burn address: what is here can never move again, but it still counts in the token supply'>Burn address</span>",

@@ -537,7 +537,7 @@
     const rsS = rs.filter((r) => !r.otra), tot = sumaV(rsS, "m"), pf = rs.find((r) => r.n === "Pump.fun"), jup = rs.find((r) => r.n === "Jupiter");
     let dato = "";
     if (pf && jup && tot) { const c1 = Math.round(pf.m / tot * 100), c2 = Math.round((pf.m + jup.m) / tot * 100); dato = datoV(q.de100(c2), q.dato(c1, c2 - c1, rsS.length - 2, 100 - c2) + otraNota(rs)); }
-    const dev = rs.filter((r) => r.h30 && r.h30 >= 50e3).sort((a, b) => b.h30 - a.h30).slice(0, 8);
+    const dev = rs.filter((r) => r.h30 && r.h30 >= 50e3 && !r.otra).sort((a, b) => b.h30 - a.h30).slice(0, 8);
     const tira = dev.length ? `<section class="df-vuelve"><div class="top"><b>${q.vH}</b><span>${q.vS}</span></div>` + dev.map((r) => `<div class="fv">${av(r)}<span class="fv-n">${esc(r.sym)}</span><span class="fv-b"><i style="width:${Math.max(2, Math.round(r.h30 / dev[0].h30 * 100))}%"></i></span><span class="fv-v">${fm(r.h30)}</span><span class="fv-p">${MULTI.has(r.sym) ? V.fuera : r.ing ? V.deQueda(Math.min(100, Math.round(r.h30 / r.ing * 100))) : ""}</span></div>`).join("") + `</section>` : "";
     const dlMes = rs.filter((r) => r.dl && r.dl.lib >= 0.1).sort((a, b) => b.dl.lib - a.dl.lib);
     const hk12 = rs.filter(hkAnio).sort((a, b) => hkUlt(b).d - hkUlt(a).d);

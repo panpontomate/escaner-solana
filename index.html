@@ -5484,13 +5484,13 @@ function sapRows(c){
 function sapN(x,d){ return x.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:true}); }
 function sapM(n){ return n>=1e6?sapN(n/1e6,1)+" M$":n>=1e3?sapN(n/1e3,0)+" k$":sapN(n||0,0)+" $"; }
 function sapC(x){ return x==null?"":"<small>"+sapPct(x)+"</small>"; }
-function sapNm(r){ return "<span class='snm'><b>"+esc(r.n)+(r.sym&&r.tok!==false?" <small class='ss'>"+esc(r.sym)+"</small>":"")+"</b><small>"+esc(sapGr(r.gr))+"</small></span>"; }
+function sapNm(r){ return "<span class='snm'><b>"+esc(r.n)+(r.sym&&r.tok!==false?" <small class='ss'>"+esc(r.sym)+"</small>":"")+"</b><small>"+esc(sapGr(r.gr))+(r.otra?" · 🌉 "+"de otra red":"")+"</small></span>"; }
 var SAP_GR={};
 function sapGr(g){ return SAP_GR[g]||g; }
 function sapVx(r){ return r.mcap&&r.r30>=100?r.mcap/(r.r30*12):null; }
 function sapMay(c,rs,val,lbl){
   return "<section class='smay'><div class='shd'><span class='kick'>"+esc(SAP_NOM[c])+" · "+esc(lbl[0])+"</span><span>"+esc(lbl[1])+"</span></div><div class='sit'>"+
-    rs.slice(0,5).map(function(r){ return "<button type='button'"+(SAP_MINT.test(r.mint||"")?" data-try='"+esc(r.mint)+"'":"")+">"+sapAv(r)+"<b>"+esc(r.n)+"</b><i><span class='mono'>"+sapM(val(r))+"</span> "+
+    rs.slice(0,5).map(function(r){ return "<button type='button'"+(SAP_MINT.test(r.mint||"")?" data-try='"+esc(r.mint)+"'":"")+">"+sapAv(r)+"<b>"+esc(r.n)+(r.otra?" 🌉":"")+"</b><i><span class='mono'>"+sapM(val(r))+"</span> "+
       (r.tok===false?"<span class='stk0'>"+"sin token"+"</span>":sapPct(r.c24))+"</i></button>"; }).join("")+"</div></section>";
 }
 function sapQue(c,nota){
@@ -5558,7 +5558,9 @@ function sapActivos(){
 // DeFi: lo que cobra y a quién le llega
 function sapDefi(){
   var todos=sapRows("defi"), rs=todos.filter(function(r){ return r.tok&&r.m>0; }).sort(function(a,b){ return b.m-a.m; });
-  var fT=todos.reduce(function(s,r){ return s+(r.m||0); },0), hT=todos.reduce(function(s,r){ return s+(r.h30||0); },0), cien=fT?Math.round(hT/fT*100):0;
+  // 29/11: los de otra red (Hyperliquid) salen en su puesto pero no suman: su dinero no es de Solana
+  var sol=todos.filter(function(r){ return !r.otra; });
+  var fT=sol.reduce(function(s,r){ return s+(r.m||0); },0), hT=sol.reduce(function(s,r){ return s+(r.h30||0); },0), cien=fT?Math.round(hT/fT*100):0;
   var mk=function(r){ return (r.aud?"<i class='ok'>"+"auditado"+"</i>":"")+(r.hk?"<i class='no'>"+(r.hk===1?"1 hackeo":"{n} hackeos".replace("{n}",r.hk))+"</i>":"")+(r.dl&&r.dl.lib>=0.5?"<i class='amb'>"+"desbloquea {n} %".replace("{n}",sapN(r.dl.lib,1))+"</i>":""); };
   var fila=function(r){ var p=r.h30?r.h30/r.m:0, vx=sapVx(r);
     return "<button type='button' class='sdf'"+sapTry(r)+">"+sapAv(r)+sapNm(r)+"<span class='sx'>"+sapM(r.m)+sapC(r.c)+"</span>"+
