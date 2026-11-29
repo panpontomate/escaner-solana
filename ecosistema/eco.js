@@ -186,14 +186,14 @@
   // de 24 h). La señal pone primero lo de las ballenas.
   const pideQZ = () => { if (!QZ && !qzPide) qzPide = fetch("https://api.solflag.com/api/quien?v=2").then((r) => r.ok ? r.json() : null).catch(() => null).then((j) => { QZ = (j && j.quien) || {}; pinta(); }); };
   const QB = EN ? {
-    th: "Who holds it", tit: (n) => n + " holders", rol: { treasury: "treasury", issuer: "issuer", creator: "token creator", team: "project team", buyback: "project buybacks", burner: "buys back and burns" },
+    th: "Who holds it", tit: (n) => n + " holders", rol: { treasury: "treasury", issuer: "issuer", creator: "token creator", team: "project team", buyback: "project buybacks", burner: "buys back and burns", allocation: "project allocation" },
     proyL: (rol, n, p) => `project: ${n} ${rol} <b>${p}%</b>`,
     envio: (p, x) => `The largest wallet sent ${p}% to ${x} today`, baja: (de, a) => a == null ? `A top wallet dropped from ${de}% and left the top 20` : `A top wallet dropped from ${de}% to ${a}%`,
     sube: (a) => `A wallet grew to ${a}%`, entra: (a) => `A wallet enters the top 20 with ${a}%`, unExch: "an exchange",
     pj: (rol, n, p) => `The ${rol} of ${n} holds ${p}%`, unaW: (p) => `One single wallet holds ${p}%`, venden: "Whales sell more than they buy",
     src: " «Who holds it»: the 20 largest accounts by owner (wallets, known exchanges and custodians, programs), a snapshot every 2 h (Helius). The project's own wallets (treasury, issuer, creator) are named; the largest wallet can still belong to the project without us knowing.",
   } : {
-    th: "Quién la tiene", tit: (n) => n + " titulares", rol: { treasury: "tesorería", issuer: "emisor", creator: "creador del token", team: "equipo del proyecto", buyback: "recompras del proyecto", burner: "recompra y quema" },
+    th: "Quién la tiene", tit: (n) => n + " titulares", rol: { treasury: "tesorería", issuer: "emisor", creator: "creador del token", team: "equipo del proyecto", buyback: "recompras del proyecto", burner: "recompra y quema", allocation: "reparto del proyecto" },
     proyL: (rol, n, p) => `del proyecto: ${rol} de ${n} <b>${p} %</b>`,
     envio: (p, x) => `La mayor wallet mandó el ${p} % a ${x} hoy`, baja: (de, a) => a == null ? `Una de las mayores wallets bajó del ${de} % y salió del top 20` : `Una de las mayores wallets bajó del ${de} % al ${a} %`,
     sube: (a) => `Una wallet sube al ${a} %`, entra: (a) => `Una wallet entra en el top 20 con el ${a} %`, unExch: "un exchange",

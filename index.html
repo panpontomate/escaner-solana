@@ -6302,8 +6302,8 @@ function paintWKind(a){
   box.innerHTML="<div class='wkind"+cls+"'><span class='wk-g'>"+esc(head)+"</span>"+(lead?"<b>"+lead+"</b>":"")+"<small>"+esc(why)+"</small>"+nums+"</div>";
 }
 var wwhoFace={};
-// función de una wallet del propio proyecto (motor 0.8.3: r = treasury | issuer | creator; 0.8.5: team | buyback | burner)
-function pjRol(r){ return r==="issuer"?"emisor":r==="creator"?"creador del token":r==="team"?"equipo del proyecto":r==="buyback"?"recompras del proyecto":r==="burner"?"recompra y quema":"tesorería del proyecto"; }
+// función de una wallet del propio proyecto (motor 0.8.3: r = treasury | issuer | creator; 0.8.5: team | buyback | burner; 0.8.7: allocation)
+function pjRol(r){ return r==="issuer"?"emisor":r==="creator"?"creador del token":r==="team"?"equipo del proyecto":r==="buyback"?"recompras del proyecto":r==="burner"?"recompra y quema":r==="allocation"?"reparto del proyecto":"tesorería del proyecto"; }
 // El motivo, con los números de la base de wallets
 function baseWhy(a){
   var w=wbase.data&&wbase.data.wallets&&wbase.data.wallets[a]; if(!w) return "";
