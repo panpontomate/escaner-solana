@@ -1,0 +1,39 @@
+{
+  "_que": "Proyectos que queman o recompran su token, revisados a mano y SOLO con prueba en la cadena (regla de wallets-conocidas). La usarán la ficha, el Escáner y el apartado «Quemas» del Ecosistema (parte 2, 13/12). tipo: quema = se destruye y el total baja; recompra = compra y guarda (puede volver a venderse); falsa = manda a una dirección de quemado sin que baje el total.",
+  "_revisado": "2026-11-29",
+  "proyectos": [
+    {
+      "sym": "PUMP", "nombre": "Pump.fun", "mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+      "tipo": "quema",
+      "wallets": [
+        { "w": "78hoB7emUo7zF5kdNf9TFxzpLRKCy8Jgft5cu69Byuax", "rol": "quema (recompra y quema en la misma operación)" },
+        { "w": "3vkpy5YHqnqJTnA5doWTpcgKyZiYsaXYzYM9wm8s3WTi", "rol": "recompra antigua (antes del 04/11/2026)" }
+      ],
+      "inicial": "1000000000000",
+      "prueba": "29/11/2026: total 819.774.540.838 de 1 billón inicial (−18,0 %); nadie puede crear más ni congelar; la wallet 78hoB7 quemó 612.669 PUMP el 29/11 a las 04:05 UTC (tx 3YHEon7eJu…).",
+      "fuentes": ["https://pump.fun/pump-token", "https://github.com/DefiLlama/dimension-adapters/pull/10757", "https://dune.com/asxn_research/pump-buybacks"],
+      "nota": "Desde el 28/04/2026 la mitad de los ingresos netos va a recompra y quema; ese día quemaron de golpe lo recomprado antes (~36 % de lo que circulaba). Wallets cambiadas el 04/11/2026."
+    },
+    {
+      "sym": "STONK", "nombre": "StonkFun", "mint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+      "tipo": "quema",
+      "wallets": [],
+      "inicial": "1000000000",
+      "prueba": "29/11/2026: total 768.695.877 de 1.000 millones (−23,1 %); nadie puede crear más ni congelar; nada en la dirección de quemado (1nc1nerator…): se destruyen de verdad.",
+      "fuentes": ["https://www.kucoin.com/blog/stonk-token-burn-hits-17-how-stonkfun-s-buyback-model-is-shrinking-supply", "https://nulltx.com/inside-the-on-chain-mechanics-behind-stonkfuns-eight-figure-token-destruction-engine"],
+      "nota": "~60 % de los ingresos de la lanzadera a recomprar y quemar; los pares contra STONK queman sus comisiones. Es una política del equipo, no una regla del contrato. OJO: hay una copia con el mismo ticker (6mNyiGNer9sdgCcdpMQFb3DtFVqdu1KptufwSwetN4AL) con 161 M$ de «liquidez» en DexScreener y el 99,75 % en una sola cuenta.",
+      "falta": "la wallet que recompra y quema (para «quién quema»)"
+    },
+    {
+      "sym": "RAY", "nombre": "Raydium", "mint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+      "tipo": "recompra",
+      "wallets": [
+        { "w": "DdHDoz94o2WJmD9myRobHCwtx1bESpHTd4SSPe6VEZaz", "rol": "recompra y guarda (tesorería de recompras)" }
+      ],
+      "inicial": "555000000",
+      "prueba": "29/11/2026: total 554.997.293 (el máximo de 555 millones: no se ha quemado nada); la wallet de recompras guarda 88.937.709 RAY (16,0 % del total); nadie puede crear más ni congelar.",
+      "fuentes": ["https://docs.raydium.io/ray/ray-buybacks", "https://docs.raydium.io/ray/treasury", "https://www.theblock.co/post/363090"],
+      "nota": "El 12 % de las comisiones de Raydium recompra RAY de forma automática. Lo recomprado se GUARDA, no se quema: qué hacer con ello lo decide su gobierno. Parte de esa wallet se usó para compensar un hackeo."
+    }
+  ]
+}
