@@ -27,8 +27,14 @@ export const TOKENS = [
   ["BONK", "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "meme"], ["WIF", "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm", "meme"],
   ["FARTCOIN", "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump", "meme"],
   ["ME", "MEFNBXixkEbait3xn9bkm8WsJzXtVsaJEn4c8Sam21u", "apps"], ["TNSR", "TNSRxcUxoT9xBG3de7PiJyTDYu7kskLqcpddxnEJAS6", "apps"],
-  ["SKR", "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3", "apps"]
+  ["SKR", "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3", "apps"],
+  ["SOL", "So11111111111111111111111111111111111111112", "otros"]
 ];
+// SOL (29/11, con el usuario): precio, liquidez y volumen cada 15 min como los demás, pero sin «quién la tiene» (el SOL
+// de verdad no es un token SPL: las mayores cuentas de wSOL son reservas de pools, no personas) y solo operaciones
+// de 250.000 $ o más (por SOL/USDC pasan miles de más de 1.000 $ cada vuelta: llenarían ops y los avisos de ruido)
+export const SOL = "So11111111111111111111111111111111111111112", MIN_USD_SOL = 250000;
+export const minUsd = (m) => m === SOL ? MIN_USD_SOL : MIN_USD;
 const SALIDA = process.env.SALIDA || "recogida";
 const RPC = process.env.SOLANA_RPC || "";
 const MIN_USD = 1000;
@@ -280,12 +286,12 @@ async function main() {
   for (const [sym, m, ap] of LISTA) {
     const p = P[m] || null, f = { t: ahora, sym, m, ap, dx: p };
     if (p && p.pool && !quieto(p) && Date.now() < finGT) {
-      const j = await json("https://api.geckoterminal.com/api/v2/networks/solana/pools/" + p.pool + "/trades?trade_volume_in_usd_greater_than=" + MIN_USD);
+      const j = await json("https://api.geckoterminal.com/api/v2/networks/solana/pools/" + p.pool + "/trades?trade_volume_in_usd_greater_than=" + minUsd(m));
       const ops = nuevas(j && j.data, est.ult[p.pool] || (nuevoFijo.has(m) ? 0 : ahora - 3600000), m);
       if (j) { f.ops = ops; porMint[m] = ops; if (ops.length) est.ult[p.pool] = ops[ops.length - 1].t; else if (!est.ult[p.pool]) est.ult[p.pool] = ahora - 3600000; }
       await espera(2200);   // GeckoTerminal: 30 por minuto
     }
-    const motivo = RPC && nFotos < FOTOS_MAX ? motivoFoto(est.foto[m], est.mov[m], p, f.ops, est.liq0[m], ahora) : null;
+    const motivo = RPC && nFotos < FOTOS_MAX && m !== SOL ? motivoFoto(est.foto[m], est.mov[m], p, f.ops, est.liq0[m], ahora) : null;
     if (motivo) {
       const supViejo = !est.sup[m] || ahora - est.sup[m].t > SUP_EDAD;
       const [big, sup] = await Promise.all([rpc("getTokenLargestAccounts", [m]), supViejo ? rpc("getTokenSupply", [m]) : null]);
