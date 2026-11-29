@@ -1396,6 +1396,16 @@ export const TEXT = {
   "emisor": "issuer",
   "creador del token": "token creator",
   "tesorería del proyecto": "project treasury",
+  // 0.8.5 (29/11): equipo, recompras y quemas del proyecto; direcciones de quemado
+  "equipo del proyecto": "project team",
+  "recompras del proyecto": "project buybacks",
+  "recompra y quema": "buys back and burns",
+  "🔥 Dirección de quemado": "🔥 Burn address",
+  "Lo que se manda aquí ya no se puede mover, pero el total de tokens no baja: no es una quema de verdad.": "Whatever is sent here can never move again, but the token supply does not go down: it is not a real burn.",
+  "<span class='tag kb kb-q' title='Dirección de quemado: lo que hay aquí ya no se puede mover, pero sigue contando en el total de tokens'>Dirección de quemado</span>": "<span class='tag kb kb-q' title='Burn address: what is here can never move again, but it still counts in the token supply'>Burn address</span>",
+  "Enviado a quemar": "Sent to burn",
+  "</b><small>nadie puede moverlo</small></div>": "</b><small>nobody can move it</small></div>",
+  "<div><span>Enviado a quemar</span><b>": "<div><span>Sent to burn</span><b>",
   // Ballenas › historial y avisos (26/11)
   "Hoy a las {h}": "Today at {h}",
   "La mayor wallet": "The largest wallet",

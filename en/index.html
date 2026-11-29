@@ -43,7 +43,7 @@
 <meta name="twitter:image" content="https://solflag.com/og-en.png?v=2">
 <link href="/fonts/fonts.css" rel="stylesheet">
 <!-- 27/11: se piden ya el motor y las dos fuentes del titular (antes salían al final del HTML o tras leer fonts.css) -->
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/solana-risk-engine@0.8.4/+esm" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/solana-risk-engine@0.8.5/+esm" crossorigin>
 <link rel="preload" href="/fonts/fraunces-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/manrope-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Estadísticas anónimas sin cookies (GoatCounter): visitas y cuántos análisis se hacen, nada personal.
@@ -412,6 +412,7 @@ details.pmenu>summary::-webkit-details-marker{display:none}
 #bundlebox{align-items:flex-start} #bundlebox .ld{margin-top:.35em}
 .tag.kb{background:rgba(192,132,252,.16);color:#e9d5ff;border:1px solid rgba(192,132,252,.45)}
 .tag.kb-ex{background:rgba(226,232,240,.12);color:#e2e8f0;border-color:rgba(226,232,240,.4)}
+.tag.kb-q{background:rgba(251,146,60,.12);color:#fdba74;border-color:rgba(251,146,60,.45)}
 .tag.kb-warn{background:rgba(251,191,36,.12);color:#fcd34d;border-color:rgba(251,191,36,.45)}
 #bundlebox .sold{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--surface-2);font-size:.9rem}
 #bundlebox .sold-warn{background:var(--medio-bg)} #bundlebox .sold-bad{background:var(--alto-bg)}
@@ -2919,7 +2920,7 @@ setTimeout(function(){ if(window.__escOk) return; var e=document.getElementById(
 </script>
 <script type="module">
 // el motor en un solo archivo (jsDelivr lo empaqueta): antes eran 22 archivos en dos tandas, ~0,9 s en un móvil
-import * as SRE from "https://cdn.jsdelivr.net/npm/solana-risk-engine@0.8.4/+esm";
+import * as SRE from "https://cdn.jsdelivr.net/npm/solana-risk-engine@0.8.5/+esm";
 window.__escOk=true;
 // Lista de emisores revisada (emisores.json): una rotación de claves aprobada no necesita otra versión del motor
 // Se baja al momento si se abre un análisis directo (?token=, ?wallet=…); en la portada, en el primer rato libre (22/11).
@@ -6263,7 +6264,11 @@ function paintWKind(a){
   // sus números del registro (solo si sale en él); el motivo de la base se omite entonces para no dar dos cifras distintas
   var nums=any?wnumHtml(j,wwhoFace[a]):"";
   var IC={"exchange":"🏦","granja":"🧾","repartidor":"📦","creador en serie":"🚀","sniper":"🎯"}, cls="", head="", lead="", why="";
-  if(kw&&(kw.t==="exchange"||kw.t==="market_maker"||kw.t==="custodian"||kw.t==="project")){
+  if(kw&&kw.t==="burn"){
+    cls=" id"; head="Who it is · Identified"; lead="🔥 Burn address";
+    why="Whatever is sent here can never move again, but the token supply does not go down: it is not a real burn.";
+    if($("#wav")){ $("#wav").textContent="🔥"; $("#wav").className="wav id"; }
+  }else if(kw&&(kw.t==="exchange"||kw.t==="market_maker"||kw.t==="custodian"||kw.t==="project")){
     var KIC={"exchange":"🏦","market_maker":"🏛️","custodian":"🔐","project":"🏗️"};
     cls=" id"; head="Who it is · Identified";
     lead=KIC[kw.t]+" "+esc(kw.n)+(kw.t==="project"?" · "+esc(pjRol(kw.r)):"");
@@ -6282,8 +6287,8 @@ function paintWKind(a){
   box.innerHTML="<div class='wkind"+cls+"'><span class='wk-g'>"+esc(head)+"</span>"+(lead?"<b>"+lead+"</b>":"")+"<small>"+esc(why)+"</small>"+nums+"</div>";
 }
 var wwhoFace={};
-// función de una wallet del propio proyecto (motor 0.8.3: r = treasury | issuer | creator)
-function pjRol(r){ return r==="issuer"?"issuer":r==="creator"?"token creator":"project treasury"; }
+// función de una wallet del propio proyecto (motor 0.8.3: r = treasury | issuer | creator; 0.8.5: team | buyback | burner)
+function pjRol(r){ return r==="issuer"?"issuer":r==="creator"?"token creator":r==="team"?"project team":r==="buyback"?"project buybacks":r==="burner"?"buys back and burns":"project treasury"; }
 // El motivo, con los números de la base de wallets
 function baseWhy(a){
   var w=wbase.data&&wbase.data.wallets&&wbase.data.wallets[a]; if(!w) return "";
@@ -6302,6 +6307,7 @@ function baseTag(a){
   if(kw&&kw.t==="market_maker") return "<span class='tag kb kb-ex' title='Identified: market maker with a public name (Solscan or its own announcement). It is their inventory and they can sell it'>"+esc(kw.n)+" (market maker)</span>";
   // 0.8.3: custodios (no cuentan, como un exchange) y wallets del propio proyecto (sí cuentan)
   if(kw&&kw.t==="custodian") return "<span class='tag kb kb-ex' title='Identified: custodian with a public name on Solscan. Keeps funds for institutions'>"+esc(kw.n)+" (custodian)</span>";
+  if(kw&&kw.t==="burn") return "<span class='tag kb kb-q' title='Burn address: what is here can never move again, but it still counts in the token supply'>Burn address</span>";
   if(kw&&kw.t==="project") return "<span class='tag kb kb-ex' title='Identified: the project own wallet (public name on Solscan or funded by its vault). It counts, as the project can sell it'>"+esc(kw.n)+" ("+esc(pjRol(kw.r))+")</span>";
   var t=baseType(a); if(!t) return "";
   var why=baseWhy(a);
@@ -7514,7 +7520,8 @@ function renderHolders(keep){
   var wallets=rows.filter(function(r){return r.kind==="wallet";});
   var bots=rows.filter(function(r){return r.kind==="activa";});
   var progs=rows.filter(function(r){return r.kind==="programa";});
-  var proys=rows.filter(function(r){return r.kind==="proyecto";});   // wallets del propio proyecto (motor 0.8.3): aparte
+  var proys=rows.filter(function(r){return r.kind==="proyecto";});
+  var quem=rows.filter(function(r){ var k=SRE.knownWallet&&SRE.knownWallet(r.owner); return !!(k&&k.t==="burn"); });   // 0.8.5: enviado a la dirección de quemado   // wallets del propio proyecto (motor 0.8.3): aparte
   // Una cuenta "muy activa" con mucho supply no se esconde: la etiqueta puede fallar (p. ej. una wallet
   // que solo recibe repartos de comisiones) y, aunque sea un bot, tener tanto ya es un riesgo
   var bigAct=bots.filter(function(r){return r.pct>=10;});
@@ -7541,6 +7548,7 @@ function renderHolders(keep){
       "<div><span>Pools and programs</span><b>"+esc(fmtPct(progs.reduce(function(a,r){return a+r.pct;},0)))+"</b><small>not whales</small></div>"+
       "<div><span>Groups by funder</span><b>"+numGroups+"</b><small"+(numGroups?" class='warnc'":"")+">"+clusteredAddrs.length+" linked wallets</small></div>"+
       "<div><span>Excluded</span><b>"+bots.length+"</b><small>bots or exchanges</small></div>"+
+      (quem.length?"<div><span>Sent to burn</span><b>"+esc(fmtPct(quem.reduce(function(a,r){return a+r.pct;},0)))+"</b><small>nobody can move it</small></div>":"")+
       (proys.length?"<div><span>The project itself</span><b>"+esc(fmtPct(proys.reduce(function(a,r){return a+r.pct;},0)))+"</b><small>"+esc(proys.map(function(r){ var k=SRE.knownWallet(r.owner); return k.n+" · "+pjRol(k.r); }).join(", "))+"</small></div>":"")+
     "</div>"+
     ((h.signals||[]).length?"<div class='lights hsig'>"+h.signals.map(function(x){ return "<div class='lt lt-"+x.s+"'><i class='ld'></i><div><span>"+esc(SRE.describe(x,"en"))+"</span></div></div>"; }).join("")+"</div>":"")+
@@ -7583,7 +7591,7 @@ function renderHolders(keep){
       "<div style='min-width:0'>"+
         "<div class='hl1'><span class='mono'>"+esc(short(r.owner))+"</span>"+
           "<button class='copy' type='button' data-copy='"+esc(r.owner)+"' title='Copy address'>copy</button>"+
-          "<span class='tag"+(isW?"":" p")+"'>"+(isW?"Person (likely)":(r.kind==="activa"?"Very active":r.kind==="proyecto"?"Project":"Program or pool"))+"</span>"+baseTag(r.owner)+(r.kind==="activa"&&r.busy?"<span class='tag seen' title='Many moves in little time: typical of a bot, exchange or market maker'>200+ moves in "+(r.busy<48?r.busy+" h":"2 days")+"</span>":"")+(r.passive?"<span class='tag seen' title='It shows up in many transactions, but it signed none of those checked: it only receives (fee shares, airdrops). It does not behave like a bot'>many transactions, only receives</span>":"")+(clusters[r.owner]?"<a class='tag cluster' style='text-decoration:none' target='_blank' rel='noopener' href='https://solscan.io/account/"+esc(clusters[r.owner].funder)+"' title='This wallet and "+(clusters[r.owner].n-1)+" others in the list got their first transaction from the same address ("+esc(short(clusters[r.owner].funder))+"): they could be the same person or team. It is a lead, not proof. Press to see the source on Solscan'>Group "+esc(clusters[r.owner].id)+" · "+clusters[r.owner].n+" wallets ↗</a>":"")+(isW?seenTag(r.owner):"")+"</div>"+
+          "<span class='tag"+(isW?"":" p")+"'>"+(isW?"Person (likely)":(r.kind==="activa"?"Very active":r.kind==="proyecto"?"Project":kwx&&kwx.t==="burn"?"Sent to burn":"Program or pool"))+"</span>"+baseTag(r.owner)+(r.kind==="activa"&&r.busy?"<span class='tag seen' title='Many moves in little time: typical of a bot, exchange or market maker'>200+ moves in "+(r.busy<48?r.busy+" h":"2 days")+"</span>":"")+(r.passive?"<span class='tag seen' title='It shows up in many transactions, but it signed none of those checked: it only receives (fee shares, airdrops). It does not behave like a bot'>many transactions, only receives</span>":"")+(clusters[r.owner]?"<a class='tag cluster' style='text-decoration:none' target='_blank' rel='noopener' href='https://solscan.io/account/"+esc(clusters[r.owner].funder)+"' title='This wallet and "+(clusters[r.owner].n-1)+" others in the list got their first transaction from the same address ("+esc(short(clusters[r.owner].funder))+"): they could be the same person or team. It is a lead, not proof. Press to see the source on Solscan'>Group "+esc(clusters[r.owner].id)+" · "+clusters[r.owner].n+" wallets ↗</a>":"")+(isW?seenTag(r.owner):"")+"</div>"+
         "<div class='hbar'><i style='width:"+Math.max(2,r.pct/max*100)+"%'></i></div>"+
         "<div class='meta'><span>Balance <span class='v'>"+esc(fmtNum(r.tokens))+"</span></span>"+
           (h.price?"<span>Value <span class='v'>"+usd(r.value)+"</span></span>":"")+
