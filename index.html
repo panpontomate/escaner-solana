@@ -4339,6 +4339,7 @@ function ckChip(c){
   var d=c.d;
   if(c.k==="wallet"||c.k==="reparto") return d==null?"":perfPct(d/100);
   if(c.k==="edad"&&d!=null&&d<1) return Math.max(1,Math.round(d*24))+" h";
+  if(c.k==="puente") return d?String(d):"";   // 30/11: en la etiqueta solo el nombre del puente (la frase entera va en el detalle)
   return ckDet(c);
 }
 // La wallet grande (25/11, motor 0.8.0): de quién es y cuándo se movió por última vez (1 llamada, recordada por wallet)
@@ -4364,7 +4365,8 @@ function queEs(r){
     case "meme": return "Una memecoin: su valor depende solo de quién la compra. No hay producto, negocio ni emisor detrás.";
     case "puente": return "Un token que vive en otra red y llega a Solana por un puente"+(p.bridge?" ("+p.bridge+")":"")+": vale lo mismo que el original mientras el puente lo respalde. Aquí miramos lo que se ve en Solana.";
     case "rwa": return "Un activo tokenizado: representa algo de fuera de la cadena (dólares, acciones, bonos…). Lo que importa es quién lo emite y si tiene reservas.";
-    case "defi": return "Un protocolo DeFi de Solana"+f+tv+".";
+    // 30/11: un proyecto traído de otra red (HYPE) no es «de Solana» y lo que cobra lo cobra en su red
+    case "defi": return p.bridge?"Un protocolo DeFi de otra red que llega a Solana por un puente"+" ("+p.bridge+")"+(d.f30?". "+"Cobra "+usdShort(d.f30)+" al mes en su red":"")+".":"Un protocolo DeFi de Solana"+f+tv+".";
     case "juegos": return "Un juego de Solana"+(tr||f)+".";
     case "ia": return "Un proyecto de IA en Solana"+(tr||f)+".";
     case "apps": return "Una app o bot de Solana"+f+".";
