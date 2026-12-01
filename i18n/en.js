@@ -919,7 +919,6 @@ export const TEXT = {
   "' target='_blank' rel='noopener'>Ábrelo en jup.ag ↗</a></p>": "' target='_blank' rel='noopener'>Open it on jup.ag ↗</a></p>",
   "'>Comprar aquí <small>+0,5 %</small></button>": "'>Buy here <small>+0.5%</small></button>",
   "' target='_blank' rel='noopener'>o en jup.ag sin comisión ↗</a>": "' target='_blank' rel='noopener'>or on jup.ag with no fee ↗</a>",
-  "'><span class='ic'>⇄</span><span class='lb'>Comprar</span></button>": "'><span class='ic'>⇄</span><span class='lb'>Buy</span></button>",
   "<div class='bm-caja' role='dialog' aria-modal='true' aria-label='Comprar con Jupiter'><button type='button' class='bm-x' data-byclose='1' title='Cerrar'>✕</button>": "<div class='bm-caja' role='dialog' aria-modal='true' aria-label='Buy with Jupiter'><button type='button' class='bm-x' data-byclose='1' title='Close'>✕</button>",
   "<p class='hint'>No se pudo cargar Jupiter. <a href='": "<p class='hint'>Couldn't load Jupiter. <a href='",
   "<p class='cq-stop'><b>Riesgo alto:</b> antes de comprar, mira lo que cuesta salir. Aquí tienes dónde se negocia y cuánto perderías al vender. Si aun así quieres comprarlo, «Comprar aquí» te enseña primero lo que vemos en rojo.</p>": "<p class='cq-stop'><b>High risk:</b> before you buy, check what it costs to get out. Here is where it trades and how much you would lose when selling. If you still want to buy it, «Buy here» first shows you what we see in red.</p>",
