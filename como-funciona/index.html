@@ -171,17 +171,19 @@ td small{display:block;color:var(--mut2);font-size:.8rem;margin-top:3px;line-hei
   </div>
   <p class="arrow">↓ CADA ALERTA SE MIRA UNA A UNA ↓</p>
   <div class="lv lv5">
-    <div class="d"><b>Diamante</b><span>proyecto conocido de nuestra lista revisada a mano (Jupiter, Jito, Pyth…) o un emisor de confianza (Circle, Paxos…).</span></div>
-    <div class="b"><b>Verde</b><span>ninguna alerta y 7 días o más de mercado.</span></div>
-    <div class="m"><b>Amarillo</b><span>una alerta leve o algo sin comprobar. También todo token con menos de 7 días.</span></div>
-    <div class="o"><b>Naranja</b><span>peligro sin trampa: una alerta grave que no es trampa (liquidez muy baja, pocas wallets con casi todo) o dos o más leves.</span></div>
-    <div class="a"><b>Rojo</b><span>una trampa (el creador puede crear más o sacar la liquidez, lanza en serie, liquidez o volumen falsos, copia de otro token) o dos alertas graves.</span></div>
+    <div class="d"><b>Sin alertas importantes · Proyecto verificado</b><span>cumple todos los requisitos de abajo. También SOL, JitoSOL y mSOL, y los emisores de confianza (Circle, Paxos…) que los cumplen.</span></div>
+    <div class="b"><b>Pocas alertas</b><span>ninguna alerta y 7 días o más de mercado.</span></div>
+    <div class="m"><b>Revisar</b><span>una alerta leve o algo sin comprobar. También todo token con menos de 7 días.</span></div>
+    <div class="o"><b>Muchas alertas</b><span>peligro sin trampa: una alerta grave que no es trampa (liquidez muy baja, pocas wallets con casi todo) o dos o más leves.</span></div>
+    <div class="a"><b>Alerta grave</b><span>una trampa (el creador puede crear más o sacar la liquidez, lanza en serie, liquidez o volumen falsos, copia de otro token) o dos alertas graves.</span></div>
   </div>
-  <p class="nota"><b>Por qué un recién nacido no pasa del amarillo.</b> Con horas o pocos días un token todavía no ha demostrado nada: en el registro, en su primera semana muere el 99 % de los que vemos. Puede salir naranja o rojo desde el primer minuto; verde, solo a partir del día 7.</p>
-  <p class="nota"><b>Rojo y naranja fracasan casi siempre al nacer</b> (99,4 % y 99,6 % muertos en un día en el registro). La diferencia no es cuánto duran, sino el tipo de peligro: en el rojo alguien te puede quitar el dinero o te están engañando.</p>
+  <p class="nota"><b>Requisitos de proyecto verificado.</b> Los mismos para todos, sin elegir a dedo: ningún apartado de «Por qué sale así» en rojo ni sin datos; como mucho una alerta leve (ámbar) y dos neutras (azul); 50 M$ o más de capitalización; auditorías publicadas (con enlace) y protocolo conocido. Las comisiones se comparan con el resto del ecosistema ese mes, no con cero: si todo cae, caer igual es normal. Si deja de cumplir algo, deja de ser verificado; si un proyecto nuevo los cumple, entra. <b>No es una recomendación</b> de compra ni de venta.</p>
+  <p class="nota"><b>Top 3 de Solana.</b> Los 3 proyectos de Solana con más capitalización (sin memes ni tokens de otra red) llevan la etiqueta «🏆 Top 3 de Solana». Es un dato, no cambia el nivel.</p>
+  <p class="nota"><b>Por qué un recién nacido no pasa de «Revisar».</b> Con horas o pocos días un token todavía no ha demostrado nada: en el registro, en su primera semana muere el 99 % de los que vemos. Puede salir «Muchas alertas» o «Alerta grave» desde el primer minuto; «Pocas alertas», solo a partir del día 7.</p>
+  <p class="nota"><b>«Alerta grave» y «Muchas alertas» fracasan casi siempre al nacer</b> (99,4 % y 99,6 % muertos en un día en el registro). La diferencia no es cuánto duran, sino el tipo de peligro: en «Alerta grave» alguien te puede quitar el dinero o te están engañando.</p>
 </article>
 
-<p class="nota-col"><b>Colores de cada señal:</b> rojo (grave), ámbar (resta puntos) y verde (bien). No son los 5 niveles del token (diamante, verde, amarillo, naranja y rojo), que salen de sumar todos los puntos.</p>
+<p class="nota-col"><b>Colores de cada señal:</b> rojo (grave), ámbar (alerta leve), azul (neutro), gris (sin datos) y verde (bien). No son los 5 niveles del token, que salen de mirar las alertas una a una.</p>
 
 <article id="control">
   <p class="kick">Semáforo 1</p>
@@ -278,6 +280,7 @@ td small{display:block;color:var(--mut2);font-size:.8rem;margin-top:3px;line-hei
   <h2>Cambios en las reglas</h2>
   <p>Cuando una regla da un resultado equivocado, se cambia y se apunta aquí con el motivo.</p>
   <ul class="chg">
+    <li><time>1/12</time><span><b>Fuera los puntos:</b> el nivel se dice en palabras (de «Alerta grave» a «Sin alertas importantes») porque un número parecía una recomendación. El nivel más alto pasa a «Proyecto verificado», con requisitos públicos en vez de una lista revisada a mano, y la tendencia de las comisiones se compara con la del ecosistema.</span></li>
     <li><time>14/11</time><span><b>Cinco niveles en vez de tres:</b> diamante, verde, amarillo, naranja y rojo. Alto y medio salían casi iguales en los tokens nuevos (99,4 % y 99,3 % muertos en un día); ahora el rojo es una trampa y el naranja, peligro sin trampa. Un recién nacido no pasa del amarillo hasta el día 7.</span></li>
     <li><time>14/11</time><span><b>Volumen inflado.</b> Se mira quién opera en las últimas ~300 operaciones, no la proporción entre volumen y liquidez, que daba falsos positivos.</span></li>
     <li><time>14/11</time><span><b>«Sin datos» en vez de «Probable spam»</b> cuando la cadena no responde al leer un token sin mercado.</span></li>

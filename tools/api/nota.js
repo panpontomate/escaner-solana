@@ -26,15 +26,15 @@ const NOM = {
     crear: "Can mint more", congelar: "Can freeze", desbloqueos: "Unlocks", hackeo: "Hacks", puente: "Depends on the bridge" },
 };
 const TXT = {
-  es: { tit: "Nota de SolFlag, día a día", hoy: "Hoy", h7: "Hace 7 días", h30: "Hace 30 días", todo: "Todo", d7: "7 d", d30: "30 d",
+  es: { tit: "Nivel de SolFlag, día a día", hoy: "Hoy", h7: "Hace 7 días", h30: "Hace 30 días", todo: "Todo", d7: "7 d", d30: "30 d",
     tope: "el tope de una meme", falta: "Aún no lo tenemos", nada: "—",
     empieza: (f) => "Empezamos a guardarla el " + f + ". Aquí verás cada día cómo cambia y por qué.",
     sinCambios: (f) => "Sin cambios desde el " + f + ".",
     otros: "Cambió el cálculo de un apartado.",
     pie: "La calculamos cada día con el mismo motor del Escáner. Solo cambia cuando cambia un apartado; los días sin cambios no salen en la lista.",
     pieCorto: "La calculamos cada día con el motor del Escáner.",
-    como: "Cómo se decide la nota →", aria: (a, b, n) => "Nota de SolFlag en los últimos " + n + " días: de " + a + " a " + b,
-    niv: { RED: "Rojo", ORANGE: "Naranja", YELLOW: "Amarillo", GREEN: "Verde", DIAMOND: "Diamante" },
+    como: "Cómo se decide el nivel →", aria: (a, b, n) => "Nivel de SolFlag en los últimos " + n + " días: de " + a + " a " + b,
+    niv: { RED: "Alerta grave", ORANGE: "Muchas alertas", YELLOW: "Revisar", GREEN: "Pocas alertas", DIAMOND: "Proyecto verificado" },
     det: {
       control: (c) => c.p > 0 ? "Nadie puede crear más ni congelar" : c.p <= -25 ? "Puede congelar tu saldo" : "Cobra o ejecuta código al transferir",
       oficial: (c) => c.p > 0 ? "Es el token del proyecto o de un emisor revisado" : "Emisor que aún no hemos revisado",
@@ -47,15 +47,15 @@ const TXT = {
     traders: " wallets en 24 h", sobre: " sobre 100", wallets: " wallets", defillama: " en DefiLlama", codigo: (d) => "Último cambio hace " + d + " días",
     nadaBloq: "Nada bloqueado", libera: (a, b) => "Se libera el " + a + " en 30 días · bloqueado el " + b,
     hackeo: " sin devolver en el último año", hackViejo: "Uno antiguo", negocio0: "Nada vuelve al token" },
-  en: { tit: "SolFlag score, day by day", hoy: "Today", h7: "7 days ago", h30: "30 days ago", todo: "All", d7: "7d", d30: "30d",
+  en: { tit: "SolFlag tier, day by day", hoy: "Today", h7: "7 days ago", h30: "30 days ago", todo: "All", d7: "7d", d30: "30d",
     tope: "the top for a meme", falta: "We do not have it yet", nada: "—",
     empieza: (f) => "We started saving it on " + f + ". Here you will see every day how it changes and why.",
     sinCambios: (f) => "No changes since " + f + ".",
     otros: "The way one section is scored changed.",
     pie: "We work it out every day with the same engine as the Scanner. It only moves when a section changes; days without changes are not listed.",
     pieCorto: "Worked out every day with the Scanner engine.",
-    como: "How the score is decided →", aria: (a, b, n) => "SolFlag score over the last " + n + " days: from " + a + " to " + b,
-    niv: { RED: "Red", ORANGE: "Orange", YELLOW: "Yellow", GREEN: "Green", DIAMOND: "Diamond" },
+    como: "How the tier is decided →", aria: (a, b, n) => "SolFlag tier over the last " + n + " days: from " + a + " to " + b,
+    niv: { RED: "Serious warning", ORANGE: "Many warnings", YELLOW: "Check", GREEN: "Few warnings", DIAMOND: "Verified project" },
     det: {
       control: (c) => c.p > 0 ? "Nobody can mint more or freeze" : c.p <= -25 ? "Can freeze your balance" : "Charges or runs code on transfers",
       oficial: (c) => c.p > 0 ? "The project token or a reviewed issuer" : "An issuer we have not reviewed yet",
@@ -71,7 +71,9 @@ const TXT = {
 };
 // color de cada nivel y franjas de la barra del Escáner (0-25-50-75-90-110)
 const COL = { RED: "#ff6b6b", ORANGE: "#fb923c", YELLOW: "#fbbf24", GREEN: "#4ade80", DIAMOND: "#7dd3fc" };
-const BANDAS = [[0, 25, "#ff6b6b"], [25, 50, "#fb923c"], [50, 75, "#fbbf24"], [75, 90, "#4ade80"], [90, 110, "#7dd3fc"]];
+// 1/12: sin puntos (parecían una recomendación): la gráfica y la lista van por NIVEL, 0 = alerta grave … 4 = verificado
+const NIV = { RED: 0, ORANGE: 1, YELLOW: 2, GREEN: 3, DIAMOND: 4 };
+const BANDAS = [[0, "#ff6b6b"], [1, "#fb923c"], [2, "#fbbf24"], [3, "#4ade80"], [4, "#7dd3fc"]];
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pct = (x, L) => nf(Math.round(Number((x * 1000).toPrecision(12))) / 10, 1, L) + (L === "en" ? "%" : " %");
@@ -106,8 +108,8 @@ export function leer(rows) {
   return (rows || []).map((r) => {
     let ck = [];
     try { ck = JSON.parse(r.ck || "[]").map(([k, col, p, d]) => ({ k, col, p, d })); } catch (e) {}
-    return { dia: r.dia, pts: r.pts, tier: r.tier, ap: r.ap, ck };
-  }).filter((r) => typeof r.pts === "number").sort((a, b) => (a.dia < b.dia ? -1 : 1));
+    return { dia: r.dia, pts: r.pts, tier: r.tier, v: NIV[r.tier], ap: r.ap, ck };
+  }).filter((r) => typeof r.v === "number").sort((a, b) => (a.dia < b.dia ? -1 : 1));
 }
 
 // antes → ahora sin repetir el principio común: «Las 10 mayores tienen el 37 % → 29 %» (con «·», entero)
@@ -123,13 +125,13 @@ export function cambios(serie) {
   const out = [];
   for (let i = 1; i < serie.length; i++) {
     const a = serie[i - 1], b = serie[i];
-    if (a.pts === b.pts) continue;
+    if (a.v === b.v) continue;
     const ant = {}; a.ck.forEach((c) => { ant[c.k] = c; });
     const ck = [];
-    b.ck.forEach((c) => { const o = ant[c.k]; if (!o || o.p !== c.p) ck.push({ k: c.k, antes: o || null, ahora: c }); delete ant[c.k]; });
-    Object.values(ant).forEach((o) => { if (o.p) ck.push({ k: o.k, antes: o, ahora: null }); });
+    b.ck.forEach((c) => { const o = ant[c.k]; if (!o || o.col !== c.col) ck.push({ k: c.k, antes: o || null, ahora: c }); delete ant[c.k]; });
+    Object.values(ant).forEach((o) => { if (o.col !== "neutro" && o.col !== "falta") ck.push({ k: o.k, antes: o, ahora: null }); });
     ck.sort((x, y) => Math.abs(((y.ahora && y.ahora.p) || 0) - ((y.antes && y.antes.p) || 0)) - Math.abs(((x.ahora && x.ahora.p) || 0) - ((x.antes && x.antes.p) || 0)));
-    out.push({ dia: b.dia, de: a.pts, a: b.pts, ck });
+    out.push({ dia: b.dia, de: a.tier, a: b.tier, s: b.v - a.v, ck });
   }
   return out.reverse();
 }
@@ -144,28 +146,22 @@ function grafica(serie, n, L, x) {
   if (s.length < 2) return "";
   const ini = diaMs(s[0].dia), span = Math.max(fin - ini, DAY);
   // 29/11: más fina (maqueta maquetas/quemas/quemas-ficha.html): el eje va de 15 por debajo del mínimo a 110, sin huecos
-  const min = Math.min.apply(null, s.map((r) => r.pts)), Y0 = Math.max(0, Math.floor((min - 15) / 5) * 5);
-  const W = 640, H = 96, PL = 26, PR = 8, PT = 6, PB = 16;
-  const X = (t) => PL + ((t - ini) / span) * (W - PL - PR), Y = (v) => PT + (1 - (Math.max(v, Y0) - Y0) / (110 - Y0)) * (H - PT - PB);
+  const W = 640, H = 96, PL = 8, PR = 8, PT = 6, PB = 16, BH = (H - PT - PB) / 5;
+  const X = (t) => PL + ((t - ini) / span) * (W - PL - PR), Y = (v) => PT + (4.5 - v) * BH;
   let g = "";
-  BANDAS.filter((b) => b[1] > Y0).forEach(([a, b, c]) => {
-    const lo = Math.max(a, Y0);
-    g += '<rect x="' + PL + '" y="' + Y(b) + '" width="' + (W - PL - PR) + '" height="' + (Y(lo) - Y(b)) + '" fill="' + c + '" opacity=".07"/>' +
-      '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Y(b) + '" y2="' + Y(b) + '" stroke="' + c + '" stroke-opacity=".18" stroke-dasharray="2 4"/>';
-  });
-  g += '<text x="' + (PL - 5) + '" y="' + (Y(110) + 9) + '" text-anchor="end">110</text><text x="' + (PL - 5) + '" y="' + Y(Y0).toFixed(1) + '" text-anchor="end">' + Y0 + "</text>";
-  let d = "M" + X(ini).toFixed(1) + "," + Y(s[0].pts).toFixed(1), puntos = "";
+  BANDAS.forEach(([v, c]) => { g += '<rect x="' + PL + '" y="' + (PT + (4 - v) * BH).toFixed(1) + '" width="' + (W - PL - PR) + '" height="' + BH.toFixed(1) + '" fill="' + c + '" opacity=".08"/>'; });
+  let d = "M" + X(ini).toFixed(1) + "," + Y(s[0].v).toFixed(1), puntos = "";
   for (let i = 1; i < s.length; i++) {
     const t = X(diaMs(s[i].dia)).toFixed(1);
-    d += "H" + t + "V" + Y(s[i].pts).toFixed(1);
-    if (s[i].pts !== s[i - 1].pts) puntos += '<circle class="pt" data-d="' + s[i].dia + '" cx="' + t + '" cy="' + Y(s[i].pts).toFixed(1) + '" r="4.5" fill="#05040d" stroke="' + (COL[s[i].tier] || "#f1eeff") + '" stroke-width="2.5"/>';
+    d += "H" + t + "V" + Y(s[i].v).toFixed(1);
+    if (s[i].v !== s[i - 1].v) puntos += '<circle class="pt" data-d="' + s[i].dia + '" cx="' + t + '" cy="' + Y(s[i].v).toFixed(1) + '" r="4.5" fill="#05040d" stroke="' + (COL[s[i].tier] || "#f1eeff") + '" stroke-width="2.5"/>';
   }
   const ult = s[s.length - 1];
   const marcas = [s[0], s[Math.floor((s.length - 1) / 2)], ult].filter((r, i, a) => a.indexOf(r) === i);
   const ejeX = marcas.map((r, i) => '<text x="' + X(diaMs(r.dia)).toFixed(1) + '" y="' + (H - 3) + '" text-anchor="' + (r === s[0] ? "start" : r === ult ? "end" : "middle") + '">' + fechaDia(r.dia, L) + "</text>").join("");
-  return '<svg class="hn-g" data-r="' + n + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(x.aria(s[0].pts, ult.pts, Math.round(span / DAY))) + '">' + g +
+  return '<svg class="hn-g" data-r="' + n + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(x.aria(x.niv[s[0].tier] || "", x.niv[ult.tier] || "", Math.round(span / DAY))) + '">' + g +
     '<path d="' + d + '" fill="none" stroke="#f1eeff" stroke-width="2" stroke-linejoin="round"/>' + puntos +
-    '<circle cx="' + X(fin).toFixed(1) + '" cy="' + Y(ult.pts).toFixed(1) + '" r="4" fill="' + (COL[ult.tier] || "#f1eeff") + '"/>' + ejeX + "</svg>";
+    '<circle cx="' + X(fin).toFixed(1) + '" cy="' + Y(ult.v).toFixed(1) + '" r="4" fill="' + (COL[ult.tier] || "#f1eeff") + '"/>' + ejeX + "</svg>";
 }
 
 // la tarjeta entera (cuerpo; el título lo pone la ficha). rows = filas de D1; "" si no hay ninguna
@@ -175,14 +171,13 @@ export function notaHTML(rows, L, como) {
   if (!serie.length) return "";
   const hoy = serie[serie.length - 1], fin = diaMs(hoy.dia);
   const hace = (n) => { const r = serie.filter((s) => diaMs(s.dia) <= fin - n * DAY).pop(); return r || null; };
-  const dif = (r) => { if (!r) return ""; const d = hoy.pts - r.pts; return '<b class="' + (d > 0 ? "lo" : d < 0 ? "hi" : "") + '">' + (d > 0 ? "+" : "") + d + "</b>"; };
   const niv = x.niv[hoy.tier] || "";
-  const topeMeme = hoy.ap === "meme" && hoy.tier === "GREEN" && hoy.pts >= 90;
+  const topeMeme = hoy.ap === "meme" && hoy.tier === "GREEN";
   const r7 = hace(7), r30 = hace(30);
   // 29/11: una sola fila (la nota | la gráfica | los botones) y un pie de una línea
-  const dd = (r, k) => r ? '<span class="hn-h">' + k + " <b>" + r.pts + "</b>" + (r.pts !== hoy.pts ? dif(r) : "") + "</span>" : "";
-  const izq = '<div class="hn-n"><b style="color:' + (COL[hoy.tier] || "inherit") + '">' + hoy.pts + "</b><small>/ 110</small>" +
-    (niv ? "<span>" + niv + (topeMeme ? ", " + x.tope : "") + "</span>" : "") + (r7 || r30 ? '<div class="hn-hs">' + dd(r7, x.d7) + dd(r30, x.d30) + "</div>" : "") + "</div>";
+  const dd = (r, k) => r ? '<span class="hn-h">' + k + ' <b style="color:' + (COL[r.tier] || "inherit") + '">' + esc(x.niv[r.tier] || "") + "</b></span>" : "";
+  const izq = '<div class="hn-n"><b style="color:' + (COL[hoy.tier] || "inherit") + '">' + esc(niv) + "</b>" +
+    (topeMeme ? "<span>" + x.tope + "</span>" : "") + (r7 || r30 ? '<div class="hn-hs">' + dd(r7, x.d7) + dd(r30, x.d30) + "</div>" : "") + "</div>";
   const pie = (txt) => '<p class="hn-pie">' + txt + ' <a href="' + como + '">' + x.como + "</a></p>";
   if (serie.length < 2) return '<div class="hn-f hn-f1">' + izq + "</div>" + pie(x.empieza(fechaDia(serie[0].dia, L)));
   // rangos: con una semana o menos, una sola gráfica; luego 7 d y 30 d, y «Todo» cuando hay más de 30 días
@@ -194,23 +189,23 @@ export function notaHTML(rows, L, como) {
   const cab = '<div class="hn-f">' + izq + '<div class="hn-gs">' + svgs + "</div>" + botones + "</div>";
   const cs = cambios(serie);
   const lista = cs.length ? '<ol class="hn-l">' + cs.slice(0, 20).map((c) => {
-    const s = c.a - c.de;
+    const s = c.s;
     const porque = c.ck.slice(0, 2).map((k) => {
       const ant = k.antes ? dato(k.antes, L) : "", aho = k.ahora ? dato(k.ahora, L) : "";
       return '<span class="hn-t"><em>' + esc(nom[k.k] || k.k) + "</em>" + esc(antesAhora(ant, aho)) + "</span>";
     }).join("") || '<span class="hn-t">' + x.otros + "</span>";
-    return '<li data-d="' + c.dia + '"><span class="when">' + fechaDia(c.dia, L) + '</span><span class="hn-d ' + (s > 0 ? "lo" : "hi") + '">' + c.de + " → " + c.a + " <i>" + (s > 0 ? "+" : "") + s + '</i></span><span class="hn-ws">' + porque + "</span></li>";
+    return '<li data-d="' + c.dia + '"><span class="when">' + fechaDia(c.dia, L) + '</span><span class="hn-d ' + (s > 0 ? "lo" : "hi") + '">' + esc(x.niv[c.de] || c.de) + " → " + esc(x.niv[c.a] || c.a) + '</span><span class="hn-ws">' + porque + "</span></li>";
   }).join("") + "</ol>" : "";
   return cab + lista + pie((cs.length ? "" : x.sinCambios(fechaDia(serie[0].dia, L)).replace(/\.$/, "") + " · ") + x.pieCorto);
 }
 
 export const NOTA_TIT = { es: TXT.es.tit, en: TXT.en.tit };
 export const NOTA_CSS = ".hn-f{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}.hn-f1{grid-template-columns:auto}" +
-  ".hn-n b{font:600 30px Fraunces,serif;line-height:1}.hn-n small{color:var(--dim);font-size:12px;margin-left:4px}.hn-n>span{display:block;color:var(--dim);font-size:11px;margin-top:3px;white-space:nowrap}" +
+  ".hn-n b{font:600 20px Fraunces,serif;line-height:1.1;white-space:nowrap}.hn-n small{color:var(--dim);font-size:12px;margin-left:4px}.hn-n>span{display:block;color:var(--dim);font-size:11px;margin-top:3px;white-space:nowrap}" +
   ".hn-hs{display:flex;gap:10px;margin-top:4px}.hn-h{color:var(--dim);font-size:11px;white-space:nowrap}.hn-h b{color:var(--txt);font:700 12px Manrope,sans-serif}.hn-h b.lo{color:var(--lo)}.hn-h b.hi{color:var(--hi)}.hn-h b+b{margin-left:3px}" +
   ".hn-r{display:flex;gap:4px}.hn-r button{font:600 12px Manrope,sans-serif;color:var(--dim);background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}" +
   ".hn-r button[aria-pressed=true]{background:var(--tq);color:var(--bg);border-color:var(--tq)}.hn-g{display:block;width:100%;height:auto;font:10px monospace;fill:var(--dim)}.hn-g[hidden]{display:none}.hn-g .pt{cursor:pointer}" +
-  ".hn-l{list-style:none;margin:8px 0 0;padding:0}.hn-l li{display:grid;grid-template-columns:52px 96px minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line2)}" +
+  ".hn-l{list-style:none;margin:8px 0 0;padding:0}.hn-l li{display:grid;grid-template-columns:52px 230px minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line2)}" +
   ".hn-l li.on{background:rgba(142,197,207,.06)}.hn-d{font:700 13px monospace}.hn-d i{font-style:normal;font-weight:600;opacity:.8}.hn-ws{display:flex;flex-direction:column;gap:4px}.hn-t{font-size:13px}" +
   ".hn-t em{font-style:normal;font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-right:8px;white-space:nowrap}" +
   ".hn-pie{margin:8px 0 0;font-size:12px;color:var(--dim)}.hn-pie a{color:var(--tq)}" +
