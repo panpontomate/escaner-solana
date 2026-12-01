@@ -5037,19 +5037,18 @@ function paintQuote(r,j,amt){
       (r.par||cex.length?"<span class='cq-amts'>"+[100,1000,10000].map(function(a){ return "<button type='button' data-cqamt='"+a+"' class='"+(a===amt?"on":"")+"'>"+(a===100?"$100":usd(a))+"</button>"; }).join("")+"</span>":"")+"</div>"+
     "<div class='cq2-hero' id='cqbig'><span class='hint'>"+(r.par?"Calculating with Jupiter…":"No market on chain: nowhere to buy or sell.")+"</span></div>"+
     "<p class='cq2-comp' id='cqcomp' hidden></p>"+
-    (risky?"<p class='cq-stop'><b>High risk:</b> before you buy, check what it costs to get out. Here is where it trades and how much you would lose when selling. If you still want to buy it, «Buy here» first shows you what we see in red.</p>":"")+
+    (risky?"<p class='cq-stop'><b>High risk:</b> before you buy, check what it costs to get out. Here is where it trades and how much you would lose when selling.</p>":"")+
     "<p class='kick cq2-k' id='cqrk'>Cheapest to most expensive · round trip</p><div class='cq2-rank' id='cqrank'></div>"+
     (!j||j.cex===null?"<p class='hint'>The exchanges could not be checked right now. Try again in a while.</p>":"")+
     (pools.length?"<p class='cq2-pools'>On chain: "+pools.slice(0,3).map(function(p){ return esc(p.dex)+" "+esc(p.par)+" ("+esc(usdShort(p.liq))+")"; }).join(" · ")+(pools.length>3?" and "+(pools.length-3)+" more":"")+". Jupiter spreads the purchase across all of them.</p>":"")+
     (pools.length+cex.length>3?"<a class='cq-all' href='"+esc(quoteAllLink(r))+"'>See "+(pools.length?pools.length+(pools.length>=30?"+ pools":" pools"):"")+(pools.length&&cex.length?" and ":"")+(cex.length?cex.length+" exchanges":"")+", with fees, ID and MiCA →</a>":"")+
     "<p class='wsrc'>The right address ends in <b>…"+esc(r.mint.slice(-4))+"</b>: another token with the same name is a different token. On-chain cost: Jupiter quote (it already includes pool fees, not your app fee). "+
-      "The order is only by what it costs to buy and sell: it is not a recommendation. "+"Exchanges: bid-ask spread + fee to buy and to sell, checked by hand on "+(j?esc(j.revisado.split("-").reverse().join("/")):"")+". If you buy from SolFlag with «Buy here», SolFlag takes 0.5% (Jupiter keeps part of it): that keeps it free. On jup.ag and on exchanges we charge nothing. This is information, not a buy recommendation. "+
+      "The order is only by what it costs to buy and sell: it is not a recommendation. "+"Exchanges: bid-ask spread + fee to buy and to sell, checked by hand on "+(j?esc(j.revisado.split("-").reverse().join("/")):"")+". This is information, not a buy recommendation. "+
       "Pools: DexScreener · Exchanges: <a href='https://www.coingecko.com/' target='_blank' rel='noopener'>Powered by CoinGecko</a></p>";
   paintQuoteCost(r,null,amt,true);
 }
 function jupBuy(r,u,risky){
-  return "<span class='jbuy'><button type='button' class='jb' data-buy='"+esc(r.mint)+"'>Buy here <small>+0.5%</small></button>"+
-    (risky||!u?"":"<a class='jx' href='"+esc(u)+"' target='_blank' rel='noopener'>or on jup.ag with no fee ↗</a>")+"</span>";
+  return risky||!u?"":"<span class='jbuy'><a class='jx' href='"+esc(u)+"' target='_blank' rel='noopener'>View on jup.ag ↗</a></span>";
 }
 // El ranking: la ruta de Jupiter (si hay) y los exchanges revisados, ordenados por lo que cuesta comprar y vender al momento
 function paintQuoteCost(r,rt,amt,first){
