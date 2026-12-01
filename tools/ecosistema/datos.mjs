@@ -430,12 +430,18 @@ async function hacerPerfiles(sel) {
   }
   // apartado decidido a mano: Pump.fun es UNA empresa de DeFi (decisión del usuario 22/11; antes apps), con PumpSwap como la parte que más cobra
   // (23/11) StonkFun también: DeFi · DEX
+  // (1/12) auditorías comprobadas a mano en la web del proyecto, cuando DefiLlama no las tiene: solo con enlace (prueba)
+  const AUD_MANUAL = {
+    orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE: "https://dev.orca.so/.audits/2022-05-05.pdf",
+    METvsvVRapdj9cFLzq4Tr43xK4tAjQfwX76z3n6mWQL: "https://docs.meteora.ag/resources/audits",
+  };
   const AP_FORZADO = { pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn: "defi", "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx": "defi" };
   for (const [mint, e] of Object.entries(t)) {
     if (AP_FORZADO[mint]) e.ap = AP_FORZADO[mint];
     if (e.f60 > 0) e.c = Math.round((e.f30 / e.f60 - 1) * 1000) / 1000;
     const ps = [...e.ids].map((id) => P[id]).filter(Boolean);
     const aud = Math.max(0, ...ps.map((p) => +p.audits || 0)); if (aud || ps.some((p) => (p.audit_links || []).length)) e.aud = aud || 1;
+    if (AUD_MANUAL[mint]) { e.aud = e.aud || 1; e.audUrl = AUD_MANUAL[mint]; }
     const desde = Math.min(...ps.map((p) => p.listedAt || Infinity)); if (isFinite(desde)) e.desde = desde;
     const hk = hacks.filter((h) => e.ids.has(String(h.defillamaId)) || (h.parentProtocolId && e.pids.has(h.parentProtocolId)));
     if (hk.length) e.hk = hk.map((h) => ({ d: h.date, p: Math.max(0, Math.round((h.amount || 0) - (h.returnedFunds || 0))) }));
@@ -501,6 +507,12 @@ async function hacerPerfiles(sel) {
   // «Qué es» escrito a mano (21/11): tools/ecosistema/descripciones.json, {dirección: {es, en}}; el resto lo monta la web
   try { const D = JSON.parse(fs.readFileSync(path.join(AQUI, "descripciones.json"), "utf8")); for (const [m, q] of Object.entries(D)) if (t[m] && q && q.es) t[m].que = { es: q.es, en: q.en || q.es }; } catch (x) { console.log("descripciones:", x.message); }
   for (const e of Object.values(t)) delete e.gecko;
+  // (1/12) tendencia relativa: la mediana del cambio de comisiones de los proyectos (no meme, no de otra red, >100.000 $/mes);
+  // el motor compara cada proyecto con ella. Y el Top 3 de Solana por capitalización (etiqueta aparte, no cambia el nivel)
+  const proy = Object.entries(t).filter(([, e]) => e.ap && e.ap !== "meme" && e.ap !== "rwa" && !e.otra);
+  const cs = proy.filter(([, e]) => e.c != null && e.f30 > 1e5).map(([, e]) => e.c).sort((a, b) => a - b);
+  if (cs.length >= 10) { const cMed = cs[Math.floor(cs.length / 2)]; for (const [, e] of proy) if (e.c != null) e.cMed = cMed; }
+  proy.filter(([, e]) => e.mcap > 0).sort((a, b) => b[1].mcap - a[1].mcap).slice(0, 3).forEach(([, e], i) => { e.top = i + 1; });
   console.log("perfiles:", Object.keys(t).length, "tokens ·", Object.values(t).filter((e) => e.dl).length, "con desbloqueos ·", Object.values(t).filter((e) => e.cod && e.cod.dias != null).length, "con código");
   return { fecha: new Date().toISOString(), t };
 }

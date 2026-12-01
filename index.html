@@ -43,7 +43,7 @@
 <meta name="twitter:image" content="https://solflag.com/og.png?v=2">
 <link href="/fonts/fonts.css" rel="stylesheet">
 <!-- 27/11: se piden ya el motor y las dos fuentes del titular (antes salían al final del HTML o tras leer fonts.css) -->
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/solana-risk-engine@0.8.7/+esm" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/solana-risk-engine@0.9.0/+esm" crossorigin>
 <link rel="preload" href="/fonts/fraunces-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/manrope-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Estadísticas anónimas sin cookies (GoatCounter): visitas y cuántos análisis se hacen, nada personal.
@@ -2360,6 +2360,12 @@ input[type=text],input[type=number],input[type=url],textarea,select{background:r
 @media (max-width:560px){ .wnums span{padding:14px 8px 12px} .wnums span:nth-child(3){padding-left:8px} .wnums b{font-size:1.45rem} }
 .tchips .lqd{color:#a99fd6;font-size:.78em;font-weight:500;margin-left:4px}
 .pbar .pb-ayuda{margin:6px 0 0;font-size:.8rem}.pbar .pb-ayuda a{color:#a99fd6}
+.pbar .pb-nv{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.pbar .pb-nv b{font:700 1.75rem/1.1 Fraunces,Georgia,serif;color:var(--pc)}.pbar .pb-nv small{font-size:.85rem;color:var(--muted)}
+.pbar .pb-seg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}.pbar .pb-seg i{height:10px;border-radius:6px;opacity:.28}.pbar .pb-seg i.on{opacity:1;box-shadow:0 0 0 2px #05040d,0 0 0 4px currentColor}
+.pbar .pb-segl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px;font-size:.8rem;color:var(--muted)}.pbar .pb-segl span.on{color:var(--text,#fff);font-weight:700}
+.pbar .pb-nota{margin:12px 0 0;font-size:.84rem;color:#b9b0de}.pbar .pb-nota a{color:#a99fd6}.pbar .pb-req{padding:10px 14px;border:1px solid rgba(125,211,252,.25);border-radius:12px;background:rgba(125,211,252,.06)}.pbar .pb-req b{color:var(--dia)}
+.pbar .pb-top{margin-left:8px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;color:#fcd34d;border:1px solid rgba(252,211,77,.4);background:rgba(252,211,77,.08)}
+@media(max-width:600px){.pbar .pb-segl{font-size:.66rem;line-height:1.2}.pbar .pb-nv b{font-size:1.45rem}}
 </style>
 <link rel="icon" href="/marca/solflag-icono.svg?v=1" type="image/svg+xml"><link rel="icon" href="/marca/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/marca/app-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#05040d"><meta name="apple-mobile-web-app-title" content="SolFlag">
 <style>
@@ -2921,7 +2927,7 @@ setTimeout(function(){ if(window.__escOk) return; var e=document.getElementById(
 </script>
 <script type="module">
 // el motor en un solo archivo (jsDelivr lo empaqueta): antes eran 22 archivos en dos tandas, ~0,9 s en un móvil
-import * as SRE from "https://cdn.jsdelivr.net/npm/solana-risk-engine@0.8.7/+esm";
+import * as SRE from "https://cdn.jsdelivr.net/npm/solana-risk-engine@0.9.0/+esm";
 window.__escOk=true;
 // Lista de emisores revisada (emisores.json): una rotación de claves aprobada no necesita otra versión del motor
 // Se baja al momento si se abre un análisis directo (?token=, ?wallet=…); en la portada, en el primer rato libre (22/11).
@@ -2965,7 +2971,7 @@ var LEVELS = {
   NARANJA:{cls:"nar",bar:"c-nar",label:"Naranja",short:"Naranja"},
   AMARILLO:{cls:"medio",bar:"c-medio",label:"Amarillo",short:"Amarillo"},
   VERDE:{cls:"bajo",bar:"c-bajo",label:"Verde",short:"Verde"},
-  DIAMANTE:{cls:"dia",bar:"c-dia",label:"Diamante",short:"Diamante"},
+  DIAMANTE:{cls:"dia",bar:"c-dia",label:"Proyecto verificado",short:"Verificado"},
   ALTO:{cls:"alto",bar:"c-alto",label:"Riesgo alto",short:"Alto"},
   MEDIO:{cls:"medio",bar:"c-medio",label:"Riesgo medio",short:"Medio"},
   BAJO:{cls:"bajo",bar:"c-bajo",label:"Riesgo bajo",short:"Bajo"},
@@ -4251,7 +4257,7 @@ var TOKEN_TIP={
   NARANJA:"Peligro: algo grave, aunque sin trampa (difícil de vender o en pocas manos).",
   AMARILLO:"Una alerta leve o algo sin comprobar: vigílalo.",
   VERDE:"Los chequeos no han encontrado ninguna alerta.",
-  DIAMANTE:"Proyecto conocido de nuestra lista revisada a mano.",
+  DIAMANTE:"Proyecto verificado: cumple todos los requisitos de nuestra lista.",
   ALTO:"Tiene señales fuertes de alerta. Lee los semáforos antes de comprar.",
   MEDIO:"Sin alertas graves, pero con puntos a vigilar.",
   BAJO:"Los chequeos no han encontrado señales de alerta.",
@@ -4375,17 +4381,20 @@ function queEs(r){
 }
 function pbarHtml(r){
   var p=r.perfil, L=LEVELS[r.lvl]||{}, col=LVCOL[r.lvl]||"var(--muted)", pts=Math.max(0,Math.min(110,p.pts)), pos=pts/110*100;
-  var sig=p.trap?"Tiene una trampa: rojo directo":p.dead?"Sin liquidez: muerto":p.cap?"Con menos de 7 días no pasa de amarillo":
-    p.floor?"Lista revisada a mano: como mínimo verde":r.lvl==="DIAMANTE"?"En nuestra lista revisada a mano":
-    p.lanz||p.ap==="meme"?(r.lvl==="VERDE"?"Verde es el tope de una meme":""):p.ap==="puente"?(r.lvl==="VERDE"?"Verde es el tope de un token de otra red sin revisar":""):r.lvl==="VERDE"?"Diamante solo para la lista revisada a mano":"";
+  var sig=p.trap?"Tiene una trampa: rojo directo":p.dead?"Sin liquidez: muerto":p.cap?"Con menos de 7 días no pasa de «Revisar»":
+    p.floor?"Proyecto conocido: como mínimo «Pocas alertas»":r.lvl==="DIAMANTE"?"✓ Proyecto verificado":
+    p.lanz||p.ap==="meme"?(r.lvl==="VERDE"?"«Pocas alertas» es el tope de una meme":""):p.ap==="puente"?(r.lvl==="VERDE"?"«Pocas alertas» es el tope de un token de otra red sin revisar":""):r.lvl==="VERDE"?"No cumple todos los requisitos de proyecto verificado":"";
   // 0.8.6: traído de otra red por un puente (en «Traído de otra red» solo el nombre del puente; en un proyecto, la marca entera)
   var br=p.bridge===null||p.bridge===undefined?"":"<span class='pb-br' title='El token original vive en otra red; aquí llega por un puente'>"+(p.ap==="puente"?"🌉 "+esc(p.bridge||"Puente sin identificar"):"🌉 Traído de otra red"+(p.bridge?" · "+esc(p.bridge):""))+"</span>";
+  var NV=["ROJO","NARANJA","AMARILLO","VERDE","DIAMANTE"], on=NV.indexOf(r.lvl), NVN=["Alerta grave","Muchas alertas","Revisar","Pocas alertas","Sin alertas importantes"], NVC=["var(--alto)","var(--nar)","var(--medio)","var(--bajo)","var(--dia)"];
+  var top=p.top?"<span class='pb-top' title='Por capitalización, sin memes ni tokens de otra red. No cambia el nivel.'>"+"🏆 Top 3 de Solana"+"</span>":"";
   return "<div class='pbar' style='--pc:"+col+"'>"+
-    "<p class='pb-ap'><span class='kick'>Detectado como</span> <b>"+esc(AP_NOM[p.ap]||p.ap)+"</b>"+br+(p.lanz?" <small>· nació en una lanzadera: se mide como una meme</small>":"")+"</p>"+"<p class='pb-que'>"+esc(queEs(r))+"</p>"+
-    "<div class='pb-l1'><span class='sr'>"+esc(L.label||r.lvl)+"</span>"+(p.trap?"<span class='pb-tot'>"+"Trampa"+"</span>":"<span class='pb-tot'>"+pts+"<small> / 110 puntos</small></span>")+(sig?"<span class='pb-sig'>"+esc(sig)+"</span>":"")+"</div>"+
-    "<div class='pb-esc' role='img' aria-label='"+esc((L.label||"")+": "+pts+" de 110")+"'><i style='left:"+(p.trap?1.5:pos)+"%'></i></div>"+
-    "<div class='pb-marcas'><span>0</span><span>25</span><span>50</span><span>75</span><span>90</span><span>110</span></div>"+
-    "<p class='pb-ayuda'><a href='/como-funciona/#nivel'>Qué son los puntos y los 5 niveles (de diamante a rojo) →</a></p></div>";
+    "<p class='pb-ap'><span class='kick'>Detectado como</span> <b>"+esc(AP_NOM[p.ap]||p.ap)+"</b>"+br+top+(p.lanz?" <small>· nació en una lanzadera: se mide como una meme</small>":"")+"</p>"+"<p class='pb-que'>"+esc(queEs(r))+"</p>"+
+    "<div class='pb-l1 pb-nv'><b>"+esc(p.trap?"Trampa":on>=0?NVN[on]:(L.label||r.lvl))+"</b><small>"+"de 5 niveles, mirando las alertas una a una"+"</small>"+(sig?"<span class='pb-sig'>"+esc(sig)+"</span>":"")+"</div>"+
+    "<div class='pb-seg' role='img' aria-label='"+esc(on>=0?NVN[on]:"")+"'>"+NV.map(function(x,i){ return "<i"+(i===on?" class='on'":"")+" style='background:"+NVC[i]+";color:"+NVC[i]+"'></i>"; }).join("")+"</div>"+
+    "<div class='pb-segl'>"+NVN.map(function(x,i){ return "<span"+(i===on?" class='on'":"")+">"+esc(x)+"</span>"; }).join("")+"</div>"+
+    (r.lvl==="DIAMANTE"?"<p class='pb-nota pb-req'><b>"+"Requisitos que cumple:"+"</b> "+"ningún apartado en rojo ni sin datos, como mucho una alerta leve, 50 M$ o más de capitalización, auditorías publicadas y protocolo conocido."+" <a href='/como-funciona/#nivel'>"+"Ver los requisitos →"+"</a></p>":"")+
+    "<p class='pb-nota'>"+"Resume las alertas que vemos en la cadena. "+"<b>"+"No es una recomendación"+"</b>"+" de compra ni de venta. "+"<a href='/como-funciona/#nivel'>"+"Qué significa cada nivel →"+"</a></p></div>";
 }
 // El bloque propio de cada apartado (21/11): lo que hace de verdad el proyecto, con las cifras del archivo diario.
 // Solo sale lo que tenemos; las memes y los activos tokenizados tienen sus propios apartados (Quién está detrás, Frente a la acción real)
