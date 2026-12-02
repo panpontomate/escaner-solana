@@ -1575,7 +1575,7 @@
     },
     {
       "name": "Ondo",
-      "trusted": false,
+      "trusted": true,
       "mints": {
         "A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6": "https://docs.ondo.finance/addresses",
         "i7u4r16TcsJTgq1kAG8opmVZyVnAKBwLKu6ZPMwzxNc": "https://docs.ondo.finance/addresses",
