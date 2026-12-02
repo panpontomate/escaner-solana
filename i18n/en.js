@@ -350,7 +350,7 @@ export const TEXT = {
   // «Los 3 que más se mueven hoy» (27/11)
   "Los que más": "The ones moving most",
   "se mueven hoy.": "today.",
-  "De los 27 del ecosistema, los que hoy mueven más dinero frente a lo que suelen mover, y por qué.": "Of the 27 in the ecosystem, the ones trading the most today compared with what they usually trade, and why.",
+  "De los proyectos que seguimos, los que hoy mueven más dinero frente a lo que suelen mover, y por qué.": "Of the projects we follow, the ones trading the most today compared with what they usually trade, and why.",
   "Mayor operación": "Largest trade",
   "venta de {v}": "{v} sell",
   "compra de {v}": "{v} buy",
