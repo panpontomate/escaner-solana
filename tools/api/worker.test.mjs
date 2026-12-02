@@ -383,3 +383,14 @@ test("presupuesto suma el gasto del día y corta al pasar el tope; sin D1 no cor
   assert.equal(await presupuesto(null, 1, t), true);
   assert.equal(await presupuesto({ prepare: () => { throw new Error("x"); } }, 1, t), true);
 });
+
+test("emision: total de tokens de cada día, de lo más viejo a lo más nuevo, y 400 si no es una dirección", async () => {
+  env.DB.raw.exec("CREATE TABLE IF NOT EXISTS emision (m TEXT NOT NULL, dia TEXT NOT NULL, supply TEXT NOT NULL, dec INTEGER, PRIMARY KEY (m, dia))");
+  const ins = env.DB.raw.prepare("INSERT INTO emision (m, dia, supply, dec) VALUES (?,?,?,?)");
+  ins.run(M1, "2026-11-30", "900", 6); ins.run(M1, "2026-11-29", "1000", 6); ins.run(M2, "2026-11-29", "5", 0);
+  const { status, body, h } = await get("/api/emision/" + M1);
+  assert.equal(status, 200);
+  assert.deepEqual(body.dias, [["2026-11-29", "1000", 6], ["2026-11-30", "900", 6]]);
+  assert.match(h.get("cache-control"), /max-age=3600/);
+  assert.equal((await get("/api/emision/nope")).status, 400);
+});

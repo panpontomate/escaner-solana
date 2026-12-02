@@ -17,6 +17,7 @@
 //   GET  /api/cotiza/<mint>        dónde se negocia: pools de la cadena y exchanges con comisión, identidad y MiCA (cotiza.js)
 //   GET  /api/top/<mint>           mayores cuentas del token (Helius, 10 min en caché, 30/min por conexión)
 //   GET  /api/marcas/<mint>?desde= operaciones de más de 1.000 $ guardadas por la recogida (marcas de la gráfica, 5 min en caché)
+//   GET  /api/emision/<mint>         total de tokens guardado cada día desde el 29/11 (tabla emision, 1 h en caché; para «Comparar»)
 //   GET  /api/quien                quién tiene las memecoins (top 20) y ballenas de 24 h, de la recogida (5 min en caché)
 //   GET  /api/ballenas/<mint>      de un token que sigue la recogida: historial de «quién la tiene», avisos de las 20 mayores
 //                                  cuentas y operaciones grandes de 24 h (Escáner › Ballenas, 5 min en caché)
@@ -328,6 +329,13 @@ export async function ballenas(db, m, ahora) {
 
 // Operaciones guardadas de un token: [t ms, vende 1/0, usd, wallet, tx, cantidad], de la más antigua a la más nueva (las
 // 3.000 últimas). «desde» = la primera que tenemos de ese token. Sin tabla todavía: lista vacía
+// Total de tokens guardado cada día (tabla emision, desde el 29/11/2026; lo escribe tools/notas): para ver cuánto se
+// ha quemado. Solo D1, sin Helius. [[dia, supply en unidades mínimas (texto), decimales], …] de lo más viejo a lo más nuevo
+export async function emision(db, m) {
+  const rows = (await db.prepare("SELECT dia, supply, dec FROM emision WHERE m = ?1 ORDER BY dia LIMIT 400").bind(m).all()).results || [];
+  return { v: V, mint: m, dias: rows.map((r) => [r.dia, r.supply, r.dec]) };
+}
+
 export async function marcas(db, m, desde) {
   try {
     const r = await db.prepare("SELECT t, sell, usd, w, tx, amt FROM ops WHERE m = ? AND t >= ? ORDER BY t DESC LIMIT 3000").bind(m, desde).all();
@@ -451,6 +459,12 @@ export async function handle(req, env) {
   if (p.length === 4 && p[1] === "api" && p[2] === "ballenas") {
     if (!ADDR.test(p[3])) return fail(400, "not a Solana address");
     try { const res = json(await ballenas(env.DB, p[3], Date.now())); res.headers.set("cache-control", "public, max-age=300"); return res; }
+    catch (e) { return fail(503, "database unavailable"); }
+  }
+  // total de tokens de cada día (2/12, «Comparar»): una hora en la caché (se guarda una vez al día)
+  if (p.length === 4 && p[1] === "api" && p[2] === "emision") {
+    if (!ADDR.test(p[3])) return fail(400, "not a Solana address");
+    try { const res = json(await emision(env.DB, p[3])); res.headers.set("cache-control", "public, max-age=3600"); return res; }
     catch (e) { return fail(503, "database unavailable"); }
   }
   // marcas de la gráfica que no se pierden (25/11): operaciones de más de 1.000 $ que guarda la recogida (tabla ops)

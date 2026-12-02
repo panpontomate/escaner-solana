@@ -67,7 +67,7 @@ function fechas(lang) {
 const T = {
   es: {
     lang: "es", path: "", web: "https://solflag.com/", acierto: "https://solflag.com/acierto/", como: "https://solflag.com/como-funciona/#nivel", comoTxt: "Cómo se decide el nivel →", cc: "deed.es",
-    nav: [["?v=escaner", "Escáner"], ["ecosistema/", "Ecosistema"], ["?v=lista", "Mi lista"], ["?v=confluencia", "Confluencia"]], bot: "Bot de Telegram", otro: "EN", otroTit: "English version",
+    nav: [["?v=escaner", "Escáner"], ["ecosistema/", "Ecosistema"], ["?v=lista", "Mi lista"], ["?v=confluencia", "Comparar"]], bot: "Bot de Telegram", otro: "EN", otroTit: "English version",
     niveles: { RED: ["ROJO", "ROJO"], ORANGE: ["NARANJA", "NARANJA"], YELLOW: ["AMARILLO", "AMARILLO"], GREEN: ["VERDE", "VERDE"], DIAMOND: ["DIAMANTE", "DIAMANTE"],
       HIGH: ["RIESGO ALTO", "ALTO"], MEDIUM: ["RIESGO MEDIO", "MEDIO"], LOW: ["RIESGO BAJO", "BAJO"], SPAM: ["SPAM", "SPAM"], NO_DATA: ["SIN DATOS", "SIN DATOS"], NO_MARKET: ["SIN MERCADO", "SIN MERCADO"] },
     curva: "curva de pump.fun",
@@ -113,7 +113,7 @@ const T = {
   },
   en: {
     lang: "en", path: "en/", web: "https://solflag.com/en/", acierto: "https://solflag.com/en/accuracy/", como: "https://solflag.com/en/how-it-works/#nivel", comoTxt: "How the level is decided →", cc: "deed.en",
-    nav: [["?v=escaner", "Scanner"], ["ecosystem/", "Ecosystem"], ["?v=lista", "My list"], ["?v=confluencia", "Confluence"]], bot: "Telegram bot", otro: "ES", otroTit: "Versión en español",
+    nav: [["?v=escaner", "Scanner"], ["ecosystem/", "Ecosystem"], ["?v=lista", "My list"], ["?v=confluencia", "Compare"]], bot: "Telegram bot", otro: "ES", otroTit: "Versión en español",
     niveles: { RED: ["RED", "RED"], ORANGE: ["ORANGE", "ORANGE"], YELLOW: ["YELLOW", "YELLOW"], GREEN: ["GREEN", "GREEN"], DIAMOND: ["DIAMOND", "DIAMOND"],
       HIGH: ["HIGH RISK", "HIGH"], MEDIUM: ["MEDIUM RISK", "MEDIUM"], LOW: ["LOW RISK", "LOW"], SPAM: ["SPAM", "SPAM"], NO_DATA: ["NO DATA", "NO DATA"], NO_MARKET: ["NO MARKET", "NO MARKET"] },
     curva: "pump.fun curve",

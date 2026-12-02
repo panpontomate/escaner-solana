@@ -2661,6 +2661,77 @@ body:not(.landing) #skyL,body:not(.landing) #hola{display:none}
 #avisostg .tej{color:#8a81b8;font-size:.78rem;margin-top:8px}
 @media (max-width:1000px){#avisostg .tg{grid-template-columns:1fr}#avisostg .tg>div{padding:22px 0}#avisostg .tg>div+div{border-left:0;padding-left:0;border-top:1px solid rgba(196,181,253,.16)}}
 </style>
+<style>
+/* «Comparar» (2/12/2026, maqueta maquetas/comparar): pestañas Tokens / Wallets y dos tokens cara a cara, a lo ancho */
+#cmpTabsW,#ctok{width:min(1180px,calc(100vw - 32px));margin-left:50%;transform:translateX(-50%)}
+#cmpTabs{display:flex;gap:6px;margin:26px 0 0;padding:5px;border:1px solid rgba(196,181,253,.22);border-radius:999px;width:max-content;background:rgba(9,7,24,.6)}
+#cmpTabs button{min-height:42px;padding:0 22px;border-radius:999px;border:0;background:none;color:#d6cff2;font:inherit;font-weight:800;cursor:pointer}
+#cmpTabs button[aria-selected=true]{background:#f1eeff;color:#0e0926}
+#ctok[hidden]{display:none}
+#ctok .ch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px;align-items:center;padding:40px 0 10px}
+#ctok .kick{margin:0}
+#ctok h2.cth{display:block;font:700 clamp(2.3rem,4.6vw,3.6rem)/1.02 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:10px 0 0;color:#f7f4ff}
+#ctok h2.cth em{display:block;font-style:normal;font-weight:300;color:#e6e0ff}
+#ctok .csub{color:#d6cff2;max-width:620px;margin:16px 0 0}
+#ctok .cvs{position:relative;width:300px;height:190px}
+#ctok .cvs .o{position:absolute;top:10px;width:170px;height:170px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(196,181,253,.45)}
+#ctok .cvs .o.oa{left:0;background:radial-gradient(circle at 50% 40%,rgba(167,139,250,.6),rgba(124,58,237,.25))}
+#ctok .cvs .o.ob{right:0;background:radial-gradient(circle at 50% 40%,rgba(159,211,220,.55),rgba(59,135,150,.22));border-color:rgba(159,211,220,.5)}
+#ctok .cvs img{width:64px;height:64px;border-radius:50%;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#ctok .cvs .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:#7ab8c4;color:#140e31;display:grid;place-items:center;font-weight:900;z-index:2}
+#ctok .cin{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:26px}
+#ctok .cin label{display:block;color:#8a81b8;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:0 0 6px}
+#ctok .cin input{width:100%;min-height:54px;border-radius:14px;border:1.5px solid rgba(241,238,255,.35);background:rgba(10,7,28,.85);color:#f1eeff;padding:0 16px;font:inherit}
+#ctok .cin .x{align-self:end;padding-bottom:16px;color:#8ec5cf;font-weight:900}
+#ctok .cin .btn{align-self:end;min-height:54px;padding:0 26px}
+#ctok .cej{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px;color:#a99fd6;font-size:.88rem}
+#ctok .cej button{background:none;border:0;border-bottom:1px dashed rgba(196,181,253,.5);color:#f1eeff;font:inherit;font-weight:700;cursor:pointer;padding:2px 0}
+#ctok .cr{margin-top:34px;border-top:1px solid rgba(196,181,253,.16)}
+#ctok .cr:empty{border-top:0}
+#ctok .cmsg{padding:22px 0;color:#a99fd6}
+#ctok .cab{display:grid;grid-template-columns:minmax(0,1fr) 200px minmax(0,1fr);gap:20px;align-items:start;padding:26px 0}
+#ctok .tk{display:flex;gap:14px;align-items:flex-start}
+#ctok .tk.d{flex-direction:row-reverse;text-align:right}
+#ctok .tk img{width:52px;height:52px;border-radius:50%;flex:none}
+#ctok .tk a.nm{color:#f7f4ff;text-decoration:none;font:700 1.6rem/1.1 Fraunces,Georgia,serif}
+#ctok .tk a.nm:hover{color:#8ec5cf}
+#ctok .tk .sy{color:#a99fd6;font-size:.9rem;margin-left:6px}
+#ctok .tk .lv{display:inline-block;margin-top:6px;font-weight:800;font-size:.92rem}
+#ctok .tk .q{color:#a99fd6;font-size:.86rem;line-height:1.45;margin:8px 0 0;max-width:440px}
+#ctok .tk.d .q{margin-left:auto}
+#ctok .cab .mid{text-align:center;color:#8a81b8;font-size:.8rem;padding-top:14px}
+#ctok .dif{padding:22px 0;border-top:1px solid rgba(196,181,253,.16)}
+#ctok .dif ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:0}
+#ctok .dif li{padding:4px 22px 4px 0;color:#d6cff2;font-size:.95rem;line-height:1.5}
+#ctok .dif li+li{border-left:1px solid rgba(196,181,253,.16);padding-left:22px}
+#ctok .dif li b{color:#fff}
+#ctok .dif li.r b{color:#ff8d8d}
+#ctok .grp{border-top:1px solid rgba(196,181,253,.16);padding:14px 0 6px}
+#ctok .grp>p{margin:0 0 6px;text-align:center;color:#8ec5cf;font-size:.74rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+#ctok .fila{display:grid;grid-template-columns:minmax(0,1fr) 200px minmax(0,1fr);gap:20px;align-items:baseline;padding:7px 0}
+#ctok .fila .l{text-align:center;color:#a99fd6;font-size:.86rem}
+#ctok .fila .va{text-align:right}
+#ctok .fila .va,#ctok .fila .vb{font-variant-numeric:tabular-nums;color:#cfc8ee;font-size:1rem}
+#ctok .fila .m{color:#fff;font-weight:800}
+#ctok .fila i.mk{font-style:normal;color:#8ec5cf;font-size:.7rem;vertical-align:2px;margin:0 5px}
+#ctok .fila .bad{color:#ff8d8d;font-weight:800}
+#ctok .fila .ok{color:#4ade80}
+#ctok .fila small{display:block;color:#8a81b8;font-size:.78rem;font-weight:500}
+#ctok .pie{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:space-between;margin-top:8px;padding:22px 0;border-top:1px solid rgba(196,181,253,.16);border-bottom:1px solid rgba(196,181,253,.16)}
+#ctok .pie .url{color:#a99fd6;font-size:.9rem}
+#ctok .pie .bts{display:flex;flex-wrap:wrap;gap:10px}
+#ctok .nota{color:#8a81b8;font-size:.82rem;margin:14px 0 0}
+@media (max-width:900px){
+  #ctok .dif ul{grid-template-columns:1fr!important}
+  #ctok .ch{grid-template-columns:1fr}#ctok .cvs{display:none}
+  #ctok .cin{grid-template-columns:1fr}#ctok .cin .x{padding:0;text-align:center}
+  #ctok .cab{grid-template-columns:1fr 1fr;gap:12px}#ctok .cab .mid{display:none}
+  #ctok .tk,#ctok .tk.d{flex-direction:column;text-align:left}#ctok .tk.d{align-items:flex-end;text-align:right}
+  #ctok .tk a.nm{font-size:1.2rem}#ctok .tk .q{display:none}
+  #ctok .dif li+li{border-left:0;padding-left:0;border-top:1px solid rgba(196,181,253,.16);margin-top:6px;padding-top:8px}
+  #ctok .fila{grid-template-columns:1fr 1fr;gap:2px 12px}#ctok .fila .l{grid-column:1/-1;order:-1;padding-top:4px}
+}
+</style>
 </head>
 <body>
 <script>/* 27/11: la portada se ve desde el primer momento (antes, ~2 s en un móvil con la vista del escáner y el pie) */if(!/[?&](token|wallet|ballenas|map|v)=/.test(location.search))document.body.classList.add("landing");</script>
@@ -2706,7 +2777,7 @@ body:not(.landing) #skyL,body:not(.landing) #hola{display:none}
       <button type="button" class="tab" id="tabM" role="tab" aria-selected="false" hidden><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="4" width="5" height="5" rx="1.2"/><rect x="9" y="15" width="6" height="6" rx="1.5"/><path d="M9 7l6-1M7.5 9l3.5 6M17 9l-3 6"/></svg><span class="tl-lg">On-chain Map</span><span class="tl-sm">Map</span><span class="tbeta">Beta</span></button>
       <button type="button" class="tab" id="tabN" role="tab" aria-selected="false" hidden><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg><span class="tl-lg">New tokens</span><span class="tl-sm">New</span></button>
       <button type="button" class="tab" id="tabL" role="tab" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>My list <span id="lcount"></span></span></button>
-      <button type="button" class="tab" id="tabC" role="tab" aria-selected="false" title="Compare several wallets: which tokens they share and who got in first"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg><span>Confluence <span id="ccount"></span></span></button>
+      <button type="button" class="tab" id="tabC" role="tab" aria-selected="false" title="Compare two tokens, or several wallets: which tokens they share"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg><span>Compare <span id="ccount"></span></span></button>
       <a class="tab tlink tbot" href="https://t.me/SolFlagBot" target="_blank" rel="noopener"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 12-9"/></svg><span>Bot</span></a>
     </div>
     <a class="botlink" href="https://t.me/SolFlagBot" target="_blank" rel="noopener">Telegram bot</a>
@@ -2813,6 +2884,15 @@ body:not(.landing) #skyL,body:not(.landing) #hola{display:none}
   </section>
 
   <section id="cresults" hidden>
+    <div id="cmpTabsW"><div id="cmpTabs" role="tablist" aria-label="What to compare"><button type="button" role="tab" data-ct="t" aria-selected="true">Tokens</button><button type="button" role="tab" data-ct="w" aria-selected="false">Wallets</button></div></div>
+    <div id="ctok">
+      <header class="ch"><div><p class="kick">Compare · Tokens</p><h2 class="cth">Two tokens, <em>face to face.</em></h2>
+        <p class="csub">The same data as the Scanner, side by side: who controls it, who holds it, whether it can be sold and how much each project is used. Facts, not a recommendation.</p></div><div class="cvs" aria-hidden="true"></div></header>
+      <form class="cin" id="cmpForm" autocomplete="off"><div><label for="cinA">First token</label><input id="cinA" spellcheck="false" placeholder="Address, name or ticker"></div><span class="x">vs</span>
+        <div><label for="cinB">Second token</label><input id="cinB" spellcheck="false" placeholder="Address, name or ticker"></div><button class="btn" type="submit">Compare</button></form>
+      <div class="cej"><span>Try</span><button type="button" data-cmp="pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn 6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx">PUMP vs STONK</button><button type="button" data-cmp="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN 4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R">JUP vs RAY</button><button type="button" data-cmp="Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh gEGtLTPNQ7jcg25zTetkbmF7teoDLcrfTnQfmn2ondo">NVDAx vs NVDAon</button><button type="button" data-cmp="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263 EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm">BONK vs WIF</button></div>
+      <div class="cr" id="cmpRes" aria-live="polite"></div>
+    </div>
     <div class="list" id="clist"></div>
   </section>
 
@@ -3348,7 +3428,7 @@ function mlWallet(e){
     "<div class='ml-wact'><button class='btn small ghost ml-grow' type='button' data-analyze='"+esc(a)+"'>"+(e.ts?"Analyse · "+esc(hace(e.ts)):"Analyse")+"</button>"+
       "<button class='star' type='button' data-favw='"+esc(a)+"' aria-pressed='true' title='Unfollow' aria-label='Unfollow this wallet'>★</button>"+
       "<details class='pmenu lmore'><summary class='btn small' aria-label='More options'>⋯</summary><div class='pmenu-body'>"+
-        "<button class='pm-i' type='button' data-long data-addc='"+esc(a)+"' aria-pressed='"+on+"'>"+(on?"✓ In Confluence":"⊕ To Confluence")+"</button>"+
+        "<button class='pm-i' type='button' data-long data-addc='"+esc(a)+"' aria-pressed='"+on+"'>"+(on?"✓ In Compare wallets":"⊕ To Compare wallets")+"</button>"+
         "<button class='pm-i' type='button' data-copy='"+esc(a)+"'>Copy address</button>"+
         "<a href='https://solscan.io/account/"+esc(a)+"' target='_blank' rel='noopener'>View on Solscan</a>"+
         "<button class='pm-i' type='button' data-name='"+esc(a)+"'>"+(e.name?"Rename":"Add a name")+"</button>"+
@@ -3402,7 +3482,7 @@ function renderLista(noLive){
   if(favs.length){
     h+="<section class='card ml-card' id='mlw'><div class='ml-hrow'><h2>Wallets I follow <small>"+favs.length+"</small></h2><div class='ml-bar' style='margin:0'>"+
       "<button class='btn small ghost' type='button' id='chgBtnL'>⟳ Check for changes</button>"+
-      "<button class='btn small ghost' type='button' id='lconf'>⊕ Compare in Confluence</button></div></div>"+
+      "<button class='btn small ghost' type='button' id='lconf'>⊕ Compare these wallets</button></div></div>"+
       "<div class='ml-wgrid'>"+favs.map(mlWallet).join("")+"</div></section>";
   }else if(toks.length){
     h+="<section class='card ml-card' id='mlw'><h2>Wallets I follow</h2><p class='hint'>You do not follow any wallet yet. Analyse a wallet and press Follow wallet, or use the star in the whales list.</p></section>";
@@ -3558,16 +3638,16 @@ function toggleCart(a){
 }
 function plusOn(b,on){
   b.setAttribute("aria-pressed",String(on));
-  if(b.hasAttribute("data-long")) b.textContent=on?"✓ In Confluence":"⊕ To Confluence"; else b.textContent="⊕";
-  b.title=on?"It is in Confluence: press to remove it":"Add to Confluence";
+  if(b.hasAttribute("data-long")) b.textContent=on?"✓ In Compare wallets":"⊕ To Compare wallets"; else b.textContent="⊕";
+  b.title=on?"It is in Compare wallets: press to remove it":"Add to Compare wallets";
 }
 function plusBtn(addr){
   var on=inCart(addr);
-  return "<button class='star plus' type='button' data-addc='"+esc(addr)+"' aria-pressed='"+on+"' title='"+(on?"It is in Confluence: press to remove it":"Add to Confluence")+"' aria-label='Add to Confluence'>⊕</button>";
+  return "<button class='star plus' type='button' data-addc='"+esc(addr)+"' aria-pressed='"+on+"' title='"+(on?"It is in Compare wallets: press to remove it":"Add to Compare wallets")+"' aria-label='Add to Compare wallets'>⊕</button>";
 }
 function wlink(a,cls){ return "<a href='#' class='"+(cls||'')+"' data-analyze='"+esc(a)+"' title='Open this wallet’s analysis' style='text-decoration:underline dotted;text-underline-offset:3px;color:inherit'>"+esc(walletLabel(a))+"</a>"; }
 function walletName(a){ var e=lista.w[a]; return (e&&e.name)?e.name:short(a); }
-function addAddrs(text){
+function addAddrs(text){ state.cmpTab="w";
   var parts=String(text||"").split(/[\s,;]+/).filter(Boolean), added=0, bad=0, full=0;
   parts.forEach(function(x){
     if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x)){ bad++; return; }
@@ -3625,7 +3705,7 @@ function renderConf(){
   var n=conf.cart.length, minN=Math.max(2,Math.ceil(conf.pct/100*n)), done=!!state.cres;
   var nfav=Object.keys(lista.w).filter(function(k){ return lista.w[k].fav; }).length;
   var h=storageWarningHtml()+
-    "<header class='cf-hero'><div><p class='kick'>"+CF_MINI+"Confluence</p>"+
+    "<header class='cf-hero'><div><p class='kick'>"+CF_MINI+"Compare · Wallets</p>"+
       "<h2 class='cf-h1'>Which tokens do <em>your wallets share?</em></h2>"+
       "<p class='cf-sub'>Put together the wallets you care about (whales, traders you follow, the ones that got into a token early) and see where they overlap. Every token comes with its risk, just like in the scanner.</p></div>"+
       cfVenn(done?state.cres.rows.filter(function(r){ return conf.showAll||!(r.known||r.type==="STABLE"); }).length:"?")+"</header>"+
@@ -3830,7 +3910,7 @@ function saveGroup(){
   var name=(state.cname||"").trim();
   if(conf.cart.length<2){ state.cmsg="Add at least 2 wallets before saving the group."; renderConf(); return; }
   var id=conf.cur&&conf.saved[conf.cur]&&(!name||conf.saved[conf.cur].name===name)?conf.cur:("c"+Date.now().toString(36));
-  if(!name) name=(conf.saved[id]&&conf.saved[id].name)||("Confluence "+(Object.keys(conf.saved).length+1));
+  if(!name) name=(conf.saved[id]&&conf.saved[id].name)||("Group "+(Object.keys(conf.saved).length+1));
   conf.saved[id]={name:name,wallets:conf.cart.slice(),pct:conf.pct,ts:Date.now(),res:state.cres||null};
   conf.cur=id; state.cname=name; state.cmsg="Group saved as “"+name+"».";
   saveConf(); renderConf();
@@ -4019,7 +4099,7 @@ async function assess(mint,par,valor,unchecked,noConc,copies,perfil){
   op.perfil=perfil;
   var r=await call(SRE.assess(client(),mint,par,op));
   if(!r) return null;   // NFT
-  var lights=r.lights?r.lights.map(function(l){ return {k:SRE_LK[l.k],s:l.s,t:SRE.explainLight(l,"en")}; }):null;
+  var lights=r.lights?r.lights.map(function(l){ return {k:SRE_LK[l.k],s:l.s,t:SRE.explainLight(l,"en"),it:(l.items||[]).map(function(x){ return {code:x.code,data:x.data||null}; })}; }):null;
   var cl0=r.lights&&r.lights.filter(function(l){ return SRE_LK[l.k]==="ctl"; })[0];
   var w1a=null; (r.lights||[]).forEach(function(l){ (l.items||[]).forEach(function(x){ if(x.data&&x.data.w1a) w1a=x.data.w1a; }); });   // la wallet mayor (motor 0.8.0)
   return {
@@ -4801,7 +4881,7 @@ function render(again){
     (n?takeHtml(c,hid):"<p class='sub'>"+esc(tip)+esc(hid)+"</p>")+
     "<div class='actions wacts'><button class='btn ghost small wmain' type='button' id='estPnl'>See profit and loss</button>"+
     "<button class='btn ghost small wfav' type='button' data-long data-favw='"+esc(state.wallet)+"' aria-pressed='"+(!!(lista.w[state.wallet]&&lista.w[state.wallet].fav))+"'>"+starHtml("wallet",!!(lista.w[state.wallet]&&lista.w[state.wallet].fav))+"</button>"+
-    "<button class='btn ghost small wconf' type='button' data-long data-addc='"+esc(state.wallet)+"' aria-pressed='"+inCart(state.wallet)+"'>"+(inCart(state.wallet)?"✓ In Confluence":"⊕ To Confluence")+"</button><i class='wbr' aria-hidden='true'></i>"+
+    "<button class='btn ghost small wconf' type='button' data-long data-addc='"+esc(state.wallet)+"' aria-pressed='"+inCart(state.wallet)+"'>"+(inCart(state.wallet)?"✓ In Compare wallets":"⊕ To Compare wallets")+"</button><i class='wbr' aria-hidden='true'></i>"+
     "<div class='wrow'>"+tgBtn(state.wallet,"Alerts you on Telegram about what this wallet buys or sells")+
     "<button class='btn small wshare' type='button' data-wshare><span class='ic'>↗</span><span class='lb'>Share</span></button>"+
     "<button class='btn small wcopy' id='copySum' type='button'><span class='ic'>📋</span><span class='lb'>Copy<span class='lg'> summary</span></span></button>"+
@@ -6654,7 +6734,7 @@ async function paintBundle(){
     extra+="<details class='cdet'><summary>See who bought ("+b.ws.length+")</summary>"+b.ws.map(function(x){
       return "<div class='nm-row'><span class='mono'><a href='#' data-analyze='"+esc(x.w)+"' title='Analyze this wallet'>"+esc(short(x.w))+"</a>"+(x.creator?" · creator":"")+"</span><span class='v'>"+esc(fmtPct(x.pct))+"</span></div>";
     }).join("")+(b.capped?"<p class='hint'>The first 40 trades were checked.</p>":"")+
-    (others.length>1?"<button class='btn ghost small' type='button' data-addnet='"+esc(others.join(" "))+"' style='margin-top:8px'>⊕ Compare in Confluence</button>":"")+"</details>";
+    (others.length>1?"<button class='btn ghost small' type='button' data-addnet='"+esc(others.join(" "))+"' style='margin-top:8px'>⊕ Compare these wallets</button>":"")+"</details>";
   }
   // Un lanzamiento en rojo cuenta como una alerta fuerte más (el círculo y el post de X la cuentan); si además
   // sube el veredicto se guarda en el historial. Se repinta una sola vez: la segunda pasada ya tiene r.launch
@@ -7560,7 +7640,7 @@ function downloadBackup(){
 }
 function backupHtml(){
   return "<div class='lsec'><div class='eyebrow'>Backup</div>"+
-    "<p class='hint' style='margin:0 0 12px'>Save your list, your Confluence groups and the wallets you follow, to move them to another device or not lose them. It does not include your Helius URL.</p>"+
+    "<p class='hint' style='margin:0 0 12px'>Save your list, your Compare wallets groups and the wallets you follow, to move them to another device or not lose them. It does not include your Helius URL.</p>"+
     "<div class='actions' style='margin:0 0 12px'><button class='btn small' type='button' id='bkfile'>Download backup</button>"+
     "<button class='btn small ghost' type='button' id='bkcopy'>Copy as text</button></div>"+
     "<textarea id='bktext' rows='3' spellcheck='false' placeholder='Paste the text of a backup here to import it'></textarea>"+
@@ -7611,7 +7691,7 @@ function creatorHtml(c){
           "<button class='star' type='button' data-favw='"+esc(x.addr)+"' aria-pressed='"+(!!(lista.w[x.addr]&&lista.w[x.addr].fav))+"' title='Follow this wallet' aria-label='Follow this wallet'>"+((lista.w[x.addr]&&lista.w[x.addr].fav)?"★":"☆")+"</button>"+plusBtn(x.addr))+"</span></div>";
       }).join("")+
       (n.checked&&!n.now?"<p class='hint' style='margin:6px 0 0'>None of these wallets holds the token today: they sold it or moved it to other wallets.</p>":"")+
-      (wl.length?"<div class='actions' style='margin:8px 0 4px'><button class='btn small ghost' type='button' data-addnet='"+esc(wl.map(function(x){ return x.addr; }).join(" "))+"'>⊕ Add the "+wl.length+" to Confluence</button></div>":"")+
+      (wl.length?"<div class='actions' style='margin:8px 0 4px'><button class='btn small ghost' type='button' data-addnet='"+esc(wl.map(function(x){ return x.addr; }).join(" "))+"'>⊕ Add the "+wl.length+" to Compare wallets</button></div>":"")+
       "</details>";
   }).join(""):(c.insiderNetworks||[]).map(function(n){
     var amt=n.currentHolding!==undefined?n.currentHolding:n.tokenAmount, p=c.supply>0?(amt||0)/c.supply*100:0;
@@ -7696,7 +7776,7 @@ function renderHolders(keep){
       (h.hotGroups?"<p class='sub'>No group with the same funding source. Dismissed: "+h.hotGroups+(h.hotGroups===1?" match":" matches")+" because the source is an exchange or a very active account, where many unrelated people receive money from.</p>":""))+
     (hiddenN>0?"<label class='check' style='margin-top:12px'><input type='checkbox' id='showAllH'"+(state.showAllH?" checked":"")+"> Also show "+(bigAct.length?"the other ":"the ")+hiddenN+(hiddenN===1?" account that does not look like a person":" accounts that do not look like people")+"</label>":"")+
     "<div class='actions'><button class='btn small' id='copyHold' type='button'>Copy top 5 for a post</button>"+
-    (wallets.length?"<button class='btn small ghost' id='addAllH' type='button'>⊕ Add the "+wallets.length+" people to Confluence</button>":"")+
+    (wallets.length?"<button class='btn small ghost' id='addAllH' type='button'>⊕ Add the "+wallets.length+" people to Compare wallets</button>":"")+
     "<a class='btn ghost small' style='text-decoration:none;display:inline-flex;align-items:center' target='_blank' rel='noopener' href='https://solscan.io/token/"+esc(h.mint)+"'>Ver en Solscan</a></div>"+
     "<div class='actions'><button class='btn small tmap' type='button' data-map='"+esc(h.mint)+"' title='Everything around this token, full screen'><span class='ic'>✦</span><span class='lb'>On-chain Map</span></button></div>";
 
@@ -7748,7 +7828,7 @@ function setMode(m){
   $("#tabM").setAttribute("aria-selected",String(m==="M"));
   $("#tabL").setAttribute("aria-selected",String(m==="L"));
   $("#tabC").setAttribute("aria-selected",String(m==="C"));
-  $("#cresults").hidden=(m!=="C"); if(m==="C") renderConf();
+  $("#cresults").hidden=(m!=="C"); if(m==="C"){ renderConf(); cmpShow(); }
   $("#lresults").hidden=(m!=="L"); if(m==="L") renderLista();
   $("#tabN").setAttribute("aria-selected","false");
   $("#nresults").hidden=(m!=="N"); if(m==="N"&&!news.run) loadNew();
@@ -7792,7 +7872,7 @@ function navLabel(v){
   if(v.k==="wallet") return "Back to wallet "+short(v.a);
   if(v.k==="whales") return "Back to the whales of "+((s&&s.hold&&s.hold.sym!==short(v.a)&&s.hold.sym)||tsym||short(v.a));
   if(v.k==="map") return "Back to the map of "+((OM.maps[v.a]&&OM.maps[v.a].sym)||tsym||short(v.a));
-  return {W:"Back to home",S:"Back to the Scanner",H:"Back to Whales",M:"Back to On-chain Map",N:"Back to New tokens",L:"Back to My list",C:"Back to Confluence"}[v.a];
+  return {W:"Back to home",S:"Back to the Scanner",H:"Back to Whales",M:"Back to On-chain Map",N:"Back to New tokens",L:"Back to My list",C:"Back to Compare"}[v.a];
 }
 function navBackLabel(){ var s=null; try{ s=history.state; }catch(e){} return s&&s.nav&&s.b||""; }
 // Apunta la vista actual: si es otra, entrada nueva; si es la misma (o la primera), la actualiza
@@ -8848,14 +8928,14 @@ document.addEventListener("click",function(ev){
   var an2=ev.target.closest&&ev.target.closest("[data-addnet]");
   if(an2){
     var rn=addAddrs(an2.getAttribute("data-addnet"));
-    an2.textContent=rn.added?"✓ Added "+rn.added+" to Confluence"+(rn.full?" ("+rn.full+" did not fit: max "+CMAX+")":""):(rn.full?"The group is full ("+CMAX+")":"They were all in Confluence already");
+    an2.textContent=rn.added?"✓ Added "+rn.added+" to Compare wallets"+(rn.full?" ("+rn.full+" did not fit: max "+CMAX+")":""):(rn.full?"The group is full ("+CMAX+")":"They were all in Compare wallets already");
     Array.prototype.forEach.call(document.querySelectorAll("[data-addc]"),function(b){ plusOn(b,inCart(b.getAttribute("data-addc"))); });
     return;
   }
   if(ev.target.id==="addAllH"&&state.hold){
     var r2=addAddrs(state.hold.rows.filter(function(x){return x.kind==="wallet";}).map(function(x){return x.owner;}).join(" "));
     renderHolders(true);
-    var b2=$("#addAllH"); if(b2) b2.textContent=r2.added?"✓ Added "+r2.added+" to Confluence":(r2.full?"The group is full ("+CMAX+")":"They were all in Confluence already");
+    var b2=$("#addAllH"); if(b2) b2.textContent=r2.added?"✓ Added "+r2.added+" to Compare wallets":(r2.full?"The group is full ("+CMAX+")":"They were all in Compare wallets already");
     return;
   }
   var wf=ev.target.closest&&ev.target.closest("[data-wfl]");
@@ -8883,6 +8963,178 @@ function copyText(t,btn){
     navigator.clipboard.writeText(t).then(ok,fallback);
   }else fallback();
 }
+/* ---------- Comparar · Tokens (2/12/2026, maqueta aprobada maquetas/comparar) ----------
+   Dos tokens cara a cara con lo mismo que el Escáner: assess (motor) de los dos, uso real (perfiles.json), coste de
+   entrar y salir con Jupiter (roundTrip) y quemas de la lista revisada (/tools/quemas/lista.json) con el total de cada
+   día (/api/emision). La pestaña Wallets es la Confluencia de siempre. Enlace para compartir: ?v=confluencia&a=…&b=… */
+function cmpShow(){
+  var t=(state.cmpTab||"t")==="t";
+  $("#cmpTabs").querySelectorAll("[data-ct]").forEach(function(x){ x.setAttribute("aria-selected",String((x.getAttribute("data-ct")==="t")===t)); });
+  $("#ctok").hidden=!t; $("#clist").style.display=t?"none":"";
+}
+$("#cmpTabs").addEventListener("click",function(e){ var b=e.target.closest("[data-ct]"); if(!b) return; state.cmpTab=b.getAttribute("data-ct"); cmpShow(); });
+function cmpPc(x){ return x.toLocaleString("en-US",{maximumFractionDigits:x<1?2:x<10?1:0})+"%"; }
+function cmpMes(t){ return new Date(t*1000).toLocaleDateString("en-US",{month:"short",year:"numeric"}); }
+var CMP_NV={ROJO:["Serious warning","var(--alto)"],NARANJA:["Many warnings","var(--nar)"],AMARILLO:["Check","var(--medio)"],VERDE:["Few warnings","var(--bajo)"],DIAMANTE:["Verified project","var(--dia)"]};
+var cmpMem={};
+function cmpJson(url){ if(!cmpMem[url]) cmpMem[url]=fetch(url).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }); return cmpMem[url]; }
+// nombre, ticker o dirección → {id, nombre, sym, icon, holders}; por nombre, primero los nuestros (Ecosistema o emisor
+// comprobado), luego el ticker exacto y luego la relevancia de Jupiter (como el buscador de la portada)
+async function cmpResuelve(q){
+  q=q.replace(/\s*\([$][^)]*\)\s*$/,"").trim();
+  var esDir=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(q);
+  var rs=await cmpJson("https://lite-api.jup.ag/tokens/v2/search?query="+encodeURIComponent(q));
+  rs=(Array.isArray(rs)?rs:[]).filter(function(r){ return r&&r.id; });
+  if(esDir){ var x=rs.filter(function(r){ return r.id===q; })[0]; return x?{id:x.id,nombre:x.name,sym:x.symbol,icon:x.icon,holders:x.holderCount}:{id:q,nombre:short(q),sym:short(q)}; }
+  var perf=await perfilesData(), emi=await cmpJson("/emisores.json"), EMI={}, Q2=q.toUpperCase().replace(/^[$]/,"");
+  ((emi&&emi.emisores)||[]).forEach(function(e){ Object.keys(e.mints||{}).forEach(function(m){ EMI[m]=1; }); });
+  rs=rs.map(function(r,i){ return {r:r,k:(EMI[r.id]||perf[r.id]?0:2)+((r.symbol||"").toUpperCase()===Q2?0:1),i:i}; }).sort(function(a,b){ return a.k-b.k||a.i-b.i; });
+  var y=rs[0]&&rs[0].r; return y?{id:y.id,nombre:y.name,sym:y.symbol,icon:y.icon,holders:y.holderCount}:null;
+}
+// lo que no da assess: coste de entrar y salir, y quemas o recompras (solo si está en la lista revisada)
+async function cmpExtra(T,r){
+  var out={ida:null,q:null};
+  if(r&&r.par){ try{ var rt=await roundTrip(T.id,1000); if(rt) out.ida=(1000-rt.back)/1000*100; }catch(e){} }
+  var lista=await cmpJson("/tools/quemas/lista.json"), p=lista&&(lista.proyectos||[]).filter(function(x){ return x.mint===T.id&&/^(quema|recompra)$/.test(x.tipo); })[0];
+  if(!p) return out;
+  var em=await cmpJson(API+"emision/"+T.id), d=em&&em.dias||[];
+  if(!d.length) return out;
+  var tot=function(x){ return Number(x[1])/Math.pow(10,x[2]||0); }, ult=tot(d[d.length-1]), pri=tot(d[0]);
+  out.q={tipo:p.tipo,desdeInicio:(1-ult/Number(p.inicial))*100,desde:d[0][0],desdeGuardado:d.length>1?(1-ult/pri)*100:null,guardadoPct:null};
+  if(p.tipo==="recompra"){
+    try{ var g=0;
+      for(var i=0;i<p.wallets.length;i++){ if(!/recompra y guarda/.test(p.wallets[i].rol)) continue;
+        var ac=await client().rpc("getTokenAccountsByOwner",[p.wallets[i].w,{mint:T.id},{encoding:"jsonParsed"}]);
+        ((ac&&ac.value)||[]).forEach(function(a){ g+=Number(a.account.data.parsed.info.tokenAmount.uiAmount)||0; }); }
+      out.q.guardadoPct=g/ult*100;
+    }catch(e){}
+  }
+  return out;
+}
+function cmpIt(x,k){ var l=(x.r.lights||[]).filter(function(q){ return q.k===k; })[0]; return l?{l:l,it:(l.it||[])[0]||null}:null; }
+function cmpFilas(a,b){
+  function ctl(x){ var c=cmpIt(x,"ctl"); if(!c||!c.it) return {t:"—"};
+    if(c.it.code==="CTL_NONE") return {t:"Nobody",s:"no active authorities",c:"ok"};
+    if(c.it.code==="CTL_KNOWN_ISSUER") return {t:"The issuer",s:(c.it.data&&c.it.data.issuer||"")+" · "+"as in every tokenized stock"};
+    var tx=c.l.t||"", k=tx.indexOf(":"); return k>0?{t:tx.slice(0,k),s:tx.slice(k+1).trim()}:{t:tx||"—"}; }
+  function con(x,campo){ var c=cmpIt(x,"con"); if(!c||!c.it) return {t:"—"};
+    if(c.it.code==="CON_TRUSTED") return {t:"Not checked",s:"trusted issuer"};
+    if(c.it.code==="CON_UNAVAILABLE") return {t:"Could not be read today",s:"too many accounts"};
+    var v=(c.it.data||{})[campo]; return v==null?{t:"—"}:{t:cmpPc(v),v:v}; }
+  function pd(campo,f){ return function(x){ var v=x.r.pdat&&x.r.pdat[campo]; return v==null?{t:"—"}:{t:(f||peUsd)(v),v:v}; }; }
+  function hk(x){ var p=x.r.pdat; if(!p) return {t:"—"}; var h=p.hk; if(!h||!h.length) return {t:"None recorded",c:"ok"};
+    return {t:h.length+(h.length===1?" hack":" hacks"),s:h.map(function(q){ return peUsd(q.p)+" ("+cmpMes(q.d)+")"; }).join(" · "),c:"bad"}; }
+  var hayQ=!!(a.q||b.q);
+  return [
+    ["What it is","Section",function(x){ return {t:x.r.type==="TOKENIZADO"?"Tokenized stock":(x.r.perfil&&AP_NOM[x.r.perfil.ap])||"—"}; }],
+    ["Who controls it","Can mint more or freeze",ctl],
+    ["Who holds it","The largest wallet (person)",function(x){ return con(x,"w1"); },-1],
+    ["Who holds it","The 10 largest wallets",function(x){ return con(x,"w10"); },-1],
+    ["Who holds it","Holders",function(x){ var v=(x.r.pdat&&x.r.pdat.tit)||x.T.holders; return v?{t:perfNum(v),v:v}:{t:"—"}; },1],
+    ["Getting in and out","Liquidity of the main pool",function(x){ var v=x.r.par&&x.r.par.liquidity&&x.r.par.liquidity.usd; return v==null?{t:"—"}:{t:peUsd(v),v:v}; },1],
+    ["Getting in and out","24h volume",function(x){ var v=x.r.par&&x.r.par.volume&&x.r.par.volume.h24; return v==null?{t:"—"}:{t:peUsd(v),v:v}; },1],
+    ["Getting in and out","Buying and selling $1,000 right away",function(x){ var v=x.ida; return v==null?{t:"—"}:{t:cmpPc(v),v:v,c:v>5?"bad":""}; },-1],
+    ["Real use","Earns per month",pd("f30"),1],
+    ["Real use","The project keeps",pd("r30"),1],
+    ["Real use","Goes back to holders",pd("h30"),1],
+    ["Real use","Of what it keeps, to holders",function(x){ var p=x.r.pdat; return p&&p.r30&&p.h30!=null?{t:cmpPc(p.h30/p.r30*100),v:p.h30/p.r30}:{t:"—"}; },1],
+    ["Real use","Deposited",pd("tvl"),1],
+    ["Real use","Traders today",pd("trad",perfNum),1],
+    ["Real use","Fees over 30 days",function(x){ var p=x.r.pdat, c=p&&p.c; if(c==null) return {t:"—"};
+      return {t:(c>0?"+":"−")+cmpPc(Math.abs(c*100)),s:p.cMed!=null?"the ecosystem"+": "+(p.cMed>0?"+":"−")+cmpPc(Math.abs(p.cMed*100)):""}; }],
+    ["Burns and buybacks","What it does",function(x){ if(!hayQ) return {t:"—"}; var q=x.q; return !q?{t:"No burns by the project"}:q.tipo==="quema"?{t:"Destroys tokens",s:"the supply goes down",c:"ok"}:{t:"Buys back and keeps",s:"they can be sold again"}; }],
+    ["Burns and buybacks","Destroyed since launch",function(x){ if(!hayQ) return {t:"—"}; var q=x.q; return q&&q.tipo==="quema"?{t:cmpPc(q.desdeInicio),v:q.desdeInicio}:{t:cmpPc(0),v:0}; },1],
+    ["Burns and buybacks","Destroyed since we started recording",function(x){ if(!hayQ) return {t:"—"}; var q=x.q; return q&&q.tipo==="quema"&&q.desdeGuardado!=null?{t:cmpPc(q.desdeGuardado),v:q.desdeGuardado,s:"since"+" "+fdate(Date.parse(q.desde))}:{t:cmpPc(0),v:0}; },1],
+    ["Burns and buybacks","Bought back and kept",function(x){ var q=x.q; return q&&q.tipo==="recompra"&&q.guardadoPct!=null?{t:cmpPc(q.guardadoPct),s:"in its buyback wallet"}:{t:"—"}; }],
+    ["Size","Market cap",function(x){ var v=(x.r.pdat&&x.r.pdat.mcap)||(x.r.par&&(x.r.par.marketCap||x.r.par.fdv)); return v?{t:peUsd(v),v:v}:{t:"—"}; },1],
+    ["History","On the market since",function(x){ return x.r.pdat&&x.r.pdat.desde?{t:cmpMes(x.r.pdat.desde)}:{t:"—"}; }],
+    ["History","Published audits",function(x){ return x.r.pdat&&x.r.pdat.aud!=null?{t:String(x.r.pdat.aud)}:{t:"—"}; }],
+    ["History","Hacks",hk]
+  ].filter(function(f){ var A=f[2](a),B=f[2](b); return !(A.t==="—"&&B.t==="—"); });
+}
+function cmpVeces(r){ return r>=2.6&&r<3.5?"three times":r>=1.8&&r<2.6?"twice":perfNum(r)+" times"; }
+// lo que más los diferencia: hechos, nunca cuál es mejor
+function cmpDifs(a,b){
+  var out=[], sa=esc(a.T.sym), sb=esc(b.T.sym), ph=function(t,o){ return t.replace(/\{(\w+)\}/g,function(m,k){ return o[k]; }); };
+  if(a.ida!=null&&b.ida!=null&&Math.max(a.ida,b.ida)>5) out.push(["r",ph("<b>Buying and selling $1,000 right away costs {pa} with {a} and {pb} with {b}</b>.",{pa:cmpPc(a.ida),a:sa,pb:cmpPc(b.ida),b:sb})]);
+  var qa=a.q,qb=b.q;
+  if(qa&&qb&&qa.tipo==="quema"&&qb.tipo==="quema"&&qa.desdeGuardado!=null&&qb.desdeGuardado!=null&&qa.desdeGuardado!==qb.desdeGuardado){
+    var hi=qa.desdeGuardado>qb.desdeGuardado?a:b, lo=hi===a?b:a;
+    out.push(["",ph("<b>{h} destroys faster</b>: {ph} of its tokens since {d}, against {pl} for {l}.",{h:esc(hi.T.sym),ph:cmpPc(hi.q.desdeGuardado),d:fdate(Date.parse(hi.q.desde)),pl:cmpPc(lo.q.desdeGuardado),l:esc(lo.T.sym)})]); }
+  else if((qa&&qa.tipo==="recompra"&&!qb)||(qb&&qb.tipo==="recompra"&&!qa)){ var rr=qa?a:b; if(rr.q.guardadoPct!=null) out.push(["",ph("<b>{a} buys back and keeps its tokens</b> ({p} of the supply, in its buyback wallet); it does not destroy them.",{a:esc(rr.T.sym),p:cmpPc(rr.q.guardadoPct)})]); }
+  var ha=(a.r.pdat&&a.r.pdat.hk)||[], hb=(b.r.pdat&&b.r.pdat.hk)||[];
+  if(a.r.pdat&&b.r.pdat&&ha.length!==hb.length){ var x=ha.length>hb.length?a:b, hh=x.r.pdat.hk, z=hh[hh.length-1];
+    out.push(["r",ph("<b>{a} has suffered {n}</b> (the last one, {p} in {m}); {b}, none recorded.",{a:esc(x.T.sym),n:hh.length+(hh.length===1?" hack":" hacks"),p:peUsd(z.p),m:cmpMes(z.d),b:esc((x===a?b:a).T.sym)})]); }
+  [["f30","<b>{a} earns {r} as much per month</b> ({vh} against {vl}).",peUsd],["tit","<b>{a} has {r} as many holders</b> ({vh} against {vl}).",perfNum],["trad","<b>{a} has {r} as many traders today</b> ({vh} against {vl}).",perfNum]].forEach(function(k){
+    var va=k[0]==="tit"?((a.r.pdat&&a.r.pdat.tit)||a.T.holders):(a.r.pdat&&a.r.pdat[k[0]]), vb=k[0]==="tit"?((b.r.pdat&&b.r.pdat.tit)||b.T.holders):(b.r.pdat&&b.r.pdat[k[0]]);
+    if(!va||!vb) return; var r=va>vb?va/vb:vb/va; if(r<1.8) return; var hi2=va>vb?a:b;
+    out.push(["",ph(k[1],{a:esc(hi2.T.sym),r:cmpVeces(r),vh:k[2](Math.max(va,vb)),vl:k[2](Math.min(va,vb))})]); });
+  var la=a.r.par&&a.r.par.liquidity&&a.r.par.liquidity.usd, lb=b.r.par&&b.r.par.liquidity&&b.r.par.liquidity.usd;
+  if(la&&lb&&(la/lb>=1.8||lb/la>=1.8)){ var hl=la>lb?a:b; out.push(["",ph("<b>{a} has {r} as much liquidity in its main pool</b> ({vh} against {vl}).",{a:esc(hl.T.sym),r:cmpVeces(Math.max(la,lb)/Math.min(la,lb)),vh:peUsd(Math.max(la,lb)),vl:peUsd(Math.min(la,lb))})]); }
+  return out.slice(0,3);
+}
+function cmpCara(x,lado){ var nv=CMP_NV[x.r.lvl]||[(LEVELS[x.r.lvl]&&LEVELS[x.r.lvl].label)||"—","var(--muted)"], img=x.T.icon||x.r.img;
+  return "<div class='tk "+lado+"'>"+(img?"<img src='"+esc(img)+"' alt=''>":"")+"<div><a class='nm' href='?token="+esc(x.T.id)+"'>"+esc(x.r.name||x.T.nombre)+"</a><span class='sy'>$"+esc(x.r.sym||x.T.sym)+"</span><br>"+
+    "<span class='lv' style='color:"+nv[1]+"'>"+esc(nv[0])+"</span>"+(x.r.pdat&&x.r.pdat.que&&x.r.pdat.que.es?"<p class='q'>"+esc(x.r.pdat.que.es)+"</p>":"")+"</div></div>"; }
+function cmpPinta(a,b){
+  var F=cmpFilas(a,b), D=cmpDifs(a,b), g="", h="";
+  var ia=a.T.icon||a.r.img, ib=b.T.icon||b.r.img;
+  $("#ctok .cvs").innerHTML="<div class='o oa'>"+(ia?"<img src='"+esc(ia)+"' alt=''>":"")+"</div><div class='vs'>vs</div><div class='o ob'>"+(ib?"<img src='"+esc(ib)+"' alt=''>":"")+"</div>";
+  h+="<div class='cab'>"+cmpCara(a,"i")+"<p class='mid'>"+"Data from today"+"</p>"+cmpCara(b,"d")+"</div>";
+  if(D.length) h+="<div class='dif'><p class='kick'>"+"What sets them apart most"+"</p><ul style='grid-template-columns:repeat("+D.length+",minmax(0,1fr))'>"+D.map(function(x){ return "<li class='"+x[0]+"'>"+x[1]+"</li>"; }).join("")+"</ul></div>";
+  F.forEach(function(f){
+    if(f[0]!==g){ if(g) h+="</div>"; g=f[0]; h+="<div class='grp'><p>"+esc(g)+"</p>"; }
+    var A=f[2](a), B=f[2](b), ca=A.c||"", cb=B.c||"", mA="", mB="";
+    if(f[3]&&A.v!=null&&B.v!=null&&A.v!==B.v){ var gana=f[3]>0?A.v>B.v:A.v<B.v; if(f[3]>0){ if(gana){ ca+=" m"; mA="<i class='mk'>●</i>"; } else { cb+=" m"; mB="<i class='mk'>●</i>"; } } }
+    h+="<div class='fila'><span class='va "+ca+"'>"+esc(A.t)+mA+(A.s?"<small>"+esc(A.s)+"</small>":"")+"</span><span class='l'>"+esc(f[1])+"</span><span class='vb "+cb+"'>"+mB+esc(B.t)+(B.s?"<small>"+esc(B.s)+"</small>":"")+"</span></div>";
+  });
+  if(g) h+="</div>";
+  h+="<div class='pie'><span class='url'>"+"Share this comparison with its link."+"</span><span class='bts'><button class='btn small ghost' type='button' id='cmpCopy'>"+"Copy link"+"</button>"+
+    "<a class='btn small' href='?token="+esc(a.T.id)+"'>"+"Analyse"+" "+esc(a.T.sym)+" ›</a><a class='btn small' href='?token="+esc(b.T.id)+"'>"+"Analyse"+" "+esc(b.T.sym)+" ›</a></span></div>"+
+    "<p class='nota'>"+"● marks the highest figure in each row; it does not say which is better. These are facts from the chain and our data, not a recommendation to buy or sell. Real use: DefiLlama; holders and names: Jupiter; liquidity and volume: DexScreener."+"</p>";
+  $("#cmpRes").innerHTML=h;
+}
+var cmpCur=null;
+async function cmpGo(){
+  var ia=$("#cinA").value.trim(), ib=$("#cinB").value.trim(), out=$("#cmpRes"), yo={};
+  cmpCur=yo;
+  if(!ia||!ib){ out.innerHTML="<p class='cmsg'>"+"Type both tokens: address, name or ticker."+"</p>"; return; }
+  out.innerHTML="<p class='cmsg'>"+"Comparing… it takes a few seconds: we analyse both tokens as in the Scanner."+"</p>";
+  try{
+    var TA=await cmpResuelve(ia), TB=await cmpResuelve(ib);
+    if(cmpCur!==yo) return;
+    if(!TA||!TB){ out.innerHTML="<p class='cmsg'>"+"We could not find one of the two tokens. Try its address."+"</p>"; return; }
+    if(TA.id===TB.id){ out.innerHTML="<p class='cmsg'>"+"They are the same token: pick another one to compare."+"</p>"; return; }
+    $("#cinA").value=TA.nombre+" ($"+TA.sym+")"; $("#cinB").value=TB.nombre+" ($"+TB.sym+")";
+    if(!state.rpc) state.rpc=($("#rpc").value||"").trim()||PUBLIC_RPC;
+    var mkr=await getMarkets([TA.id,TB.id],function(){});
+    if(mkr.data[TA.id]) await fillLiquidity(mkr.data[TA.id]);
+    if(mkr.data[TB.id]) await fillLiquidity(mkr.data[TB.id]);
+    var perf=await perfilesData(), un=mkr.failed.length>0;
+    var ra=await assess(TA.id,mkr.data[TA.id]||null,0,un,false,true,perf[TA.id]||null);
+    var rb=await assess(TB.id,mkr.data[TB.id]||null,0,un,false,true,perf[TB.id]||null);
+    if(cmpCur!==yo) return;
+    if(!ra||!rb){ out.innerHTML="<p class='cmsg'>"+"One of the two is an NFT, not a token."+"</p>"; return; }
+    var ex=await Promise.all([cmpExtra(TA,ra),cmpExtra(TB,rb)]);
+    if(cmpCur!==yo) return;
+    cmpPinta({T:TA,r:ra,ida:ex[0].ida,q:ex[0].q},{T:TB,r:rb,ida:ex[1].ida,q:ex[1].q});
+    try{ history.replaceState(history.state,"",location.pathname+"?v=confluencia&a="+TA.id+"&b="+TB.id); }catch(e){}
+    track("compare-tokens");
+  }catch(e){ if(cmpCur===yo) out.innerHTML="<p class='cmsg'>"+"Could not compare right now. Try again in a moment."+"</p>"; }
+}
+$("#cmpForm").addEventListener("submit",function(e){ e.preventDefault(); cmpGo(); });
+$("#ctok").addEventListener("click",function(e){
+  var b=e.target.closest("[data-cmp]");
+  if(b){ var m=b.getAttribute("data-cmp").split(" "); $("#cinA").value=m[0]; $("#cinB").value=m[1]; cmpGo(); return; }
+  if(e.target.id==="cmpCopy") copyText(location.href,e.target);
+});
+// enlace compartido: ?v=confluencia&a=<mint>&b=<mint> (o &t=wallets para abrir la otra pestaña)
+(function(){ var q=null; try{ q=new URLSearchParams(location.search); }catch(e){} if(!q||q.get("v")!=="confluencia") return;
+  if(q.get("t")==="wallets") state.cmpTab="w";
+  var a=q.get("a"), b=q.get("b");
+  if(a&&b&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a)&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(b)){ $("#cinA").value=a; $("#cinB").value=b; setTimeout(cmpGo,0); }
+})();
+
 $("#form").addEventListener("submit",function(e){ e.preventDefault(); analyze(); });
 $("#cancel").addEventListener("click",function(){ state.cancel=true; cancelEngine(); });
 $("#hform").addEventListener("submit",function(e){ e.preventDefault(); holders(); });

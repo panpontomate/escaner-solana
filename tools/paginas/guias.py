@@ -42,7 +42,7 @@ def pagina(g, L, otra):
     c = cuerpo
     if L == "en":
         c = c.replace('href="/?v=escaner">Escáner', 'href="/en/?v=escaner">Scanner').replace('href="/?v=lista">Mi lista', 'href="/en/?v=lista">My list')
-        c = c.replace('href="/?v=confluencia">Confluencia', 'href="/en/?v=confluencia">Confluence').replace('href="/acciones/">Acciones', 'href="/en/stocks/">Stocks')
+        c = c.replace('href="/?v=confluencia">Comparar', 'href="/en/?v=confluencia">Compare').replace('href="/acciones/">Acciones', 'href="/en/stocks/">Stocks')
         c = c.replace("Bot de Telegram", "Telegram bot").replace('aria-label="Secciones"', 'aria-label="Sections"').replace('href="/" title="SolFlag"', 'href="/en/" title="SolFlag"')
     c = re.sub(r'<a class="plang"[^>]*>[^<]*</a>', '<a class="plang" href="' + otra + '" hreflang="' + ("es" if L == "en" else "en") + '" title="' + ("Versión en español" if L == "en" else "English version") + '">' + ("ES" if L == "en" else "EN") + "</a>", c)
     h += c.replace('<html lang="es">', '<html lang="' + L + '">') + "\n"
