@@ -2600,6 +2600,67 @@ input[type=text],input[type=number],input[type=url],textarea,select{background:r
 #form .row:has(input:focus-visible){box-shadow:0 0 0 3px rgba(142,197,207,.55)}
 @media (max-width:700px){body.landing .tryw .chip{min-height:44px;display:inline-flex;align-items:center}.pe-ver{display:inline-flex;align-items:center;min-height:44px}}
 </style>
+<style>
+/* Portada (2/12/2026, maqueta aprobada maquetas/mejoras): bienvenida, búsqueda por nombre o ticker, avisos en
+   Telegram al final, escáner más abajo (fuera del dibujo) y cielo de estrellas desde «El ecosistema» */
+@media (min-width:1000px){body.landing .hero>.scan{margin-top:260px}}
+#skyL{position:fixed;inset:0;width:100vw;height:100vh;z-index:-2;pointer-events:none;opacity:0;transition:opacity .8s}
+#skyL.on{opacity:1}
+body:not(.landing) #skyL,body:not(.landing) #hola{display:none}
+#hola{position:relative;z-index:3;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin:6px 0 0;padding:16px 0;border-bottom:1px solid rgba(196,181,253,.16)}
+#hola[hidden]{display:none}
+#hola .hk{margin:0;color:#8ec5cf;font-size:.76rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
+#hola ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 26px;margin:0;padding:0;list-style:none;counter-reset:hp}
+#hola li{counter-increment:hp;display:flex;gap:10px;align-items:baseline;color:#d6cff2;font-size:.93rem;line-height:1.4}
+#hola li:before{content:counter(hp);font:300 1.5rem/1 Fraunces,Georgia,serif;color:#8ec5cf;flex:none}
+#hola li b{color:#fff}
+#hola .ha{display:flex;align-items:center;gap:10px;white-space:nowrap}
+#hola .ha button{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;font:inherit;font-size:.88rem;font-weight:800;cursor:pointer}
+#hola .ha .hbon{background:#f1eeff;color:#0e0926;border:0}
+#hola .ha .hent{background:none;color:#d6cff2;border:1px solid rgba(196,181,253,.3)}
+#hola .ha .hent:hover{border-color:#8ec5cf;color:#fff}
+@media (max-width:1100px){#hola{grid-template-columns:1fr}#hola ol{grid-template-columns:1fr}}
+#form{position:relative}
+#busca{position:absolute;left:0;right:0;z-index:30;margin-top:6px;background:rgba(9,7,24,.98);border:1px solid rgba(196,181,253,.3);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.6);overflow:hidden}
+#busca[hidden]{display:none}
+#busca .bh{display:flex;justify-content:space-between;gap:10px;padding:10px 14px 6px;color:#8a81b8;font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#busca button.br{display:grid;width:100%;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 14px;color:#f1eeff;background:none;border:0;border-top:1px solid rgba(196,181,253,.1);font:inherit;text-align:left;cursor:pointer}
+#busca button.br:hover,#busca button.br.bsel{background:rgba(142,197,207,.1)}
+#busca img,#busca .bnl{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#1d1550;display:grid;place-items:center;font-size:.7rem;color:#a99fd6}
+#busca .bn{min-width:0}
+#busca .bn b{font-size:.95rem}
+#busca .bn i{font-style:normal;color:#a99fd6;font-size:.82rem;margin-left:6px}
+#busca .bet{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:2px;font-size:.74rem;font-weight:700}
+#busca .bet span{white-space:nowrap}
+#busca .bok{color:#4ade80}#busca .bok:before{content:"● "}
+#busca .beco{color:#8ec5cf}
+#busca .bcp{color:#fbbf24}
+#busca .bmn{color:#8a81b8;font-family:ui-monospace,Consolas,monospace;font-weight:500}
+#busca .blq{text-align:right;font-size:.82rem;color:#d6cff2;white-space:nowrap}
+#busca .blq small{display:block;color:#8a81b8;font-size:.72rem}
+#busca .bf{margin:0;padding:9px 14px 11px;border-top:1px solid rgba(196,181,253,.12);color:#a99fd6;font-size:.78rem;line-height:1.45}
+#busca .bvac{margin:0;padding:14px;color:#a99fd6;font-size:.9rem}
+#avisostg .tg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);border-top:1px solid rgba(196,181,253,.16);border-bottom:1px solid rgba(196,181,253,.16)}
+#avisostg .tg>div{padding:26px 28px 26px 0}
+#avisostg .tg>div+div{border-left:1px solid rgba(196,181,253,.16);padding-left:28px}
+#avisostg .tk{margin:0;color:#8ec5cf;font-size:.74rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+#avisostg h3{font:700 1.7rem/1.15 Fraunces,Georgia,serif;margin:6px 0 4px;color:#f7f4ff}
+#avisostg h3 small{font:600 .9rem Manrope,system-ui,sans-serif;color:#a99fd6;margin-left:6px}
+#avisostg .tg p{color:#d6cff2;margin:0}
+#avisostg ul{list-style:none;margin:14px 0 18px;padding:0;color:#d6cff2;font-size:.93rem}
+#avisostg li{display:flex;gap:10px;padding:5px 0}
+#avisostg li i{font-style:normal;flex:none;width:20px;text-align:center}
+#avisostg .tb{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;font-weight:800;text-decoration:none}
+#avisostg .tb.tp{background:#7ab8c4;color:#140e31}
+#avisostg .tb.tg2{color:#f1eeff;box-shadow:inset 0 0 0 1px rgba(196,181,253,.3)}
+#avisostg .tb.tg2:hover{box-shadow:inset 0 0 0 1px #8ec5cf}
+#avisostg .tmsg{margin-top:12px;padding:14px 16px;border-radius:4px 16px 16px 16px;background:#17212b;color:#e9eef3;font:14px/1.45 system-ui,sans-serif;max-width:360px}
+#avisostg .tmsg b{color:#fff}
+#avisostg .tmsg .tmm{display:block;margin-top:6px;color:#8fa3b5;font-size:12px}
+#avisostg .tmsg u{color:#6ab3f3;text-decoration:none}
+#avisostg .tej{color:#8a81b8;font-size:.78rem;margin-top:8px}
+@media (max-width:1000px){#avisostg .tg{grid-template-columns:1fr}#avisostg .tg>div{padding:22px 0}#avisostg .tg>div+div{border-left:0;padding-left:0;border-top:1px solid rgba(196,181,253,.16)}}
+</style>
 </head>
 <body>
 <script>/* 27/11: la portada se ve desde el primer momento (antes, ~2 s en un móvil con la vista del escáner y el pie) */if(!/[?&](token|wallet|ballenas|map|v)=/.test(location.search))document.body.classList.add("landing");</script>
@@ -2652,6 +2713,15 @@ input[type=text],input[type=number],input[type=url],textarea,select{background:r
     <a class="lang" href="https://solflag.com/en/" hreflang="en" title="English version">EN</a>
   </header>
 
+  <section id="hola" hidden aria-label="Bienvenida">
+    <p class="hk">¿Primera vez aquí?</p>
+    <ol>
+      <li><span><b>Pega una dirección o escribe un nombre</b> de un token o una wallet de Solana.</span></li>
+      <li><span><b>Te enseñamos lo que vemos en la cadena</b>: quién lo controla, quién lo tiene, si se puede vender.</span></li>
+      <li><span><b>Tú decides.</b> Son hechos, no una recomendación de compra ni de venta.</span></li>
+    </ol>
+    <div class="ha"><button type="button" class="hbon" data-try="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">Probar con BONK</button><button type="button" class="hent" id="holax">Entendido</button></div>
+  </section>
   <section class="hero" id="hero">
   <canvas class="neb" data-neb="hero" aria-hidden="true"></canvas>
   <div class="hero-txt">
@@ -2668,12 +2738,13 @@ input[type=text],input[type=number],input[type=url],textarea,select{background:r
     <ul class="scan-trust"><li>Gratis</li><li>Sin registro</li><li>Sin conectar tu wallet</li><li>Solo datos públicos</li></ul>
     <form id="form" autocomplete="off">
       <label class="eyebrow" for="wallet">Dirección</label>
-      <label class="lab2" for="wallet">Pega aquí la dirección del token o la wallet</label>
+      <label class="lab2" for="wallet">Pega una dirección o escribe un nombre o ticker</label>
       <div class="row">
-        <input id="wallet" type="text" spellcheck="false" placeholder="Pega aquí la dirección del token o la wallet">
+        <input id="wallet" type="text" spellcheck="false" placeholder="Dirección, nombre o ticker (p. ej. JUP)">
         <button class="btn" id="go" type="submit">Analizar</button>
       </div>
       <p class="hint" id="whint" hidden></p>
+      <div id="busca" hidden role="listbox" aria-label="Tokens encontrados"></div>
       <div class="tryw"><span>Prueba con</span><button type="button" class="chip" data-try="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button><button type="button" class="chip" data-try="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">JUP</button><button type="button" class="chip" data-trynew>Un token recién lanzado</button></div>
       <div class="whale"><span>¿Quieres ver quién tiene más de un token?</span><button type="button" class="lnk" id="goH">Buscar ballenas →</button></div>
       <div class="whale"><span>¿Quién está detrás de un token?</span><button type="button" class="lnk" id="goF">Ver su ficha →</button></div>
@@ -2825,6 +2896,40 @@ input[type=text],input[type=number],input[type=url],textarea,select{background:r
       <div class="sec-head"><h2>Lo que hemos visto<span class="thin">hasta hoy.</span></h2><p>Cada lanzamiento queda guardado: quién lo creó, quién lo pagó y cómo acabó a las 24 horas.</p></div>
       <div class="sgrid" id="lsgrid"></div>
       <p class="syn"><a href="/acierto/">Ver datos y acierto →</a> · <a href="/como-funciona/">Cómo funciona cada bandera →</a></p>
+    </section>
+    <section class="lblk" id="avisostg">
+      <div class="sec-head"><h2>Que te avise SolFlag<span class="thin">en Telegram.</span></h2><p>Lo que ves aquí, también en tu móvil: avisos de lo que vigilas y un canal con lo que pasa en los proyectos que seguimos.</p></div>
+      <div class="tg">
+        <div>
+          <p class="tk">Para ti</p>
+          <h3>@SolFlagBot <small>en español e inglés</small></h3>
+          <p>Tu bot personal. Pégale un contrato y te contesta con su análisis.</p>
+          <ul>
+            <li><i>🚨</i><span><b>Venden ahora</b>: si el creador o los primeros compradores venden en la última hora.</span></li>
+            <li><i>👁</i><span><b>Vigila</b> tokens y wallets: más riesgo, caída de liquidez, compras y ventas.</span></li>
+            <li><i>💲</i><span><b>Alertas de precio</b>: al subir o bajar de una cifra, o cada vez que se mueva un 20 %.</span></li>
+            <li><i>👥</i><span><b>En tu grupo</b>: contesta cuando alguien pega un contrato.</span></li>
+          </ul>
+          <a class="tb tp" href="https://t.me/SolFlagBot" target="_blank" rel="noopener">Abrir @SolFlagBot ›</a>
+        </div>
+        <div>
+          <p class="tk">Para todos</p>
+          <h3>Canal Radar <small>en inglés</small></h3>
+          <p>Lo que pasa en los proyectos que seguimos, sin tener que buscarlo. Como mucho 6 avisos al día.</p>
+          <ul>
+            <li><i>🐋</i><span><b>Ballenas</b>: una de las 20 mayores sube, baja o manda a un exchange.</span></li>
+            <li><i>📈</i><span><b>Volumen</b>: un proyecto mueve 3 veces lo normal, y por qué.</span></li>
+            <li><i>⚙️</i><span><b>Uso real</b>: cambios fuertes en lo que cobra un proyecto.</span></li>
+            <li><i>🕘</i><span><b>Resumen</b> cada día a las 21:00.</span></li>
+          </ul>
+          <a class="tb tg2" href="https://t.me/SolFlagRadar" target="_blank" rel="noopener">Unirme al canal ›</a>
+        </div>
+        <div>
+          <p class="tk">Así llega un aviso</p>
+          <div class="tmsg"><b>🚨 Venden ahora</b> · última venta hace 4 min<br><b>El creador está vendiendo</b>: 3 ventas en 12 min, han sacado ≈ 2.140 $.<br>• hace 4 min · creador <u>5WTT…XvfK</u> · 1.020 $<span class="tmm">@SolFlagBot · 21:14</span></div>
+          <p class="tej">Ejemplo con el formato real del bot.</p>
+        </div>
+      </div>
     </section>
     <section class="lcta"><div class="cpanel">
       <canvas data-neb="panel" aria-hidden="true"></canvas>
@@ -4077,6 +4182,8 @@ async function analyze(){
   state.scan=true;
   $("#error").hidden=true;
   if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(wallet)){
+    // 2/12: un nombre o ticker se busca y se analiza el elegido (o el primero de la lista)
+    if(wallet.length>=2&&wallet.length<=40&&!/^0x/i.test(wallet)&&window.sfBusca){ window.sfBusca(wallet,true); return; }
     showError("Esa dirección no parece de Solana. Son de 32 a 44 letras y números y no empiezan por 0x.");
     return;
   }
@@ -8915,6 +9022,81 @@ updateLanding();
     var s=7, r=function(){ return (s=s*16807%2147483647)/2147483647; };
     for(var i=0;i<W*H/2600;i++){ var a=.12+r()*.55, z=r()<.06?1.8:1.1; x.fillStyle=(r()<.12?"rgba(170,200,255,":"rgba(241,238,255,")+a+")"; x.fillRect(r()*W,r()*H,z,z); } }
   paint(); addEventListener("resize",paint); })();
+</script>
+<script>
+// Portada (2/12/2026, maqueta aprobada maquetas/mejoras): bienvenida, búsqueda por nombre o ticker y cielo de estrellas
+(function(){
+  // 1) bienvenida: solo la primera vez
+  var hola=document.getElementById("hola"), visto=false;
+  try{ visto=!!localStorage.getItem("sf.hola"); }catch(e){}
+  if(hola&&!visto) hola.hidden=false;
+  function holaFuera(){ if(hola) hola.hidden=true; try{ localStorage.setItem("sf.hola","1"); }catch(e){} }
+  var hx=document.getElementById("holax"); if(hx) hx.addEventListener("click",holaFuera);
+  if(hola) hola.addEventListener("click",function(ev){ if(ev.target.closest&&ev.target.closest("[data-try]")) holaFuera(); });
+
+  // 2) búsqueda por nombre o ticker: nombres y logos de Jupiter; las etiquetas son nuestras
+  var inp=document.getElementById("wallet"), box=document.getElementById("busca"), ADDR=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+  if(!inp||!box) return;
+  var EMI=null, ECO=null, cargando=null;
+  function datos(){
+    if(!cargando) cargando=Promise.all([
+      fetch("/emisores.json").then(function(r){ return r.json(); }).then(function(j){ EMI={}; (j.emisores||[]).forEach(function(e){ Object.keys(e.mints||{}).forEach(function(m){ EMI[m]=e.name.replace(/ [(].*[)]$/,""); }); }); }).catch(function(){ EMI={}; }),
+      fetch("/datos/perfiles.json").then(function(r){ return r.json(); }).then(function(j){ ECO=j.t||{}; }).catch(function(){ ECO={}; })
+    ]);
+    return cargando;
+  }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  function dinero(n){ if(!n) return "—"; return n>=1e9?(n/1e9).toLocaleString("es-ES",{maximumFractionDigits:1})+" mil M$":n>=1e6?(n/1e6).toLocaleString("es-ES",{maximumFractionDigits:1})+" M$":n>=1e3?Math.round(n/1e3)+" k$":Math.round(n)+" $"; }
+  function corto(m){ return m.slice(0,4)+"…"+m.slice(-4); }
+  var t=null, ult="", res=[];
+  function pinta(q,rs){
+    if(!rs.length){ box.innerHTML="<p class='bvac'>"+"No encontramos ningún token que se llame así. Si tienes la dirección, pégala."+"</p>"; box.hidden=false; return; }
+    var mejor={}; rs.forEach(function(r){ var s=(r.symbol||"").toUpperCase(); if(!mejor[s]||(r.liquidity||0)>(mejor[s].liquidity||0)) mejor[s]=r; });
+    box.innerHTML="<div class='bh'><span>"+"Tokens que se llaman"+" «"+esc(q)+"»</span><span>"+"Liquidez"+"</span></div>"+rs.map(function(r,i){
+      var em=EMI[r.id], eco=ECO[r.id], s=(r.symbol||"").toUpperCase();
+      var copia=!em&&mejor[s]&&mejor[s].id!==r.id;
+      var et=(em?"<span class='bok'>"+"Emisor comprobado:"+" "+esc(em)+"</span>":"")+(eco&&!em?"<span class='beco'>"+"En nuestro Ecosistema"+"</span>":"")+
+        (copia?"<span class='bcp'>"+"Mismo ticker que otro con más liquidez"+"</span>":"")+"<span class='bmn'>"+corto(r.id)+"</span>";
+      var tit=r.holderCount?r.holderCount.toLocaleString("es-ES")+(r.holderCount===1?" titular":" titulares"):"";
+      return "<button type='button' role='option' class='br"+(i?"":" bsel")+"' data-try='"+esc(r.id)+"'>"+(r.icon?"<img src='"+esc(r.icon)+"' alt='' loading='lazy'>":"<span class='bnl'>?</span>")+
+        "<span class='bn'><b>"+esc(r.name)+"</b><i>$"+esc(r.symbol)+"</i><span class='bet'>"+et+"</span></span><span class='blq'>"+dinero(r.liquidity)+"<small>"+tit+"</small></span></button>";
+    }).join("")+"<p class='bf'>"+"Varios tokens pueden llamarse igual: los imitadores copian nombre, ticker y logo. Fíjate en la dirección. Nombres y logos: Jupiter."+"</p>";
+    box.hidden=false;
+  }
+  function buscar(q,analizar){
+    q=q.trim(); if(q.length<2||ADDR.test(q)){ box.hidden=true; return; }
+    ult=q;
+    return datos().then(function(){ return fetch("https://lite-api.jup.ag/tokens/v2/search?query="+encodeURIComponent(q)); }).then(function(r){ return r.json(); }).then(function(rs){
+      if(q!==ult) return;
+      // orden: primero los nuestros (emisor comprobado o Ecosistema), luego ticker exacto, luego la relevancia de Jupiter
+      var Q2=q.toUpperCase().replace(/^[$]/,"");
+      res=(Array.isArray(rs)?rs:[]).filter(function(r){ return r&&r.id; }).map(function(r,i){ var s=(r.symbol||"").toUpperCase();
+        return {r:r,k:(EMI[r.id]||ECO[r.id]?0:2)+(s===Q2?0:1),i:i}; }).sort(function(a,b){ return a.k-b.k||a.i-b.i; }).map(function(x){ return x.r; }).slice(0,7);
+      pinta(q,res);
+      if(analizar&&res.length){ var sel=box.querySelector(".br.bsel")||box.querySelector(".br"); box.hidden=true; inp.value=sel.getAttribute("data-try"); inp.form.requestSubmit(); }
+    }).catch(function(){ box.hidden=true; });
+  }
+  // analyze() la llama cuando lo escrito no es una dirección
+  window.sfBusca=function(q,analizar){ var sel=!box.hidden&&box.querySelector(".br.bsel");
+    if(sel&&q===ult){ box.hidden=true; inp.value=sel.getAttribute("data-try"); inp.form.requestSubmit(); return; }
+    buscar(q,analizar); };
+  inp.addEventListener("input",function(){ clearTimeout(t); var v=inp.value; t=setTimeout(function(){ buscar(v,false); },220); });
+  inp.addEventListener("keydown",function(e){
+    var rs=[].slice.call(box.querySelectorAll(".br")); if(box.hidden||!rs.length) return;
+    var k=rs.findIndex(function(x){ return x.classList.contains("bsel"); });
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); if(rs[k]) rs[k].classList.remove("bsel"); k=(k+(e.key==="ArrowDown"?1:-1)+rs.length)%rs.length; rs[k].classList.add("bsel"); }
+    else if(e.key==="Escape") box.hidden=true; });
+  box.addEventListener("click",function(){ box.hidden=true; });
+  document.addEventListener("click",function(e){ if(!box.hidden&&!e.target.closest("#busca")&&e.target!==inp) box.hidden=true; });
+})();
+// 3) cielo de estrellas desde «El ecosistema» hacia abajo (el mismo dibujo que el del resultado, fijo)
+(function(){ var cv=document.createElement("canvas"); cv.id="skyL"; cv.setAttribute("aria-hidden","true"); document.body.appendChild(cv); var x=cv.getContext("2d");
+  function paint(){ var D=Math.min(2,devicePixelRatio||1), W=innerWidth, H=innerHeight; cv.width=W*D; cv.height=H*D; x.setTransform(D,0,0,D,0,0); x.clearRect(0,0,W,H);
+    var s=7, r=function(){ return (s=s*16807%2147483647)/2147483647; };
+    for(var i=0;i<W*H/2600;i++){ var a=.12+r()*.55, z=r()<.06?1.8:1.1; x.fillStyle=(r()<.12?"rgba(170,200,255,":"rgba(241,238,255,")+a+")"; x.fillRect(r()*W,r()*H,z,z); } }
+  paint(); addEventListener("resize",paint);
+  function mira(){ var e=document.getElementById("hot"); if(!e) return; cv.classList.toggle("on", e.getBoundingClientRect().top < innerHeight*.75); }
+  addEventListener("scroll",mira,{passive:true}); mira(); })();
 </script>
 </body>
 </html>
