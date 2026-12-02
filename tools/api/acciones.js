@@ -62,7 +62,9 @@ export function mejoresPools(pares) {
 export async function hacerLista(emisores, fetchFn, espera) {
   fetchFn = fetchFn || fetch; espera = espera || ((ms) => new Promise((ok) => setTimeout(ok, ms)));
   const todos = [];
-  for (const e of emisores) if (/xStocks|Backpack|Ondo/.test(e.name)) for (const m of Object.keys(e.mints || {})) if (!NO_ACCION.has(m)) todos.push({ m, emisor: e.name });
+  // Ondo fuera (2/12): sus acciones se compran por Manifest/Ondo y DexScreener no ve esa liquidez (1 de 415 pasaría el
+  // mínimo); están en emisores.json para reconocerlas y vigilar sus claves, no para la tabla
+  for (const e of emisores) if (/xStocks|Backpack/.test(e.name)) for (const m of Object.keys(e.mints || {})) if (!NO_ACCION.has(m)) todos.push({ m, emisor: e.name });
   const pools = {};
   for (let i = 0; i < todos.length; i += 30) {
     const lote = todos.slice(i, i + 30).map((x) => x.m);
