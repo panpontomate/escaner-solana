@@ -9052,7 +9052,7 @@ function cmpFilas(a,b){
     ["Historial","Hackeos",hk]
   ].filter(function(f){ var A=f[2](a),B=f[2](b); return !(A.t==="—"&&B.t==="—"); });
 }
-function cmpVeces(r){ return r>=2.6&&r<3.5?"el triple":r>=1.8&&r<2.6?"el doble":perfNum(r)+" veces"; }
+function cmpVeces(r){ return r.toLocaleString("de-DE",{maximumFractionDigits:r<10?1:0}); }
 // lo que más los diferencia: hechos, nunca cuál es mejor
 function cmpDifs(a,b){
   var out=[], sa=esc(a.T.sym), sb=esc(b.T.sym), ph=function(t,o){ return t.replace(/\{(\w+)\}/g,function(m,k){ return o[k]; }); };
@@ -9065,12 +9065,12 @@ function cmpDifs(a,b){
   var ha=(a.r.pdat&&a.r.pdat.hk)||[], hb=(b.r.pdat&&b.r.pdat.hk)||[];
   if(a.r.pdat&&b.r.pdat&&ha.length!==hb.length){ var x=ha.length>hb.length?a:b, hh=x.r.pdat.hk, z=hh[hh.length-1];
     out.push(["r",ph("<b>{a} ha sufrido {n}</b> (el último, {p} en {m}); {b}, ninguno registrado.",{a:esc(x.T.sym),n:hh.length+(hh.length===1?" hackeo":" hackeos"),p:peUsd(z.p),m:cmpMes(z.d),b:esc((x===a?b:a).T.sym)})]); }
-  [["f30","<b>{a} cobra {r} al mes</b> ({vh} frente a {vl}).",peUsd],["tit","<b>{a} tiene {r} de titulares</b> ({vh} frente a {vl}).",perfNum],["trad","<b>{a} tiene {r} de traders hoy</b> ({vh} frente a {vl}).",perfNum]].forEach(function(k){
+  [["f30","<b>{a} cobra {r} veces más al mes</b> ({vh} frente a {vl}).",peUsd],["tit","<b>{a} tiene {r} veces más titulares</b> ({vh} frente a {vl}).",perfNum],["trad","<b>{a} tiene {r} veces más traders hoy</b> ({vh} frente a {vl}).",perfNum]].forEach(function(k){
     var va=k[0]==="tit"?((a.r.pdat&&a.r.pdat.tit)||a.T.holders):(a.r.pdat&&a.r.pdat[k[0]]), vb=k[0]==="tit"?((b.r.pdat&&b.r.pdat.tit)||b.T.holders):(b.r.pdat&&b.r.pdat[k[0]]);
     if(!va||!vb) return; var r=va>vb?va/vb:vb/va; if(r<1.8) return; var hi2=va>vb?a:b;
     out.push(["",ph(k[1],{a:esc(hi2.T.sym),r:cmpVeces(r),vh:k[2](Math.max(va,vb)),vl:k[2](Math.min(va,vb))})]); });
   var la=a.r.par&&a.r.par.liquidity&&a.r.par.liquidity.usd, lb=b.r.par&&b.r.par.liquidity&&b.r.par.liquidity.usd;
-  if(la&&lb&&(la/lb>=1.8||lb/la>=1.8)){ var hl=la>lb?a:b; out.push(["",ph("<b>{a} tiene {r} de liquidez en su pool principal</b> ({vh} frente a {vl}).",{a:esc(hl.T.sym),r:cmpVeces(Math.max(la,lb)/Math.min(la,lb)),vh:peUsd(Math.max(la,lb)),vl:peUsd(Math.min(la,lb))})]); }
+  if(la&&lb&&(la/lb>=1.8||lb/la>=1.8)){ var hl=la>lb?a:b; out.push(["",ph("<b>{a} tiene {r} veces más liquidez en su pool principal</b> ({vh} frente a {vl}).",{a:esc(hl.T.sym),r:cmpVeces(Math.max(la,lb)/Math.min(la,lb)),vh:peUsd(Math.max(la,lb)),vl:peUsd(Math.min(la,lb))})]); }
   return out.slice(0,3);
 }
 function cmpCara(x,lado){ var nv=CMP_NV[x.r.lvl]||[(LEVELS[x.r.lvl]&&LEVELS[x.r.lvl].label)||"—","var(--muted)"], img=x.T.icon||x.r.img;

@@ -10,7 +10,8 @@
 // wallet, token, con, spam, hoy, cancelado, helius, sol, dex) are deliberately not here.
 
 export const CODE = [
-  // Comparar (2/12/2026): porcentajes y fechas en inglés
+  // Comparar (2/12/2026): porcentajes, veces y fechas en inglés
+  ['function cmpVeces(r){ return r.toLocaleString("de-DE",{maximumFractionDigits:r<10?1:0}); }', 'function cmpVeces(r){ return r.toLocaleString("en-US",{maximumFractionDigits:r<10?1:0}); }'],
   ['function cmpPc(x){ return x.toLocaleString("de-DE",{maximumFractionDigits:x<1?2:x<10?1:0})+" %"; }', 'function cmpPc(x){ return x.toLocaleString("en-US",{maximumFractionDigits:x<1?2:x<10?1:0})+"%"; }'],
   ['function cmpMes(t){ return new Date(t*1000).toLocaleDateString("es-ES",{month:"short",year:"numeric"}); }', 'function cmpMes(t){ return new Date(t*1000).toLocaleDateString("en-US",{month:"short",year:"numeric"}); }'],
   // portada 2/12/2026: dinero y titulares de la búsqueda por nombre en formato inglés
@@ -2193,16 +2194,14 @@ export const TEXT = {
   "Historial": "History",
   "En el mercado desde": "On the market since",
   "Auditorías publicadas": "Published audits",
-  "el triple": "three times",
-  "el doble": "twice",
   "<b>Comprar y vender 1.000 $ al momento cuesta un {pa} con {a} y un {pb} con {b}</b>.": "<b>Buying and selling $1,000 right away costs {pa} with {a} and {pb} with {b}</b>.",
   "<b>{h} destruye más rápido</b>: un {ph} de sus tokens desde el {d}, frente al {pl} de {l}.": "<b>{h} destroys faster</b>: {ph} of its tokens since {d}, against {pl} for {l}.",
   "<b>{a} recompra y guarda sus tokens</b> (el {p} del total, en su wallet de recompras); no los destruye.": "<b>{a} buys back and keeps its tokens</b> ({p} of the supply, in its buyback wallet); it does not destroy them.",
   "<b>{a} ha sufrido {n}</b> (el último, {p} en {m}); {b}, ninguno registrado.": "<b>{a} has suffered {n}</b> (the last one, {p} in {m}); {b}, none recorded.",
-  "<b>{a} cobra {r} al mes</b> ({vh} frente a {vl}).": "<b>{a} earns {r} as much per month</b> ({vh} against {vl}).",
-  "<b>{a} tiene {r} de titulares</b> ({vh} frente a {vl}).": "<b>{a} has {r} as many holders</b> ({vh} against {vl}).",
-  "<b>{a} tiene {r} de traders hoy</b> ({vh} frente a {vl}).": "<b>{a} has {r} as many traders today</b> ({vh} against {vl}).",
-  "<b>{a} tiene {r} de liquidez en su pool principal</b> ({vh} frente a {vl}).": "<b>{a} has {r} as much liquidity in its main pool</b> ({vh} against {vl}).",
+  "<b>{a} cobra {r} veces más al mes</b> ({vh} frente a {vl}).": "<b>{a} earns {r} times more per month</b> ({vh} against {vl}).",
+  "<b>{a} tiene {r} veces más titulares</b> ({vh} frente a {vl}).": "<b>{a} has {r} times more holders</b> ({vh} against {vl}).",
+  "<b>{a} tiene {r} veces más traders hoy</b> ({vh} frente a {vl}).": "<b>{a} has {r} times more traders today</b> ({vh} against {vl}).",
+  "<b>{a} tiene {r} veces más liquidez en su pool principal</b> ({vh} frente a {vl}).": "<b>{a} has {r} times more liquidity in its main pool</b> ({vh} against {vl}).",
   "Datos de hoy": "Data from today",
   "Lo que más los diferencia": "What sets them apart most",
   "Comparte esta comparación con su enlace.": "Share this comparison with its link.",
