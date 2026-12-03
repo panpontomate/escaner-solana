@@ -208,6 +208,17 @@ export function mercado(pairs, m) {
     dexes: Object.keys(dexes).map((k) => ({ dex: k, liq: dexes[k] })).sort((a, b) => b.liq - a.liq) };
 }
 
+// Respaldo con Jupiter (3/12): DexScreener a veces no contesta al Worker (Google veía 41 fichas con 5xx) y no conoce
+// algunos tokens reales (USDGO 72puLt…: 4,5 M$ de liquidez y para él no existe). Mismo formato que mercado(), sin reparto por DEX
+export function mercadoJup(list, m) {
+  const p = (Array.isArray(list) ? list : []).find((x) => x && x.id === m);
+  if (!p || !(p.liquidity > 0)) return null;
+  const s = p.stats24h || {}, created = Date.parse((p.firstPool && p.firstPool.createdAt) || "");
+  return { name: p.name, symbol: p.symbol, image: /^https:\/\//.test(p.icon || "") ? p.icon : null,
+    mc: p.mcap || p.fdv || null, liq: p.liquidity, dex: null, created: isFinite(created) ? created : Infinity,
+    vol: (s.buyVolume || 0) + (s.sellVolume || 0) || null, ch: typeof s.priceChange === "number" ? s.priceChange : undefined, dexes: [] };
+}
+
 // null = no se pudo preguntar (corte, límite, error): no es lo mismo que «no existe». Un intento más y los fallos no se guardan en la caché
 async function getJSON(url, ttl) {
   for (let i = 0; i < 2; i++) {
@@ -534,8 +545,16 @@ export async function ficha(req, env, fetchJSON) {
     day && d.lanz.lvl ? get("https://solflag.com/datos/registro/" + day + ".json", 3600) : null
   ]);
   const pairs = Array.isArray(todos) && todos.length ? todos : uno;
-  const mk = mercado(pairs, m), reg = regDay && regDay.tokens ? regDay.tokens[m] || null : null;
-  if (!d.lanz && !mk) return pairs === null ? page(noEncontrado(m, lang, true), 503) : page(noEncontrado(m, lang), 404);   // 503: DexScreener no contestó, no es que no exista
+  let mk = mercado(pairs, m), jup;
+  const reg = regDay && regDay.tokens ? regDay.tokens[m] || null : null;
+  if (!mk) { jup = await get("https://lite-api.jup.ag/tokens/v2/search?query=" + m, 300); mk = mercadoJup(jup, m); }
+  if (!d.lanz && !mk) {
+    // 503 solo si nadie contestó (no es que no exista); con Retry-After, Google vuelve más tarde en vez de darlo por error
+    if (pairs !== null || jup !== null) return page(noEncontrado(m, lang), 404);
+    const res = page(noEncontrado(m, lang, true), 503);
+    res.headers.set("retry-after", "3600");
+    return res;
+  }
   return page(pagina(m, d, mk, reg, Date.now(), lang), 200, 21600);   // 6 h en la caché de Cloudflare
 }
 
