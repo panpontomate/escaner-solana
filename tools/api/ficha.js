@@ -544,10 +544,16 @@ export async function ficha(req, env, fetchJSON) {
     get("https://api.dexscreener.com/tokens/v1/solana/" + m, 300),
     day && d.lanz.lvl ? get("https://solflag.com/datos/registro/" + day + ".json", 3600) : null
   ]);
-  const pairs = Array.isArray(todos) && todos.length ? todos : uno;
-  let mk = mercado(pairs, m), jup;
+  // si token-pairs contestó [] y tokens/v1 no contestó, DexScreener SÍ contestó (sin pares): [] y no null
+  const pairs = Array.isArray(todos) && todos.length ? todos : uno !== null ? uno : todos;
+  let mk = mercado(pairs, m), jup, deJup = false;
   const reg = regDay && regDay.tokens ? regDay.tokens[m] || null : null;
-  if (!mk) { jup = await get("https://lite-api.jup.ag/tokens/v2/search?query=" + m, 300); mk = mercadoJup(jup, m); }
+  // Jupiter solo si DexScreener no contestó o el token no está en nuestro registro: a un lanzamiento muerto (DexScreener [])
+  // Jupiter le sigue dando ~2–3 k$ de la curva de pump.fun (18 de 60 muertos, medido 3/12) y la ficha diría «con mercado hoy»
+  if (!mk && (pairs === null || !d.lanz)) {
+    jup = await get("https://lite-api.jup.ag/tokens/v2/search?query=" + m, 300);
+    mk = mercadoJup(jup, m); deJup = !!mk;
+  }
   if (!d.lanz && !mk) {
     // 503 solo si nadie contestó (no es que no exista); con Retry-After, Google vuelve más tarde en vez de darlo por error
     if (pairs !== null || jup !== null) return page(noEncontrado(m, lang), 404);
@@ -556,9 +562,10 @@ export async function ficha(req, env, fetchJSON) {
     return res;
   }
   // 6 h en la caché de Cloudflare; si no hay mercado porque DexScreener y Jupiter NO CONTESTARON, solo 10 min: si no, la ficha
-  // de JUP se quedaba 6 h sin logo ni «Dónde cotiza» (3/12). Un token muerto (contestan que no hay mercado) sigue con 6 h
-  const sinRespuesta = !mk && pairs === null && jup === null;
-  return page(pagina(m, d, mk, reg, Date.now(), lang), 200, sinRespuesta ? 600 : 21600);
+  // de JUP se quedaba 6 h sin logo ni «Dónde cotiza» (3/12). Un token muerto (contestan que no hay mercado) sigue con 6 h.
+  // Con el mercado de Jupiter, 1 h: así vuelve pronto a DexScreener, que da el reparto por DEX
+  const sinRespuesta = !mk && pairs === null && !jup;
+  return page(pagina(m, d, mk, reg, Date.now(), lang), 200, sinRespuesta ? 600 : deJup ? 3600 : 21600);
 }
 
 const LOGO = '<img class="ico" src="https://solflag.com/marca/solflag-icono.svg?v=1" alt="" width="42" height="42">';

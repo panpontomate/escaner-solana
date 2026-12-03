@@ -178,10 +178,36 @@ test("si DexScreener no contesta, el mercado sale de Jupiter; si nadie contesta,
     sinDex([{ id: "otro", name: "Otro" }, { id: M1, name: "Desde Jupiter", symbol: "JPX", liquidity: 5000, mcap: 90000, stats24h: { priceChange: 2 } }]));
   assert.equal(conJup.status, 200);
   assert.ok((await conJup.text()).includes("Desde Jupiter"));
-  assert.match(conJup.headers.get("cache-control"), /max-age=21600/);
+  assert.match(conJup.headers.get("cache-control"), /max-age=3600\b/);
   const nadie = await ficha(new Request("https://token.solflag.com/" + M1), env, sinDex(null));
   assert.equal(nadie.status, 200);
   assert.match(nadie.headers.get("cache-control"), /max-age=600\b/);
+});
+
+test("un lanzamiento muerto (DexScreener sin pares) no toma el mercado de Jupiter, que aún le da la curva de pump.fun", async () => {
+  let preguntoJup = false;
+  const f = async (url) => {
+    if (url.includes("jup.ag")) { preguntoJup = true; return [{ id: M1, name: "Curva", symbol: "C", liquidity: 2600 }]; }
+    return fakeFetch({})(url);
+  };
+  const r = await ficha(new Request("https://token.solflag.com/" + M1), env, f);
+  assert.equal(r.status, 200);
+  assert.equal(preguntoJup, false);
+  assert.ok(!(await r.text()).includes("Curva"));
+  assert.match(r.headers.get("cache-control"), /max-age=21600/);
+});
+
+test("un token que no está en el registro y DexScreener no conoce sale con el mercado de Jupiter (USDGO, 3/12)", async () => {
+  const X = "72puLt71H93Z9CzHuBRTwFpL4TG3WZUhnoCC7p8gxigu";
+  const f = async (url) => {
+    if (url.includes("jup.ag")) return [{ id: X, name: "USDGO", symbol: "USDGO", liquidity: 4551618, mcap: 959536877 }];
+    return fakeFetch({})(url);
+  };
+  const r = await ficha(new Request("https://token.solflag.com/" + X), env, f);
+  assert.equal(r.status, 200);
+  assert.ok((await r.text()).includes("USDGO"));
+  const nada = await ficha(new Request("https://token.solflag.com/" + X), env, fakeFetch({}));
+  assert.equal(nada.status, 404);   // DexScreener contesta [] y Jupiter no lo conoce
 });
 
 test("the public page shows the five-tier level when the collector saved it, and the old one otherwise", async () => {
