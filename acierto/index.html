@@ -94,6 +94,7 @@ dl.fmt dd{margin:0;color:var(--soft)}
 <link href="/paginas.css?v=20261111c" rel="stylesheet">
 <link rel="icon" href="/marca/solflag-icono.svg?v=1" type="image/svg+xml"><link rel="icon" href="/marca/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/marca/app-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#05040d"><meta name="apple-mobile-web-app-title" content="SolFlag">
 <link href="/barra-movil.css?v=1" rel="stylesheet">
+<link rel="stylesheet" href="/pie.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -269,23 +270,13 @@ dl.fmt dd{margin:0;color:var(--soft)}
 <p class="nota">El 31/10 de 01 a 15 h UTC RugCheck no respondió y muchos tokens se quedaron sin creador ni plataforma: ese día hay más «riesgo medio» de lo normal y las señales del creador cuentan menos.</p>
 </article>
 
-<footer>
-  <span class="wm" translate="no">Solflag</span>
-  <a href="/">Escáner</a>
-  <a href="/ecosistema/">Ecosistema</a>
-  <a href="/acciones/">Acciones</a>
-  <a href="/blog/">Blog</a>
-  <a href="/acierto/">Datos y acierto</a>
-  <a href="/como-funciona/">Cómo funciona</a>
-  <a href="/guias/">Guías</a>
-  <a href="https://token.solflag.com/">Fichas de tokens</a>
-  <a href="/privacidad/">Privacidad</a>
-  <a href="/terminos/">Términos</a>
-  <a href="/apoya/" style="color:#ffb4c8">♥ Apoya SolFlag</a>
-  <a href="https://x.com/solflagTeam" target="_blank" rel="noopener">X @solflagTeam</a>
-  <a href="https://github.com/panpontomate/solana-risk-engine" target="_blank" rel="noopener">Código abierto</a>
-  <a href="mailto:solflag.team@gmail.com">solflag.team@gmail.com</a>
-  <p>SolFlag es una herramienta orientativa, no consejo financiero.</p>
+<footer class="pie3">
+  <div class="pf-av"><div><p>Es una ayuda para detectar señales de alerta, no una garantía ni consejo financiero. Un token con riesgo bajo puede seguir siendo una estafa. La concentración se calcula con wallets individuales (se excluyen pools y programas), pero un exchange o un fondo puede contar como persona.</p><p>Contamos visitas y análisis de forma anónima, sin cookies ni datos personales. <a href="/privacidad/">Privacidad</a> · <a href="/terminos/">Términos de uso</a></p></div><div><p>Datos de mercado: DexScreener y GeckoTerminal (<a href="https://www.coingecko.com/" target="_blank" rel="noopener">Powered by CoinGecko</a>) · análisis de RugCheck · Solana vía Helius. Nuestros datos, con <a href="/acierto/#licencia">licencia CC BY-NC 4.0</a>.</p></div></div>
+  <div class="pf-g"><div class="pf-mar"><span class="wm" translate="no">Solflag</span><p>Escáner de riesgo de Solana. Creado por <a href="https://x.com/elgatotradebtc" target="_blank" rel="noopener">El Gato Trade</a>.</p></div>
+    <div class="pf-her"><h4>Herramientas</h4><ul><li><a href="/">Escáner</a></li><li><a href="/ecosistema/">Ecosistema</a></li><li><a href="/acciones/">Acciones</a></li><li><a href="https://token.solflag.com/">Fichas de tokens</a></li><li><a href="/#instalar">Instalar la app</a></li></ul></div>
+    <div class="pf-apr"><h4>Aprende</h4><ul><li><a href="/como-funciona/">Cómo funciona</a></li><li><a href="/guias/">Guías</a></li><li><a href="/blog/">Blog · Avances</a></li><li><a href="/acierto/">Datos y acierto</a></li></ul></div>
+    <div class="pf-con"><h4>Contacto</h4><ul><li><a href="mailto:solflag.team@gmail.com">solflag.team@gmail.com</a></li><li><a href="https://x.com/solflagTeam" target="_blank" rel="noopener">X @solflagTeam</a></li><li><a href="https://t.me/SolFlagBot" target="_blank" rel="noopener">Bot de Telegram</a></li><li><a href="https://github.com/panpontomate/solana-risk-engine" target="_blank" rel="noopener">Código abierto</a></li><li><a href="/apoya/" class="pf-ap">♥ Apoya SolFlag</a></li></ul></div></div>
+  <div class="pf-bts"><button type="button" data-c="pf-her">Herramientas</button><button type="button" data-c="pf-apr">Aprende</button><button type="button" data-c="pf-con">Contacto</button></div>
 </footer>
 </div>
 
@@ -337,5 +328,6 @@ fetch("/datos/registro/indice.json",{cache:"no-cache"}).then(function(r){ if(!r.
 })();
 </script>
 <script src="/fondo.js?v=20261111d" defer></script>
+<script src="/pie.js?v=1" defer></script>
 </body>
 </html>

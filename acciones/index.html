@@ -128,6 +128,7 @@ tbody tr[data-m]{cursor:pointer}
 @media (max-width:420px){ .pnav{display:none} .plang{margin-left:auto} .logo .ico{width:36px;height:36px} .wm{font-size:21px} }
 </style>
 <link href="/barra-movil.css?v=1" rel="stylesheet">
+<link rel="stylesheet" href="/pie.css?v=1">
 </head>
 <body>
 <canvas class="sky" id="sky" aria-hidden="true"></canvas>
@@ -153,23 +154,13 @@ tbody tr[data-m]{cursor:pointer}
 <div id="actv"></div>
 
 </div>
-<footer class="wrap">
-  <span class="wm" translate="no">Solflag</span>
-  <a href="/">Escáner</a>
-  <a href="/ecosistema/">Ecosistema</a>
-  <a href="/acciones/">Acciones</a>
-  <a href="/blog/">Blog</a>
-  <a href="/acierto/">Datos y acierto</a>
-  <a href="/como-funciona/">Cómo funciona</a>
-  <a href="/guias/">Guías</a>
-  <a href="https://token.solflag.com/">Fichas de tokens</a>
-  <a href="/privacidad/">Privacidad</a>
-  <a href="/terminos/">Términos</a>
-  <a href="/apoya/" style="color:#ffb4c8">♥ Apoya SolFlag</a>
-  <a href="https://x.com/solflagTeam" target="_blank" rel="noopener">X @solflagTeam</a>
-  <a href="https://github.com/panpontomate/solana-risk-engine" target="_blank" rel="noopener">Código abierto</a>
-  <a href="mailto:solflag.team@gmail.com">solflag.team@gmail.com</a>
-  <p>Precio del token y de la acción: Jupiter. Liquidez: DexScreener. SolFlag es una herramienta orientativa, no consejo financiero.</p>
+<footer class="wrap pie3">
+  <div class="pf-av"><div><p>Es una ayuda para detectar señales de alerta, no una garantía ni consejo financiero. Un token con riesgo bajo puede seguir siendo una estafa. La concentración se calcula con wallets individuales (se excluyen pools y programas), pero un exchange o un fondo puede contar como persona.</p><p>Contamos visitas y análisis de forma anónima, sin cookies ni datos personales. <a href="/privacidad/">Privacidad</a> · <a href="/terminos/">Términos de uso</a></p></div><div><p>Precio del token y de la acción: Jupiter. Liquidez: DexScreener. Nuestros datos, con <a href="/acierto/#licencia">licencia CC BY-NC 4.0</a>.</p></div></div>
+  <div class="pf-g"><div class="pf-mar"><span class="wm" translate="no">Solflag</span><p>Escáner de riesgo de Solana. Creado por <a href="https://x.com/elgatotradebtc" target="_blank" rel="noopener">El Gato Trade</a>.</p></div>
+    <div class="pf-her"><h4>Herramientas</h4><ul><li><a href="/">Escáner</a></li><li><a href="/ecosistema/">Ecosistema</a></li><li><a href="/acciones/">Acciones</a></li><li><a href="https://token.solflag.com/">Fichas de tokens</a></li><li><a href="/#instalar">Instalar la app</a></li></ul></div>
+    <div class="pf-apr"><h4>Aprende</h4><ul><li><a href="/como-funciona/">Cómo funciona</a></li><li><a href="/guias/">Guías</a></li><li><a href="/blog/">Blog · Avances</a></li><li><a href="/acierto/">Datos y acierto</a></li></ul></div>
+    <div class="pf-con"><h4>Contacto</h4><ul><li><a href="mailto:solflag.team@gmail.com">solflag.team@gmail.com</a></li><li><a href="https://x.com/solflagTeam" target="_blank" rel="noopener">X @solflagTeam</a></li><li><a href="https://t.me/SolFlagBot" target="_blank" rel="noopener">Bot de Telegram</a></li><li><a href="https://github.com/panpontomate/solana-risk-engine" target="_blank" rel="noopener">Código abierto</a></li><li><a href="/apoya/" class="pf-ap">♥ Apoya SolFlag</a></li></ul></div></div>
+  <div class="pf-bts"><button type="button" data-c="pf-her">Herramientas</button><button type="button" data-c="pf-apr">Aprende</button><button type="button" data-c="pf-con">Contacto</button></div>
 </footer>
 <script src="/acciones/activos.js?v=4"></script>
 <script>SFActivos.pinta(document.getElementById("actv"), { en: false });</script>
@@ -182,5 +173,6 @@ tbody tr[data-m]{cursor:pointer}
   paint(); addEventListener("resize", paint); })();
 </script>
 <script src="/puntos.js?v=20261122" defer></script>
+<script src="/pie.js?v=1" defer></script>
 </body>
 </html>

@@ -110,7 +110,7 @@ for (const lang of ["es", "en"]) {
     .replace(new RegExp(`(<link rel="alternate" hreflang="${t.altLang}" href=")[^"]+`), "$1" + t.alt)
     .replace(`class="plang" href="${t.oldAlt}"`, `class="plang" href="${t.altHref}"`)
     .replace("</head>", `<link href="/apoya/apoya.css?v=1" rel="stylesheet">\n</head>`);
-  const pie = src.slice(src.indexOf("<footer>"));
+  const pie = src.slice(src.indexOf("<footer"));   // 3/12: el pie nuevo lleva class="pie3"
   const J = Object.assign({}, t.js, { minimo: MINIMO, dir: DIR, costes: COSTES_MES, desde: DESDE, loc: t.loc, prev: t.prev, copiado: t.copiado, copiar: t.copiar });
   const cuerpo = `<article>
 <div class="ap-hero">

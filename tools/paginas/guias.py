@@ -12,7 +12,7 @@ def plantilla():
     cabeza = s[: s.index("<title>")]
     estilo = s[s.index("<link href=\"/fonts/fonts.css\""): s.index("</head>")]
     cuerpo = s[s.index("<body>"): s.index("</header>") + len("</header>")]
-    pie = s[s.index("<footer>"):]
+    pie = s[s.index("<footer"):]   # 3/12: el pie nuevo lleva class="pie3"
     return cabeza, estilo, cuerpo, pie
 
 def pagina(g, L, otra):

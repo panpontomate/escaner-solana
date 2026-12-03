@@ -109,6 +109,7 @@ dl.fmt dd{margin:0;color:var(--soft)}
 @media (max-width:620px){.stats4{grid-template-columns:1fr}}
 </style>
 <link href="/barra-movil.css?v=1" rel="stylesheet">
+<link rel="stylesheet" href="/pie.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -149,25 +150,16 @@ dl.fmt dd{margin:0;color:var(--soft)}
 <p>En SolFlag, el apartado <b>Ballenas</b> de cada token hace estos pasos por ti: separa pools, programas y exchanges, marca las cuentas muy activas, agrupa las wallets que comparten financiador y te dice qué parte del supply tienen las personas. Gratis y sin conectar tu wallet.</p>
 <div class="cta"><a class="go" href="/?v=escaner">Ver las ballenas de un token →</a><a href="/como-funciona/">Cómo funciona</a></div></article>
 <article><h2>Preguntas frecuentes</h2><h3>¿Por qué el mayor holder suele ser un pool?</h3><p>Porque el pool de liquidez guarda los tokens que se compran y se venden en ese mercado. No es una persona y no va a vender por su cuenta, por eso no cuenta como ballena.</p><h3>¿Una wallet con mucho siempre es mala señal?</h3><p>No siempre: puede ser un exchange, un custodio o la tesorería de un emisor. Pero en una memecoin, una persona con más del 30 % puede hundir el precio con una sola venta.</p><h3>¿Cómo sé si varias wallets son de la misma persona?</h3><p>Mira quién les dio el primer SOL. Si varias de las mayores lo recibieron de la misma wallet, probablemente son del mismo dueño o equipo. Es una pista que conviene comprobar en Solscan antes de sacar conclusiones.</p><h3>¿Esto es consejo financiero?</h3><p>No. SolFlag explica lo que se ve en la cadena; no recomienda comprar ni vender.</p></article>
-<footer>
-  <span class="wm" translate="no">Solflag</span>
-  <a href="/">Escáner</a>
-  <a href="/ecosistema/">Ecosistema</a>
-  <a href="/acciones/">Acciones</a>
-  <a href="/blog/">Blog</a>
-  <a href="/acierto/">Datos y acierto</a>
-  <a href="/como-funciona/">Cómo funciona</a>
-  <a href="/guias/">Guías</a>
-  <a href="https://token.solflag.com/">Fichas de tokens</a>
-  <a href="/privacidad/">Privacidad</a>
-  <a href="/terminos/">Términos</a>
-  <a href="/apoya/" style="color:#ffb4c8">♥ Apoya SolFlag</a>
-  <a href="https://x.com/solflagTeam" target="_blank" rel="noopener">X @solflagTeam</a>
-  <a href="https://github.com/panpontomate/solana-risk-engine" target="_blank" rel="noopener">Código abierto</a>
-  <a href="mailto:solflag.team@gmail.com">solflag.team@gmail.com</a>
-  <p>SolFlag es una herramienta orientativa, no consejo financiero.</p>
+<footer class="pie3">
+  <div class="pf-av"><div><p>Es una ayuda para detectar señales de alerta, no una garantía ni consejo financiero. Un token con riesgo bajo puede seguir siendo una estafa. La concentración se calcula con wallets individuales (se excluyen pools y programas), pero un exchange o un fondo puede contar como persona.</p><p>Contamos visitas y análisis de forma anónima, sin cookies ni datos personales. <a href="/privacidad/">Privacidad</a> · <a href="/terminos/">Términos de uso</a></p></div><div><p>Datos de mercado: DexScreener y GeckoTerminal (<a href="https://www.coingecko.com/" target="_blank" rel="noopener">Powered by CoinGecko</a>) · análisis de RugCheck · Solana vía Helius. Nuestros datos, con <a href="/acierto/#licencia">licencia CC BY-NC 4.0</a>.</p></div></div>
+  <div class="pf-g"><div class="pf-mar"><span class="wm" translate="no">Solflag</span><p>Escáner de riesgo de Solana. Creado por <a href="https://x.com/elgatotradebtc" target="_blank" rel="noopener">El Gato Trade</a>.</p></div>
+    <div class="pf-her"><h4>Herramientas</h4><ul><li><a href="/">Escáner</a></li><li><a href="/ecosistema/">Ecosistema</a></li><li><a href="/acciones/">Acciones</a></li><li><a href="https://token.solflag.com/">Fichas de tokens</a></li><li><a href="/#instalar">Instalar la app</a></li></ul></div>
+    <div class="pf-apr"><h4>Aprende</h4><ul><li><a href="/como-funciona/">Cómo funciona</a></li><li><a href="/guias/">Guías</a></li><li><a href="/blog/">Blog · Avances</a></li><li><a href="/acierto/">Datos y acierto</a></li></ul></div>
+    <div class="pf-con"><h4>Contacto</h4><ul><li><a href="mailto:solflag.team@gmail.com">solflag.team@gmail.com</a></li><li><a href="https://x.com/solflagTeam" target="_blank" rel="noopener">X @solflagTeam</a></li><li><a href="https://t.me/SolFlagBot" target="_blank" rel="noopener">Bot de Telegram</a></li><li><a href="https://github.com/panpontomate/solana-risk-engine" target="_blank" rel="noopener">Código abierto</a></li><li><a href="/apoya/" class="pf-ap">♥ Apoya SolFlag</a></li></ul></div></div>
+  <div class="pf-bts"><button type="button" data-c="pf-her">Herramientas</button><button type="button" data-c="pf-apr">Aprende</button><button type="button" data-c="pf-con">Contacto</button></div>
 </footer>
 </div>
 <script src="/fondo.js?v=20261111d" defer></script>
+<script src="/pie.js?v=1" defer></script>
 </body>
 </html>

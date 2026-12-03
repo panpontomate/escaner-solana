@@ -1,0 +1,40 @@
+/* Pie de todas las páginas (3/12/2026): arriba, en pequeño, el aviso y las fuentes; debajo Solflag y tres columnas.
+   En el móvil las columnas son tres botones que abren un recuadro con el fondo de la web (pie.js). Todo con prefijo pf-. */
+footer.pie3{max-width:1180px;margin:48px auto 0;padding:22px 24px 18px;border-top:1px solid rgba(196,181,253,.22);font-family:Manrope,system-ui,sans-serif;color:#c9c1ea;text-align:left;display:block}
+footer.pie3 a{color:#ddd7f5;text-decoration:none;margin:0;padding:0;border:0;background:none}
+footer.pie3 a:hover{color:#8ec5cf}
+footer.pie3 p{margin:0 0 5px;color:#a99fc9}
+footer.pie3 .pf-av{display:grid;grid-template-columns:1.25fr 1fr;gap:10px 36px;font-size:12.5px;line-height:1.55;color:#a99fc9;padding-bottom:16px;border-bottom:1px solid rgba(196,181,253,.14)}
+footer.pie3 .pf-av p{font-size:12.5px;line-height:1.55}
+footer.pie3 .pf-av a{color:#c9c1ea;text-decoration:underline}
+footer.pie3 .pf-g{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:20px;padding-top:18px}
+footer.pie3 .wm{font-size:20px}
+footer.pie3 .pf-mar p{margin:6px 0 0;font-size:13px;line-height:1.5;max-width:280px}
+footer.pie3 .pf-mar p a{color:#c9c1ea;text-decoration:underline}
+footer.pie3 h4{margin:2px 0 8px;font:700 11px Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8ec5cf}
+footer.pie3 ul{list-style:none;margin:0;padding:0}
+footer.pie3 li{margin:0 0 5px;font-size:13.5px;line-height:1.45}
+footer.pie3 .pf-nv,.pf-caja .pf-nv{font:800 8.5px Manrope,sans-serif;letter-spacing:.1em;color:#05040d;background:#8ec5cf;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+footer.pie3 .pf-ap,.pf-caja .pf-ap{color:#ffb4c8}
+footer.pie3 .pf-bts{display:none}
+.pf-velo{position:fixed;inset:0;z-index:9999;background:rgba(5,4,13,.72);display:none;align-items:center;justify-content:center;padding:20px}
+.pf-velo.on{display:flex}
+.pf-caja{position:relative;overflow:hidden;width:100%;max-width:340px;background:#05040d center/cover no-repeat;border:1px solid rgba(196,181,253,.35);border-radius:16px;padding:18px 18px 10px;box-shadow:0 20px 60px rgba(0,0,0,.6);font-family:Manrope,system-ui,sans-serif}
+.pf-caja::before{content:"";position:absolute;inset:0;background:radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 72% 34%,#fff6,transparent),radial-gradient(1px 1px at 38% 66%,#fff5,transparent),radial-gradient(1px 1px at 86% 82%,#fff6,transparent),radial-gradient(1px 1px at 22% 88%,#fff4,transparent);pointer-events:none}
+.pf-caja>*{position:relative}
+.pf-caja .pf-cab{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}
+.pf-caja h5{margin:0;font:700 12px Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8ec5cf}
+.pf-caja .pf-x{background:none;border:0;color:#c9c1ea;font-size:24px;line-height:1;padding:4px 6px;cursor:pointer}
+.pf-caja ul{list-style:none;margin:0;padding:0}
+.pf-caja li{display:flex;align-items:center;border-top:1px solid rgba(196,181,253,.14)}
+.pf-caja li:first-child{border-top:0}
+.pf-caja li a{flex:0 1 auto;padding:12px 2px;color:#f1eeff;text-decoration:none;font-size:16px}
+@media (max-width:820px){
+  footer.pie3{padding:20px 2px 16px}
+  footer.pie3 .pf-av{grid-template-columns:1fr}
+  footer.pie3 .pf-g{display:block}
+  footer.pie3 .pf-her,footer.pie3 .pf-apr,footer.pie3 .pf-con{display:none}
+  footer.pie3 .pf-bts{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:14px}
+  footer.pie3 .pf-bts button{white-space:nowrap;font:700 clamp(11px,3.5vw,12.5px) Manrope,sans-serif;color:#f1eeff;background:rgba(24,17,62,.7);border:1px solid rgba(196,181,253,.3);border-radius:10px;padding:11px 0;min-width:0;overflow:hidden;cursor:pointer}
+  footer.pie3 .pf-bts button::after{content:" ›";color:#8ec5cf}
+}

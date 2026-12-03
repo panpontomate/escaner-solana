@@ -10,6 +10,8 @@
 // wallet, token, con, spam, hoy, cancelado, helius, sol, dex) are deliberately not here.
 
 export const CODE = [
+  // pie nuevo de columnas (3/12): el pie entero, escrito por tools/paginas/pie.py
+  ["<footer class=\"sitefoot pie3\">\n    <div class=\"pf-av\"><div><p>Es una ayuda para detectar señales de alerta, no una garantía ni consejo financiero. Un token con riesgo bajo puede seguir siendo una estafa. La concentración se calcula con wallets individuales (se excluyen pools y programas), pero un exchange o un fondo puede contar como persona.</p><p>Contamos visitas y análisis de forma anónima, sin cookies ni datos personales. <a href=\"/privacidad/\">Privacidad</a> · <a href=\"/terminos/\">Términos de uso</a></p></div><div><p>Datos de mercado: DexScreener y GeckoTerminal (<a href=\"https://www.coingecko.com/\" target=\"_blank\" rel=\"noopener\">Powered by CoinGecko</a>) · análisis de RugCheck · Solana vía Helius. Nuestros datos, con <a href=\"/acierto/#licencia\">licencia CC BY-NC 4.0</a>.</p></div></div>\n    <div class=\"pf-g\"><div class=\"pf-mar\"><span class=\"wm\" translate=\"no\">Solflag</span><p>Escáner de riesgo de Solana. Creado por <a href=\"https://x.com/elgatotradebtc\" target=\"_blank\" rel=\"noopener\">El Gato Trade</a>.</p></div>\n      <div class=\"pf-her\"><h4>Herramientas</h4><ul><li><a href=\"/\">Escáner</a></li><li><a href=\"/ecosistema/\">Ecosistema</a></li><li><a href=\"/acciones/\">Acciones</a></li><li><a href=\"https://token.solflag.com/\">Fichas de tokens</a></li><li><a href=\"#instalar\" id=\"instApp\">Instalar la app</a></li></ul></div>\n      <div class=\"pf-apr\"><h4>Aprende</h4><ul><li><a href=\"/como-funciona/\">Cómo funciona</a></li><li><a href=\"/guias/\">Guías</a></li><li><a href=\"/blog/\">Blog · Avances</a></li><li><a href=\"/acierto/\">Datos y acierto</a></li></ul></div>\n      <div class=\"pf-con\"><h4>Contacto</h4><ul><li><a href=\"mailto:solflag.team@gmail.com\">solflag.team@gmail.com</a></li><li><a href=\"https://x.com/solflagTeam\" target=\"_blank\" rel=\"noopener\">X @solflagTeam</a></li><li><a href=\"https://t.me/SolFlagBot\" target=\"_blank\" rel=\"noopener\">Bot de Telegram</a></li><li><a href=\"https://github.com/panpontomate/solana-risk-engine\" target=\"_blank\" rel=\"noopener\">Código abierto</a></li><li><a href=\"/apoya/\" class=\"pf-ap\">♥ Apoya SolFlag</a></li></ul></div></div>\n    <div class=\"pf-bts\"><button type=\"button\" data-c=\"pf-her\">Herramientas</button><button type=\"button\" data-c=\"pf-apr\">Aprende</button><button type=\"button\" data-c=\"pf-con\">Contacto</button></div>\n  </footer>", "<footer class=\"sitefoot pie3\">\n    <div class=\"pf-av\"><div><p>It helps you spot warning signs. Not a guarantee and not financial advice — a low-risk token can still be a scam. Concentration is computed from individual wallets (pools and programs are excluded), but an exchange or a fund can count as a person.</p><p>We count visits and analyses anonymously, with no cookies and no personal data. <a href=\"/en/privacy/\">Privacy</a> · <a href=\"/en/terms/\">Terms of use</a></p></div><div><p>Market data: DexScreener and GeckoTerminal (<a href=\"https://www.coingecko.com/\" target=\"_blank\" rel=\"noopener\">Powered by CoinGecko</a>) · RugCheck analysis · Solana via Helius. Our data, under the <a href=\"/en/accuracy/#license\">CC BY-NC 4.0 license</a>.</p></div></div>\n    <div class=\"pf-g\"><div class=\"pf-mar\"><span class=\"wm\" translate=\"no\">Solflag</span><p>Solana risk scanner. Created by <a href=\"https://x.com/elgatotradebtc\" target=\"_blank\" rel=\"noopener\">El Gato Trade</a>.</p></div>\n      <div class=\"pf-her\"><h4>Tools</h4><ul><li><a href=\"/en/\">Scanner</a></li><li><a href=\"/en/ecosystem/\">Ecosystem</a></li><li><a href=\"/en/stocks/\">Stocks</a></li><li><a href=\"https://token.solflag.com/en/\">Token pages</a></li><li><a href=\"#instalar\" id=\"instApp\">Install the app</a></li></ul></div>\n      <div class=\"pf-apr\"><h4>Learn</h4><ul><li><a href=\"/en/how-it-works/\">How it works</a></li><li><a href=\"/en/guides/\">Guides</a></li><li><a href=\"/en/blog/\">Blog · Updates</a></li><li><a href=\"/en/accuracy/\">Data and accuracy</a></li></ul></div>\n      <div class=\"pf-con\"><h4>Contact</h4><ul><li><a href=\"mailto:solflag.team@gmail.com\">solflag.team@gmail.com</a></li><li><a href=\"https://x.com/solflagTeam\" target=\"_blank\" rel=\"noopener\">X @solflagTeam</a></li><li><a href=\"https://t.me/SolFlagBot\" target=\"_blank\" rel=\"noopener\">Telegram bot</a></li><li><a href=\"https://github.com/panpontomate/solana-risk-engine\" target=\"_blank\" rel=\"noopener\">Open source</a></li><li><a href=\"/en/support/\" class=\"pf-ap\">♥ Support SolFlag</a></li></ul></div></div>\n    <div class=\"pf-bts\"><button type=\"button\" data-c=\"pf-her\">Tools</button><button type=\"button\" data-c=\"pf-apr\">Learn</button><button type=\"button\" data-c=\"pf-con\">Contact</button></div>\n  </footer>"],
   // Comparar (2/12/2026): porcentajes, veces y fechas en inglés
   ['function cmpVeces(r){ return r.toLocaleString("de-DE",{maximumFractionDigits:r<10?1:0}); }', 'function cmpVeces(r){ return r.toLocaleString("en-US",{maximumFractionDigits:r<10?1:0}); }'],
   ['function cmpPc(x){ return x.toLocaleString("de-DE",{maximumFractionDigits:x<1?2:x<10?1:0})+" %"; }', 'function cmpPc(x){ return x.toLocaleString("en-US",{maximumFractionDigits:x<1?2:x<10?1:0})+"%"; }'],
@@ -38,9 +40,7 @@ export const CODE = [
   ["return d>=365?(d/365).toLocaleString(\"es-ES\",{maximumFractionDigits:1})+\" años\":Math.round(d)+\" días\";", "return d>=365?(d/365).toLocaleString(\"en-US\",{maximumFractionDigits:1})+\" years\":Math.round(d)+\" days\";"],
   ["case \"codigo\": return \"Último cambio hace \"+d+\" días\";", "case \"codigo\": return \"Last change \"+d+\" days ago\";"],
   // el blog tiene versión inglesa (15/11)
-  ['<a href="https://solflag.com/blog/">Blog · Avances</a>', '<a href="https://solflag.com/en/blog/">Blog · Updates</a>'],
   // índice de fichas (26/11)
-  ['<a href="https://token.solflag.com/">Fichas de tokens</a>', '<a href="https://token.solflag.com/en/">Token pages</a>'],
   // Dónde cotiza (14/11): la lista completa en inglés
   ['function quoteAllLink(r){ return "/cotiza/?t="', 'function quoteAllLink(r){ return "/en/markets/?t="'],
   // Dónde cotiza (14/11): porcentajes en formato inglés
@@ -58,7 +58,6 @@ export const CODE = [
   ['pt=(d24<h24&&pc>99.9?99.9:pc).toFixed(1).replace(".",",")', 'pt=(d24<h24&&pc>99.9?99.9:pc).toFixed(1)'],
   ["function omPct(x){ return x>0&&x<0.01?\"<0,01%\":x.toLocaleString(\"es-ES\",{maximumFractionDigits:x<1?2:1})+\"%\"; }", "function omPct(x){ return x>0&&x<0.01?\"<0.01%\":x.toLocaleString(\"en-US\",{maximumFractionDigits:x<1?2:1})+\"%\"; }"],
   // footer: privacy and terms pages in English
-  ["<p class=\"foot\">Contamos visitas y análisis de forma anónima, sin cookies ni datos personales. <a href=\"/privacidad/\">Privacidad</a> · <a href=\"/terminos/\">Términos de uso</a> · <a href=\"/apoya/\" style=\"color:#ffb4c8\">♥ Apoya SolFlag</a></p>", "<p class=\"foot\">We count visits and analyses anonymously, with no cookies and no personal data. <a href=\"/en/privacy/\">Privacy</a> · <a href=\"/en/terms/\">Terms of use</a> · <a href=\"/en/support/\" style=\"color:#ffb4c8\">♥ Support SolFlag</a></p>"],
   // link previews (X, Telegram, WhatsApp): English image and address
   ['<meta property="og:url" content="https://solflag.com/">', '<meta property="og:url" content="https://solflag.com/en/">'],
   ['<link rel="canonical" href="https://solflag.com/">', '<link rel="canonical" href="https://solflag.com/en/">'],
@@ -98,11 +97,7 @@ export const CODE = [
   // engine error messages that the page recognises by their start
   ['if(/^(solo |no se pudieron leer)/.test(m))', 'if(/^(only |could not read)/.test(m))'],
   // pie: enlace a la página de datos (6/11/2026)
-  ['<a href="/acierto/">Datos y acierto</a>', '<a href="/en/accuracy/">Data and accuracy</a>'],
-  ['<a href="/acierto/#licencia">', '<a href="/en/accuracy/#license">'],
   // «Cómo funciona» (14/11/2026): pie, portada y enlaces de cada semáforo
-  ['<a href="/como-funciona/">Cómo funciona</a>', '<a href="/en/how-it-works/">How it works</a>'],
-  ['<a href="/guias/">Guías</a>', '<a href="/en/guides/">Guides</a>'],
   ['<p class="syn"><a href="/acierto/">Ver datos y acierto →</a> · <a href="/como-funciona/">Cómo funciona cada bandera →</a></p>', '<p class="syn"><a href="/en/accuracy/">See data and accuracy →</a> · <a href="/en/how-it-works/">How each flag works →</a></p>'],
   ['var LACIERTO="/acierto/", LHOW="/como-funciona/"', 'var LACIERTO="/en/accuracy/", LHOW="/en/how-it-works/"'],
   // los cinco niveles (14/11/2026): «nivel» bajo el anillo y en el sello (la palabra sola es también el ancla #nivel)
@@ -311,7 +306,6 @@ export const TEXT = {
   "menú": "menu",
   "del navegador": "of your browser",
   "Entendido": "Got it",
-  "Instalar la app": "Install the app",
   "Instalar": "Install",
   "Cerrar": "Close",
   // «Desde tu última visita» en Mi lista (27/11)
@@ -547,9 +541,6 @@ export const TEXT = {
   "de lo analizado": "of what we analyzed",
   "Tokens nuevos analizados": "New tokens analyzed",
   "<p class='lwc-attr'><span id='lwcmk'></span><a href='https://www.tradingview.com/' target='_blank' rel='noopener'>Gráfica: TradingView Lightweight Charts</a> · <a href='https://www.coingecko.com/' target='_blank' rel='noopener'>Datos: Powered by CoinGecko</a></p>": "<p class='lwc-attr'><span id='lwcmk'></span><a href='https://www.tradingview.com/' target='_blank' rel='noopener'>Chart: TradingView Lightweight Charts</a> · <a href='https://www.coingecko.com/' target='_blank' rel='noopener'>Data: Powered by CoinGecko</a></p>",
-  "Datos de mercado: DexScreener y GeckoTerminal (": "Market data: DexScreener and GeckoTerminal (",
-  ") · análisis de RugCheck · Solana vía Helius. Nuestros datos, con": ") · RugCheck analysis · Solana via Helius. Our data, under the",
-  "licencia CC BY-NC 4.0": "CC BY-NC 4.0 license",
   "Red de transferencias ": "Transfer network ",
   "Con tu URL de Helius en Ajustes se ven 75 holders en vez de 20.": "With your Helius URL in Settings you see 75 holders instead of 20.",
   "se pasaron tokens entre ellas": "they passed tokens to each other",
@@ -572,7 +563,6 @@ export const TEXT = {
   "Activa desde el ": "Active since ",
   "No sale en otros lanzamientos registrados.": "Not seen in other registered launches.",
   // ---------- SolFlag: cabecera, portada y pie (oct 2026) ----------
-  "Creado por": "Created by",
   "Sin revisar todavía": "Not checked yet",
   "No aplica: mercado de más de 7 días": "Not applicable: market older than 7 days",
   "Cap. mercado": "Market cap",
@@ -649,8 +639,6 @@ export const TEXT = {
   "Preparando…": "Getting ready…",
   "Cancelar": "Cancel",
   "Filtrar por riesgo": "Filter by risk",
-  "Es una ayuda para detectar señales de alerta, no una garantía ni consejo financiero. Un token con riesgo bajo puede seguir siendo una estafa. La concentración se calcula con wallets individuales (se excluyen pools y programas), pero un exchange o un fondo puede contar como persona.":
-    "It helps you spot warning signs. Not a guarantee and not financial advice — a low-risk token can still be a scam. Concentration is computed from individual wallets (pools and programs are excluded), but an exchange or a fund can count as a person.",
   "Código abierto": "Open source",
   "No se pudo cargar el motor del escáner desde cdn.jsdelivr.net. Revisa tu conexión a internet y recarga la página.": "The scanner engine could not load from cdn.jsdelivr.net. Check your internet connection and reload the page.",
 

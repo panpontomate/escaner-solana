@@ -2732,6 +2732,8 @@ body:not(.landing) #skyL,body:not(.landing) #hola{display:none}
   #ctok .fila{grid-template-columns:1fr 1fr;gap:2px 12px}#ctok .fila .l{grid-column:1/-1;order:-1;padding-top:4px}
 }
 </style>
+<link rel="stylesheet" href="/pie.css?v=1">
+<script>window.instPedida=location.hash==="#instalar";</script>
 </head>
 <body>
 <script>/* 27/11: la portada se ve desde el primer momento (antes, ~2 s en un móvil con la vista del escáner y el pie) */if(!/[?&](token|wallet|ballenas|map|v)=/.test(location.search))document.body.classList.add("landing");</script>
@@ -3020,23 +3022,13 @@ body:not(.landing) #skyL,body:not(.landing) #hola{display:none}
     </div></section>
   </div>
 
-  <footer class="sitefoot">
-    <p class="foot">Es una ayuda para detectar señales de alerta, no una garantía ni consejo financiero. Un token con riesgo bajo puede seguir siendo una estafa. La concentración se calcula con wallets individuales (se excluyen pools y programas), pero un exchange o un fondo puede contar como persona.</p>
-    <p class="foot">Contamos visitas y análisis de forma anónima, sin cookies ni datos personales. <a href="/privacidad/">Privacidad</a> · <a href="/terminos/">Términos de uso</a> · <a href="/apoya/" style="color:#ffb4c8">♥ Apoya SolFlag</a></p>
-    <p class="foot credits">
-      <span class="wm" translate="no">Solflag</span>
-      <a href="https://x.com/solflagTeam" target="_blank" rel="noopener">X @solflagTeam</a>
-      <a href="https://github.com/panpontomate/solana-risk-engine" target="_blank" rel="noopener">Código abierto</a>
-      <a href="https://solflag.com/blog/">Blog · Avances</a>
-      <a href="/acierto/">Datos y acierto</a>
-      <a href="/como-funciona/">Cómo funciona</a>
-      <a href="/guias/">Guías</a>
-      <a href="https://token.solflag.com/">Fichas de tokens</a>
-      <a href="#instalar" id="instApp">Instalar la app</a>
-      <a href="mailto:solflag.team@gmail.com">solflag.team@gmail.com</a>
-    </p>
-    <p class="foot">Datos de mercado: DexScreener y GeckoTerminal (<a href="https://www.coingecko.com/" target="_blank" rel="noopener">Powered by CoinGecko</a>) · análisis de RugCheck · Solana vía Helius. Nuestros datos, con <a href="/acierto/#licencia">licencia CC BY-NC 4.0</a>.</p>
-    <p class="foot">Creado por <a href="https://x.com/elgatotradebtc" target="_blank" rel="noopener">El Gato Trade</a>.</p>
+  <footer class="sitefoot pie3">
+    <div class="pf-av"><div><p>Es una ayuda para detectar señales de alerta, no una garantía ni consejo financiero. Un token con riesgo bajo puede seguir siendo una estafa. La concentración se calcula con wallets individuales (se excluyen pools y programas), pero un exchange o un fondo puede contar como persona.</p><p>Contamos visitas y análisis de forma anónima, sin cookies ni datos personales. <a href="/privacidad/">Privacidad</a> · <a href="/terminos/">Términos de uso</a></p></div><div><p>Datos de mercado: DexScreener y GeckoTerminal (<a href="https://www.coingecko.com/" target="_blank" rel="noopener">Powered by CoinGecko</a>) · análisis de RugCheck · Solana vía Helius. Nuestros datos, con <a href="/acierto/#licencia">licencia CC BY-NC 4.0</a>.</p></div></div>
+    <div class="pf-g"><div class="pf-mar"><span class="wm" translate="no">Solflag</span><p>Escáner de riesgo de Solana. Creado por <a href="https://x.com/elgatotradebtc" target="_blank" rel="noopener">El Gato Trade</a>.</p></div>
+      <div class="pf-her"><h4>Herramientas</h4><ul><li><a href="/">Escáner</a></li><li><a href="/ecosistema/">Ecosistema</a></li><li><a href="/acciones/">Acciones</a></li><li><a href="https://token.solflag.com/">Fichas de tokens</a></li><li><a href="#instalar" id="instApp">Instalar la app</a></li></ul></div>
+      <div class="pf-apr"><h4>Aprende</h4><ul><li><a href="/como-funciona/">Cómo funciona</a></li><li><a href="/guias/">Guías</a></li><li><a href="/blog/">Blog · Avances</a></li><li><a href="/acierto/">Datos y acierto</a></li></ul></div>
+      <div class="pf-con"><h4>Contacto</h4><ul><li><a href="mailto:solflag.team@gmail.com">solflag.team@gmail.com</a></li><li><a href="https://x.com/solflagTeam" target="_blank" rel="noopener">X @solflagTeam</a></li><li><a href="https://t.me/SolFlagBot" target="_blank" rel="noopener">Bot de Telegram</a></li><li><a href="https://github.com/panpontomate/solana-risk-engine" target="_blank" rel="noopener">Código abierto</a></li><li><a href="/apoya/" class="pf-ap">♥ Apoya SolFlag</a></li></ul></div></div>
+    <div class="pf-bts"><button type="button" data-c="pf-her">Herramientas</button><button type="button" data-c="pf-apr">Aprende</button><button type="button" data-c="pf-con">Contacto</button></div>
   </footer>
 </div>
 
@@ -9261,6 +9253,11 @@ updateLanding();
   document.getElementById("instOk").addEventListener("click",function(){ hoja.hidden=true; });
   hoja.addEventListener("click",function(e){ if(e.target===hoja) hoja.hidden=true; });
   if(pie) pie.addEventListener("click",function(e){ e.preventDefault(); instalar(); });
+  // 3/12: el pie de las páginas sueltas enlaza a /#instalar y el recuadro del móvil copia el enlace sin su id
+  function porHash(){ if(location.hash==="#instalar"){ history.replaceState(history.state,"",location.pathname+location.search); instalar(); } }
+  window.addEventListener("hashchange",porHash);
+  // al llegar no hay toque: si el navegador tiene instalador propio solo se abre con un toque, así que sale la barra con su botón
+  if(window.instPedida) setTimeout(function(){ if(dif) bar.hidden=false; else instalar(); },900);
   new MutationObserver(ver).observe(document.body,{attributes:true,attributeFilter:["class"]});
   ver();
 })();
@@ -9350,5 +9347,6 @@ updateLanding();
   function mira(){ var e=document.getElementById("hot"); if(!e) return; cv.classList.toggle("on", e.getBoundingClientRect().top < innerHeight*.75); }
   addEventListener("scroll",mira,{passive:true}); mira(); })();
 </script>
+<script src="/pie.js?v=1" defer></script>
 </body>
 </html>
