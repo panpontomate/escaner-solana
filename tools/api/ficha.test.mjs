@@ -168,6 +168,22 @@ test("topes de lectura: un comprador con muchos lanzamientos sale como «200+» 
   assert.match(r.headers.get("cache-control"), /max-age=21600/);
 });
 
+test("si DexScreener no contesta, el mercado sale de Jupiter; si nadie contesta, la ficha se guarda solo 10 min (3/12)", async () => {
+  const sinDex = (jup) => async (url) => {
+    if (url.includes("dexscreener")) return null;
+    if (url.includes("jup.ag")) return jup;
+    return fakeFetch({})(url);
+  };
+  const conJup = await ficha(new Request("https://token.solflag.com/" + M1), env,
+    sinDex([{ id: "otro", name: "Otro" }, { id: M1, name: "Desde Jupiter", symbol: "JPX", liquidity: 5000, mcap: 90000, stats24h: { priceChange: 2 } }]));
+  assert.equal(conJup.status, 200);
+  assert.ok((await conJup.text()).includes("Desde Jupiter"));
+  assert.match(conJup.headers.get("cache-control"), /max-age=21600/);
+  const nadie = await ficha(new Request("https://token.solflag.com/" + M1), env, sinDex(null));
+  assert.equal(nadie.status, 200);
+  assert.match(nadie.headers.get("cache-control"), /max-age=600\b/);
+});
+
 test("the public page shows the five-tier level when the collector saved it, and the old one otherwise", async () => {
   const { pagina, nivelDe } = await import("./ficha.js");
   assert.equal(nivelDe({ lvl: "HIGH", tr: "ORANGE" }), "ORANGE");

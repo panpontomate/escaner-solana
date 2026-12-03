@@ -555,7 +555,10 @@ export async function ficha(req, env, fetchJSON) {
     res.headers.set("retry-after", "3600");
     return res;
   }
-  return page(pagina(m, d, mk, reg, Date.now(), lang), 200, 21600);   // 6 h en la caché de Cloudflare
+  // 6 h en la caché de Cloudflare; si no hay mercado porque DexScreener y Jupiter NO CONTESTARON, solo 10 min: si no, la ficha
+  // de JUP se quedaba 6 h sin logo ni «Dónde cotiza» (3/12). Un token muerto (contestan que no hay mercado) sigue con 6 h
+  const sinRespuesta = !mk && pairs === null && jup === null;
+  return page(pagina(m, d, mk, reg, Date.now(), lang), 200, sinRespuesta ? 600 : 21600);
 }
 
 const LOGO = '<img class="ico" src="https://solflag.com/marca/solflag-icono.svg?v=1" alt="" width="42" height="42">';
