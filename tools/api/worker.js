@@ -76,15 +76,33 @@ export async function wallet(db, a) {
   return { v: V, wallet: a, known: known, roles: roles, launches: launches, firstBuys: buys };
 }
 
+// Historial de una wallet ANTES de este lanzamiento (3/12): como creador o pagador juntos (la misma persona paga y crea),
+// del registro con motor (lanz) y del registro ligero de todas las creaciones (lanzl, si ya existe). Como financiador,
+// solo ese papel (un financiador da fondos a muchos). vivos = siguió vivo a las 24 h; mejor = mayor capitalización a las
+// 24 h (sin las cifras basura de más de 10.000 M$).
+export const MC_BASURA = 1e10;
+async function historial(db, w, t, financiador) {
+  const donde = financiador ? "fu = ?1 AND t < ?2" : "(py = ?1 OR cr = ?1) AND t < ?2";
+  const resumen = (de) => "SELECT COUNT(*) AS n, SUM(d IS NOT NULL) AS resolved, SUM(d = 1) AS dead24, SUM(d = 0) AS vivos, MAX(CASE WHEN mc < " + MC_BASURA +
+    " THEN mc END) AS mejor FROM (SELECT m, MAX(dead24) AS d, MAX(mc24) AS mc FROM (" + de + ") GROUP BY m)";
+  const lanz = "SELECT m, dead24, mc24 FROM lanz WHERE " + donde;
+  let r;
+  if (financiador) r = (await all(db, resumen(lanz), [w, t]))[0];
+  else {
+    try { r = (await all(db, resumen(lanz + " UNION ALL SELECT m, dead24, mc24 FROM lanzl WHERE " + donde), [w, t]))[0]; }
+    catch (e) { if (!/no such table/i.test(String(e && e.message))) throw e; r = (await all(db, resumen(lanz), [w, t]))[0]; }
+  }
+  r = r || {};
+  return Object.assign(tally(r), { vivos: r.vivos || 0, mejor: r.mejor == null ? null : Math.round(r.mejor) });
+}
+
 export async function token(db, m) {
   const r = (await all(db, "SELECT * FROM lanz WHERE m = ?1", [m]))[0];
   if (!r) return null;
   const behind = {};
   for (const [k, c] of ROLES) {
     if (!r[c]) continue;
-    // historial de esa wallet en el mismo papel, sin contar este lanzamiento
-    const h = (await all(db, "SELECT " + SUM + " FROM lanz WHERE " + c + " = ?1 AND m <> ?2", [r[c], m]))[0] || {};
-    behind[k] = Object.assign({ wallet: r[c] }, tally(h));
+    behind[k] = Object.assign({ wallet: r[c] }, await historial(db, r[c], r.t, c === "fu"));
   }
   const buyers = (await all(db, "SELECT w, d FROM compras WHERE m = ?1 ORDER BY d, w", [m])).map((b) => ({ wallet: b.w, blocks: b.d }));
   return { v: V, token: launch(r), cara: r.cara || undefined, behind: behind, firstBuyers: buyers };
@@ -596,7 +614,8 @@ async function selloRuta(req, env) {
 
 export default {
   async scheduled(event, env, ctx) {
-    if (event.cron !== "7 * * * *") return ctx.waitUntil(lanzarWorkflow(env, "recogida.yml"));
+    // 3/12: el registro ligero (ligero.yml) va con la recogida cada 15 min, solo si la variable LIGERO = "1" (se enciende con el plan de pago)
+    if (event.cron !== "7 * * * *") return ctx.waitUntil(Promise.all([lanzarWorkflow(env, "recogida.yml"), env.LIGERO === "1" ? lanzarWorkflow(env, "ligero.yml") : null]));
     // el sello, cada hora. Con await (no waitUntil): lo que queda en waitUntil al acabar scheduled() solo tiene ~30 s,
     // y el 4/12 a las 16:07 la vuelta se cortó tras los 3 primeros de 41 (con await el cron de cada hora tiene hasta 15 min)
     const sello = selloVuelta(env, event.scheduledTime).catch((e) => console.log("sello: " + (e && e.message)));

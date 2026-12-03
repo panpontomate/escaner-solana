@@ -8,6 +8,10 @@ compatibility_date = "2026-11-01"
 [triggers]
 crons = ["3,18,33,48 * * * *", "7 * * * *"]
 
+# 5/12: registro ligero (ligero.yml) cada 15 min con la recogida; encendido con Helius de pago
+[vars]
+LIGERO = "1"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "solflag-plano"

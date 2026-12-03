@@ -1432,6 +1432,11 @@ body.scanp #form .eyebrow{margin-bottom:8px}
 #t-who .lt>div{flex:1;min-width:0}
 #t-hold #progress{margin-top:12px}
 @media (max-width:620px){ .whr{grid-template-columns:auto minmax(0,1fr)} .whr .btn{grid-column:1/-1} }
+/* historial del creador con datos propios (3/12): rojo si murieron todos los anteriores, verde si alguno siguió vivo */
+#whobox .hc{border-left:3px solid var(--alto);background:rgba(255,107,107,.07);padding:11px 14px;margin:0 0 12px;border-radius:0 10px 10px 0;font-size:14.5px;line-height:1.5}
+#whobox .hc.g{border-left-color:var(--bajo);background:rgba(74,222,128,.07)}
+#whobox .hc b{color:var(--fg)}
+#whobox .hc small{display:block;color:var(--muted);margin-top:5px;font-size:12.5px;line-height:1.45}
 @media (min-width:1100px){
   .wrap.tv-wide{max-width:1380px}
   #results.tview{grid-template-columns:minmax(380px,460px) minmax(0,1fr);gap:20px;max-width:1380px}
@@ -4616,7 +4621,7 @@ function apVale(x){ return x.toLocaleString("es-ES",{maximumFractionDigits:1}); 
 function pBanderasHtml(r){
   var cs=(r.perfil.checks||[]).filter(function(c){ return CK_NOM[c.k]; });
   return "<p class='kick'>"+esc(AP_NOM[r.perfil.ap]||"")+"</p><div class='bp-h'><h3 class='tgt'>Por qué sale así</h3><button type='button' class='bp-amp' data-bands='1' title='Ver en grande'>⤢</button></div>"+
-    "<ul class='bp'>"+cs.map(function(c){ return c.k==="wallet"&&w1aOf(r)?bpWallet(c,w1aOf(r)):"<li><i style='background:"+CK_COL[c.col]+"'></i>"+esc(CK_NOM[c.k])+"</li>"; }).join("")+"</ul>"+
+    "<ul class='bp'>"+(function(){ var j=state.token&&who[state.token.mint]; return j&&j.behind?hcLi(j.behind):""; })()+cs.map(function(c){ return c.k==="wallet"&&w1aOf(r)?bpWallet(c,w1aOf(r)):"<li><i style='background:"+CK_COL[c.col]+"'></i>"+esc(CK_NOM[c.k])+"</li>"; }).join("")+"</ul>"+
     "<button type='button' class='btn ghost small bp-ver' data-bands='1'>Ver todas con el detalle ⤢</button>";
 }
 function bandsOpen(){
@@ -5292,6 +5297,7 @@ async function loadWho(mint){
   }else if(who[mint]==="loading") return;
   var b=box(); if(!b) return;
   b.innerHTML=whoHtml(who[mint],state.token);
+  if(who[mint]&&who[mint].behind) hcSerie(who[mint].behind);
 }
 // grupos de wallets conectadas por envíos de SOL (base de wallets, 14/11): solo vienen los de 5 lanzamientos o más
 function eqOf(a){ var b=wbase.data, w=b&&b.wallets&&b.wallets[a]; return w&&w.eq&&b.equipos&&b.equipos[w.eq]||null; }
@@ -5305,6 +5311,27 @@ function whoRow(roles,x,cara){
     "<div style='min-width:0'><span class='role'>"+esc(roles)+(cara?"<span class='wkf'>Cara conocida</span>":"")+"</span>"+
     "<b class='mono wk' tabindex='0' data-wk='"+esc(x.wallet)+"'"+(cara?" data-cara='1'":"")+">"+esc(short(x.wallet))+"</b><small>"+esc(txt)+"</small>"+(g?"<small class='eqn'>🔗 "+esc(eqTxt(g))+"</small>":"")+(res?"<div class='wbar'><i style='width:"+Math.round(fr*100)+"%'></i></div>":"")+"</div>"+
     "<button type='button' class='btn small ghost' data-analyze='"+esc(x.wallet)+"'>Ver esta wallet</button></div>";
+}
+// Historial del creador (3/12): solo lo de ANTES de este lanzamiento, con 3 o más resultados a las 24 h. Las cifras de
+// supervivencia salen del registro de SolFlag (56.570 lanzamientos medidos el 3/12): 1,27 % lo normal, 0,62 % si todos
+// los anteriores del creador murieron, 2,85 % si alguno siguió vivo
+function hcDe(B){ var x=B&&(B.creator||B.payer); return x&&x.resolved>=3?x:null; }
+function hcBox(B){
+  var x=hcDe(B); if(!x) return "";
+  var v=x.vivos||0, mej=x.mejor>0?" El mejor: "+peUsd(x.mejor)+".":"";
+  if(!v) return "<div class='hc'><b>"+esc("Sus "+x.resolved+" lanzamientos anteriores murieron en 24 h.")+"</b>"+esc(mej)+
+    "<small>"+esc("Así sobrevive 1 de cada 160 (lo normal, 1 de cada 80). Registro de SolFlag desde el 30/10.")+"</small></div>";
+  return "<div class='hc g'><b>"+esc(v+" de sus "+x.resolved+(v===1?" lanzamientos anteriores siguió vivo a las 24 h.":" lanzamientos anteriores siguieron vivos a las 24 h."))+"</b>"+esc(mej)+
+    "<small>"+esc("Así sobrevive 1 de cada 35 (lo normal, 1 de cada 80). Registro de SolFlag desde el 30/10.")+"</small></div>";
+}
+// «Creador en serie» en «Por qué sale así»: 5 o más anteriores con resultado y ninguno vivo
+function hcLi(B){
+  var x=hcDe(B);
+  return x&&!x.vivos&&x.resolved>=5?"<li class='hcs'><i style='background:var(--alto)'></i>"+esc("Creador en serie: "+x.dead24+" de "+x.resolved+" muertos")+"</li>":"";
+}
+function hcSerie(B){
+  var li=hcLi(B);
+  document.querySelectorAll("ul.bp").forEach(function(ul){ if(li&&!ul.querySelector(".hcs")) ul.insertAdjacentHTML("afterbegin",li); });
 }
 function whoHtml(j,tk){
   if(j==="loading") return "<p class='hint'>Buscando en el registro de SolFlag…</p>";
@@ -5324,8 +5351,8 @@ function whoHtml(j,tk){
     if(seen[x.wallet]){ seen[x.wallet].roles.push(k[1].toLowerCase()); return; }
     seen[x.wallet]={x:x,roles:[k[1]]}; rows.push(seen[x.wallet]);
   });
-  var h=rows.length?"<div class='who'>"+rows.map(function(o){ return whoRow(o.roles.join(" y "),o.x,j.cara&&j.cara===o.x.wallet); }).join("")+"</div>":
-    "<p class='hint'>El registro tiene este token, pero no sabe quién pagó, creó o financió el lanzamiento.</p>";
+  var h=hcBox(B)+(rows.length?"<div class='who'>"+rows.map(function(o){ return whoRow(o.roles.join(" y "),o.x,j.cara&&j.cara===o.x.wallet); }).join("")+"</div>":
+    "<p class='hint'>El registro tiene este token, pero no sabe quién pagó, creó o financió el lanzamiento.</p>");
   var fb=j.firstBuyers||[];
   // snipers conocidos (base de wallets, 14/11): compran en el primer bloque de muchos lanzamientos
   var snN=function(w){ var x=wbase.data&&wbase.data.wallets&&wbase.data.wallets[w]; return x&&x.t==="sniper"?((x.roles&&x.roles.sniper)||x.n||3):0; };

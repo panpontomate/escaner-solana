@@ -1,0 +1,27 @@
+# Registro ligero (3/12/2026): todas las creaciones de Pump.fun cada 15 min (lo lanza el Worker solflag-api, como recogida.yml)
+# y, a las 24 h, si siguieron vivas. Va a la tabla lanzl de D1. Ver tools/ligero/ligero.mjs.
+name: ligero
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ligero
+  cancel-in-progress: false
+jobs:
+  ligero:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Creaciones de Pump.fun y resultado a las 24 h
+        run: node tools/ligero/ligero.mjs
+        env:
+          SOLANA_RPC: ${{ secrets.SOLANA_RPC }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_D1_ID: ${{ secrets.CF_D1_ID }}

@@ -56,9 +56,23 @@ test("token: who is behind it with their history (without this launch) and its f
   const { status, body } = await get("/api/token/" + M2);
   assert.equal(status, 200);
   assert.deepEqual(body.token, { m: M2, t: 2000, plat: "pump_fun", dex: "pump-fun", lvl: "MEDIUM", dead24: false, mc24: 50000 });
-  assert.deepEqual(body.behind.payer, { wallet: A, n: 2, resolved: 1, dead24: 1 });
-  assert.deepEqual(body.behind.funder, { wallet: B, n: 1, resolved: 1, dead24: 1 });
+  // only what came BEFORE this launch (M1), as creator or payer together; M3 came later and does not count
+  assert.deepEqual(body.behind.payer, { wallet: A, n: 1, resolved: 1, dead24: 1, vivos: 0, mejor: 0 });
+  assert.deepEqual(body.behind.funder, { wallet: B, n: 1, resolved: 1, dead24: 1, vivos: 0, mejor: 0 });
   assert.deepEqual(body.firstBuyers, [{ wallet: A, blocks: 0 }, { wallet: C, blocks: 1 }]);
+});
+
+test("token: history joins the light registry (lanzl), counts a survivor and its best result, skips junk caps", async () => {
+  const db = d1();
+  db.raw.exec("CREATE TABLE lanzl (m TEXT PRIMARY KEY, t INTEGER, plat TEXT, cr TEXT, py TEXT, sym TEXT, dead24 INTEGER, mc24 INTEGER)");
+  const l = db.raw.prepare("INSERT INTO lanzl (m,t,plat,cr,py,sym,dead24,mc24) VALUES (?,?,?,?,?,?,?,?)");
+  l.run("L1", 500, "pump_fun", A, A, "X", 0, 357000);       // a survivor seen only by the light registry
+  l.run("L2", 600, "pump_fun", A, A, "Y", 0, 5e12);         // junk market cap: alive, but not the best
+  l.run(M1, 1000, "pump_fun", A, A, "Z", 1, 0);             // also in lanz: counted once
+  l.run("L3", 9000, "pump_fun", A, A, "W", 1, 0);           // after this launch: not counted
+  const r = await handle(new Request("https://api.solflag.com/api/token/" + M3), { DB: db });
+  const b = await r.json();
+  assert.deepEqual(b.behind.creator, { wallet: A, n: 4, resolved: 4, dead24: 1, vivos: 3, mejor: 357000 });
 });
 
 test("bad requests: not an address, unknown token, wrong path or method", async () => {
