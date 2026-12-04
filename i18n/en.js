@@ -596,7 +596,7 @@ export const TEXT = {
   "<div class='tgrid'><div class='tcol'><p class='kick'>Las 5 banderas</p><h3 class='tgt'>Por qué sale así</h3>": "<div class='tgrid'><div class='tcol'><p class='kick'>The 5 flags</p><h3 class='tgt'>Why it scores this way</h3>",
   "Buscando los últimos lanzamientos…": "Looking for the latest launches…",
   "SolFlag · Escáner de riesgo de Solana": "SolFlag · Solana risk scanner",
-  "Pega cualquier token o wallet de Solana y mira sus red flags: control del creador, concentración, liquidez y lanzamiento. Gratis, sin registro y de código abierto.": "Paste any Solana token or wallet and see its red flags: creator control, concentration, liquidity and launch. Free, no sign-up and open source.",
+  "Pega cualquier token o wallet de Solana y mira sus red flags: control del creador, concentración, liquidez y lanzamiento. Gratis y sin registro.": "Paste any Solana token or wallet and see its red flags: creator control, concentration, liquidity and launch. Free and no sign-up.",
   "SolFlag, ir a la portada": "SolFlag, go to the home page",
   "Secciones": "Sections",
   "Escáner": "Scanner",

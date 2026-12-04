@@ -25,11 +25,11 @@
 })();
 </script>
 <title>SolFlag · Escáner de riesgo de Solana</title>
-<meta name="description" content="Pega cualquier token o wallet de Solana y mira sus red flags: control del creador, concentración, liquidez y lanzamiento. Gratis, sin registro y de código abierto.">
+<meta name="description" content="Pega cualquier token o wallet de Solana y mira sus red flags: control del creador, concentración, liquidez y lanzamiento. Gratis y sin registro.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SolFlag">
 <meta property="og:title" content="SolFlag · Escáner de riesgo de Solana">
-<meta property="og:description" content="Pega cualquier token o wallet de Solana y mira sus red flags: control del creador, concentración, liquidez y lanzamiento. Gratis, sin registro y de código abierto.">
+<meta property="og:description" content="Pega cualquier token o wallet de Solana y mira sus red flags: control del creador, concentración, liquidez y lanzamiento. Gratis y sin registro.">
 <meta property="og:url" content="https://solflag.com/">
 <link rel="canonical" href="https://solflag.com/">
 <link rel="alternate" hreflang="es" href="https://solflag.com/">
@@ -3938,8 +3938,7 @@ function short(a){ return a.slice(0,4)+"…"+a.slice(-4); }
 function pct(n){ return Math.round(n)+"%"; }
 
 /* ---------- motor: librería solana-risk-engine ----------
-   Toda la lógica de riesgo, holders, PnL y cambios vive en la librería (npm: solana-risk-engine,
-   github.com/panpontomate/solana-risk-engine). Estas funciones conservan los nombres y la forma de
+   Toda la lógica de riesgo, holders, PnL y cambios vive en la librería (solana-risk-engine). Estas funciones conservan los nombres y la forma de
    datos que usa el resto de la página y traducen lo que devuelve la librería, para que cualquier
    arreglo del motor llegue aquí sin tocar la interfaz. */
 var SRE_LV={HIGH:"ALTO",MEDIUM:"MEDIO",LOW:"BAJO",SPAM:"SPAM",NO_DATA:"SIN DATOS",NO_MARKET:"SIN MERCADO"};

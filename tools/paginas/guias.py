@@ -54,7 +54,7 @@ def pagina(g, L, otra):
         for a, b in [('href="/">Escáner', 'href="/en/">Scanner'), ('href="/acciones/">Acciones', 'href="/en/stocks/">Stocks'), ('href="/blog/">Blog', 'href="/en/blog/">Blog'),
                      ('href="/acierto/">Datos y acierto', 'href="/en/accuracy/">Data and accuracy'), ('href="/como-funciona/">Cómo funciona', 'href="/en/how-it-works/">How it works'),
                      ('href="/guias/">Guías', 'href="/en/guides/">Guides'), ('href="/privacidad/">Privacidad', 'href="/en/privacy/">Privacy'), ('href="/terminos/">Términos', 'href="/en/terms/">Terms'),
-                     (">Código abierto<", ">Open source<"), ("SolFlag es una herramienta orientativa, no consejo financiero.", "SolFlag is a guidance tool, not financial advice.")]:
+                     ("SolFlag es una herramienta orientativa, no consejo financiero.", "SolFlag is a guidance tool, not financial advice.")]:
             p = p.replace(a, b)
     h += p
     if L == "en": h = h.replace('<html lang="es">', '<html lang="en">')
