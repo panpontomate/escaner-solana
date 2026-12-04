@@ -171,7 +171,7 @@ function mira(m){
   fetch(L.api+m+(L.lang==="en"?"?lang=en":"")).then(function(x){return x.ok?x.json():null}).then(function(j){
     if(!j){r.innerHTML="<p class='se-no'>"+L.err+"</p>";return}
     if(!j.found){r.innerHTML="<p class='se-no'>"+L.nada+"</p>";return}
-    var tok="<div class='se-tok'><b>"+e(j.sym?"$"+j.sym:corta(m))+"</b><small translate='no'>"+corta(m)+"</small></div>";
+    var tok="<div class='se-tok'><b>"+e(j.sym?"$"+String(j.sym).replace(/^\$/,""):corta(m))+"</b><small translate='no'>"+corta(m)+"</small></div>";
     if(j.puede){
       MINT=m;r.innerHTML=tok+"<p><span class='se-ok'>"+L.si+"</span> "+L.hoy.replace("{n}",e(j.nivel))+(j.verificado?L.verif:"")+". <a href='"+L.ficha+m+"'>"+L.verFicha+"</a></p>"+
         "<div class='se-vistas'><img src='"+img(m,L.lang==="en"?"lang=en":"")+"' width='250' height='64' alt=''><span class='claro'><img src='"+img(m,"tema=claro"+(L.lang==="en"?"&lang=en":""))+"' width='250' height='64' alt=''></span></div>";
