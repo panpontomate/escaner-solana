@@ -17,6 +17,7 @@
 //   GET /robots.txt
 //   GET /  ·  GET /en                índice de fichas: las mismas del sitemap, con enlaces (26/11)
 
+import { PIE_WEB, PIE_HEAD, PIE_JS } from "./pie-web.js";
 import { notaHTML, NOTA_TIT, NOTA_CSS, NOTA_JS, NOTA_MAX, leer as leerNotas } from "./nota.js";
 
 export const HOST = "token.solflag.com";
@@ -399,7 +400,7 @@ export function pagina(m, d, mk, reg, now, lang) {
     '<meta name="twitter:card" content="' + (mk && mk.image ? "summary" : "summary_large_image") + '"><meta name="twitter:site" content="@solflagTeam">' +
     '<link rel="icon" href="https://solflag.com/marca/solflag-icono.svg?v=1" type="image/svg+xml"><link rel="apple-touch-icon" href="https://solflag.com/marca/apple-touch-icon.png"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
     '<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;600;700&family=Barlow+Condensed:wght@600;700&family=Unbounded:wght@700&display=swap" rel="stylesheet">' +
-    "<style>" + CSS + (nota ? NOTA_CSS : "") + "</style></head><body>" + cabecera(t, otroUrl) +
+    "<style>" + CSS + (nota ? NOTA_CSS : "") + "</style>" + PIE_HEAD + "</head><body>" + cabecera(t, otroUrl) +
     '<div class="wrap"><header class="top"><span class="doc"><b>' + t.fichaTec + "</b> · " + t.historial + '</span><span class="num">' + HOST + "/" + t.path + esc(m) + '</span><span class="sp"></span>' +
     '<span class="doc">' + t.actualizada + " " + hoy + '</span><button class="btn" id="share" type="button">' + t.compartir + "</button>" +
     '<a class="btn" href="https://t.me/SolFlagBot">' + t.vigilar + '</a><a class="btn" href="' + scan + '">' + t.analizar + "</a></header>" + aviso +
@@ -411,7 +412,7 @@ export function pagina(m, d, mk, reg, now, lang) {
     "<div><b>" + t.correccion + "</b>" + t.algunDato + ' <a href="mailto:solflag.team@gmail.com?subject=' + encodeURIComponent(t.asunto + m) + '">' + t.pide + "</a></div>" +
     "<div><b>" + t.nota + "</b>" + t.notaTxt + "</div></div></footer></div>" +
     '<script>document.getElementById("share").onclick=function(){var u=location.href,t=document.title;if(navigator.share)navigator.share({title:t,url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){var b=document.getElementById("share");b.textContent=' + JSON.stringify(t.copiado) + ";setTimeout(function(){b.textContent=" + JSON.stringify(t.compartir) + "},1800)});};</script>" +
-    (nota ? NOTA_JS : "") + COSTE_JS + COLS_JS + '<script src="https://solflag.com/fondo.js?v=20261111d" defer></script></body></html>';
+    (nota ? NOTA_JS : "") + COSTE_JS + COLS_JS + (PIE_WEB[L] || PIE_WEB.es) + PIE_JS + '<script src="https://solflag.com/fondo.js?v=20261111d" defer></script></body></html>';
 }
 
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -434,9 +435,9 @@ const COLS_JS = '<script>(function(){var g=document.querySelector(".grid");if(!g
 export function noEncontrado(m, lang, fallo) {
   const t = T[lang] || T.es;
   return '<!doctype html><html lang="' + t.lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + t.nfTit + "</title>" +
-    '<meta name="robots" content="noindex"><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;700&family=Unbounded:wght@700&display=swap" rel="stylesheet"><style>' + CSS + "</style></head><body>" + cabecera(t, null) +
+    '<meta name="robots" content="noindex"><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;700&family=Unbounded:wght@700&display=swap" rel="stylesheet"><style>' + CSS + "</style>" + PIE_HEAD + "</head><body>" + cabecera(t, null) +
     '<div class="wrap"><section class="card"><div class="pad"><h1 class="nf">' + (fallo ? t.nfFalloH : t.nfH) + '</h1><p class="muted">' + (fallo ? t.nfFallo : m ? t.nfNoBase : t.nfInval) +
-    '<a href="' + t.web + (m ? "?token=" + esc(m) : "") + '">' + t.nfBusca + '</a>.</p></div></section></div><script src="https://solflag.com/fondo.js?v=20261111d" defer></script></body></html>';
+    '<a href="' + t.web + (m ? "?token=" + esc(m) : "") + '">' + t.nfBusca + '</a>.</p></div></section></div>' + (PIE_WEB[t.lang] || PIE_WEB.es) + PIE_JS + '<script src="https://solflag.com/fondo.js?v=20261111d" defer></script></body></html>';
 }
 
 const HTML_HEAD = { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin",
@@ -514,12 +515,12 @@ export async function indice(db, get, lang) {
     ".ix{max-width:1100px;margin:0 auto;padding:28px 24px 60px}.ix h1{font:600 34px/1.15 Fraunces,serif;margin:0 0 10px}.ix>p{color:var(--dim);max-width:760px;margin:0 0 22px}" +
     ".ixg{border-top:1px solid var(--line);padding:16px 0 8px}.ixg h2{margin:0 0 10px;font:700 12px Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--tq)}" +
     ".ixl{list-style:none;margin:0;padding:0;columns:4 210px;column-gap:24px}.ixl li{break-inside:avoid;padding:4px 0;font-size:14px}.ixl a{color:var(--txt);text-decoration:none}.ixl a:hover{color:var(--tq)}" +
-    ".ixl small{color:var(--dim)}.ixn{color:var(--dim);font-size:12px}</style></head><body>" + cabecera(t, otro) +
+    ".ixl small{color:var(--dim)}.ixn{color:var(--dim);font-size:12px}</style>" + PIE_HEAD + "</head><body>" + cabecera(t, otro) +
     '<main class="ix"><h1>' + x.h1 + "</h1><p>" + x.intro + "</p>" + ecoHtml +
     grupo(x.ped, ped.map((r) => li(r.m, N[r.m] && N[r.m].n, N[r.m] && N[r.m].s, x.veces(r.n)))) +
     grupo(x.lz, lz.map((r) => li(r.m, N[r.m] && N[r.m].n, N[r.m] && N[r.m].s, usd(r.mc24, t.lang)))) +
     '<p class="como"><a href="' + t.web + '">' + x.scan + "</a></p></main>" +
-    '<script src="https://solflag.com/fondo.js?v=20261111d" defer></script></body></html>';
+    (PIE_WEB[t.lang] || PIE_WEB.es) + PIE_JS + '<script src="https://solflag.com/fondo.js?v=20261111d" defer></script></body></html>';
 }
 
 // fetchJSON(url, ttl) se puede cambiar en los tests
