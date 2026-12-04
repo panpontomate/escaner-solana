@@ -15,8 +15,7 @@ T = {
     marca='Escáner de riesgo de Solana. Creado por <a href="https://x.com/elgatotradebtc" target="_blank" rel="noopener">El Gato Trade</a>.',
     her=("Herramientas", [("/", "Escáner"), ("/ecosistema/", "Ecosistema"), ("/acciones/", "Acciones"), ("https://token.solflag.com/", "Fichas de tokens"), ("/sello/", "Sello para tu web"), ("/#instalar", "Instalar la app")]),
     apr=("Aprende", [("/como-funciona/", "Cómo funciona"), ("/guias/", "Guías"), ("/blog/", "Blog · Avances"), ("/acierto/", "Datos y acierto")]),
-    con=("Contacto", [("mailto:solflag.team@gmail.com", "solflag.team@gmail.com"), ("https://x.com/solflagTeam", "X @solflagTeam"), ("https://t.me/SolFlagBot", "Bot de Telegram"),
-                      ("https://github.com/panpontomate/solana-risk-engine", "Código abierto"), ("/apoya/", "♥ Apoya SolFlag")]),
+    con=("Contacto", [("mailto:solflag.team@gmail.com", "solflag.team@gmail.com"), ("https://x.com/solflagTeam", "X @solflagTeam"), ("https://t.me/SolFlagBot", "Bot de Telegram"), ("/apoya/", "♥ Apoya SolFlag")]),
     fuera=["SolFlag es una herramienta orientativa, no consejo financiero.", "Creado por El Gato Trade."]),
   "en": dict(
     aviso="It helps you spot warning signs. Not a guarantee and not financial advice — a low-risk token can still be a scam. Concentration is computed from individual wallets (pools and programs are excluded), but an exchange or a fund can count as a person.",
@@ -26,8 +25,7 @@ T = {
     marca='Solana risk scanner. Created by <a href="https://x.com/elgatotradebtc" target="_blank" rel="noopener">El Gato Trade</a>.',
     her=("Tools", [("/en/", "Scanner"), ("/en/ecosystem/", "Ecosystem"), ("/en/stocks/", "Stocks"), ("https://token.solflag.com/en/", "Token pages"), ("/en/badge/", "Badge for your website"), ("/en/#instalar", "Install the app")]),
     apr=("Learn", [("/en/how-it-works/", "How it works"), ("/en/guides/", "Guides"), ("/en/blog/", "Blog · Updates"), ("/en/accuracy/", "Data and accuracy")]),
-    con=("Contact", [("mailto:solflag.team@gmail.com", "solflag.team@gmail.com"), ("https://x.com/solflagTeam", "X @solflagTeam"), ("https://t.me/SolFlagBot", "Telegram bot"),
-                     ("https://github.com/panpontomate/solana-risk-engine", "Open source"), ("/en/support/", "♥ Support SolFlag")]),
+    con=("Contact", [("mailto:solflag.team@gmail.com", "solflag.team@gmail.com"), ("https://x.com/solflagTeam", "X @solflagTeam"), ("https://t.me/SolFlagBot", "Telegram bot"), ("/en/support/", "♥ Support SolFlag")]),
     fuera=["SolFlag is a guidance tool, not financial advice.", "Created by El Gato Trade."]),
 }
 
