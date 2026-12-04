@@ -642,7 +642,6 @@ export const TEXT = {
   "Preparando…": "Getting ready…",
   "Cancelar": "Cancel",
   "Filtrar por riesgo": "Filter by risk",
-  "Código abierto": "Open source",
   "No se pudo cargar el motor del escáner desde cdn.jsdelivr.net. Revisa tu conexión a internet y recarga la página.": "The scanner engine could not load from cdn.jsdelivr.net. Check your internet connection and reload the page.",
 
   // ---------- risk levels, types, lights ----------
