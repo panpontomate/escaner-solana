@@ -597,10 +597,13 @@ async function selloRuta(req, env) {
 export default {
   async scheduled(event, env, ctx) {
     if (event.cron !== "7 * * * *") return ctx.waitUntil(lanzarWorkflow(env, "recogida.yml"));
-    ctx.waitUntil(selloVuelta(env, event.scheduledTime).catch((e) => console.log("sello: " + (e && e.message))));   // el sello, cada hora
+    // el sello, cada hora. Con await (no waitUntil): lo que queda en waitUntil al acabar scheduled() solo tiene ~30 s,
+    // y el 4/12 a las 16:07 la vuelta se cortó tras los 3 primeros de 41 (con await el cron de cada hora tiene hasta 15 min)
+    const sello = selloVuelta(env, event.scheduledTime).catch((e) => console.log("sello: " + (e && e.message)));
     const h = new Date(event.scheduledTime).getUTCHours();
     // 28/11: ecosistema (con normal.json para «Los 3 que más se mueven») y emisores también se los saltaba GitHub: van en la vuelta de la hora
     ctx.waitUntil(Promise.all([lanzarWorkflow(env, "caras.yml"), h === 6 ? lanzarWorkflow(env, "ecosistema.yml") : null, h === 7 ? lanzarWorkflow(env, "emisores.yml") : null]));
+    await sello;
   },
   async fetch(req, env, ctx) {
     const cache = typeof caches !== "undefined" ? caches.default : null;
