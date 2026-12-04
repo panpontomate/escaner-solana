@@ -208,7 +208,7 @@ export const NOTA_CSS = ".hn-f{display:grid;grid-template-columns:auto minmax(0,
   ".hn-l{list-style:none;margin:8px 0 0;padding:0}.hn-l li{display:grid;grid-template-columns:52px 230px minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line2)}" +
   ".hn-l li.on{background:rgba(142,197,207,.06)}.hn-d{font:700 13px monospace}.hn-d i{font-style:normal;font-weight:600;opacity:.8}.hn-ws{display:flex;flex-direction:column;gap:4px}.hn-t{font-size:13px}" +
   ".hn-t em{font-style:normal;font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-right:8px;white-space:nowrap}" +
-  ".hn-pie{margin:8px 0 0;font-size:12px;color:var(--dim)}.hn-pie a{color:var(--tq)}" +
+  ".hn-pie{margin:8px 0 0;font-size:12px;color:var(--dim)}.hn-pie a{color:var(--tq)}.hn-sello{font-size:13px}.hn-sello a{font-weight:700;text-decoration:none}" +
   "@media (max-width:600px){.hn-f{grid-template-columns:auto minmax(0,1fr)}.hn-r{grid-column:1/-1}.hn-l li{grid-template-columns:44px minmax(0,1fr)}.hn-ws{grid-column:1/-1}}";
 export const NOTA_JS = '<script>(function(){var c=document.querySelector(".hn");if(!c)return;' +
   'c.querySelectorAll(".hn-r button").forEach(function(b){b.onclick=function(){c.querySelectorAll(".hn-r button").forEach(function(o){o.setAttribute("aria-pressed",o===b);});' +

@@ -12,6 +12,7 @@
 //                                  tokens soltaron (Helius); una semana en la caché si ya pasó
 //   GET  /api/logo/<mint>         el logo del token (getAsset de Helius), una semana en la caché
 //   GET  /api/lanzaderas          por plataforma: tokens que vimos nacer y cuántos murieron a las 24 h (registro)
+//   GET  /api/sello/<mint>?lang=en   para la página /sello/: si el token puede llevar el sello y por qué (sello.js)
 //   GET  /api/apoya               saldo y movimientos de la wallet de donaciones (apoya.js), 5 min en caché
 //   GET  /api/acciones            activos tokenizados (lista diaria) frente al precio real: prima, bolsa abierta, liquidez (acciones.js)
 //   GET  /api/cotiza/<mint>        dónde se negocia: pools de la cadena y exchanges con comisión, identidad y MiCA (cotiza.js)
@@ -22,7 +23,7 @@
 //   GET  /api/ballenas/<mint>      de un token que sigue la recogida: historial de «quién la tiene», avisos de las 20 mayores
 //                                  cuentas y operaciones grandes de 24 h (Escáner › Ballenas, 5 min en caché)
 //   POST /api/rpc                  plan B de RPC de la web (Helius; solo lectura, 60/min por conexión y tope diario)
-//   (por token.solflag.com, la ficha pública de cada token: ver ficha.js)
+//   (por token.solflag.com, la ficha pública de cada token: ver ficha.js, y el sello en /sello/<mint>.svg: ver sello.js)
 //   POST /api/visto/<mint>         la web avisa de que alguien escaneó ese token: se apunta solo el token y cuántas
 //                                  veces (tabla pedidos), nada de quién. El recolector lo analiza después él mismo
 //
@@ -33,6 +34,7 @@ import { ficha, HOST as FICHA_HOST } from "./ficha.js";
 import { acciones } from "./acciones.js";
 import { cotiza } from "./cotiza.js";
 import { apoya } from "./apoya.js";
+import { obtener as selloObtener, vuelta as selloVuelta, selloSVG, info as selloInfo } from "./sello.js";
 
 export const V = 1;
 export const LIST = 25;            // lanzamientos y compras que se devuelven, los más recientes
@@ -361,7 +363,7 @@ export function rpcValido(q) {
 // esquivan cambiando de IP; este cuenta el total del día en D1 (tabla gasto) y al pasarlo esas rutas dan 429 hasta
 // el día siguiente (UTC). COSTE = créditos aproximados por petición. Si D1 falla, no se corta nada.
 export const TOPE_DIA = 10000;
-export const COSTE = { rpc: 1, top: 1, logo: 10, apoya: 12, ventas: 10, caida: 10 };
+export const COSTE = { rpc: 1, top: 1, logo: 10, apoya: 12, ventas: 10, caida: 10, sello: 5 };
 export async function presupuesto(db, coste, ahora) {
   if (!db) return true;
   try {
@@ -399,6 +401,14 @@ async function rpcPlanB(req, env) {
 const CON_PARAMS = /^\/api\/(ventas|caida|marcas)\//;
 export function claveCache(req) {
   const u = new URL(req.url);
+  // el sello: solo cuentan tema y lang (con otros parámetros se saltaría la caché)
+  if (/^\/(api\/)?sello\//.test(u.pathname)) {
+    const q = new URLSearchParams();
+    if (u.searchParams.get("tema") === "claro") q.set("tema", "claro");
+    if (u.searchParams.get("lang") === "en") q.set("lang", "en");
+    u.search = q.toString();
+    return new Request(u.toString(), { method: "GET" });
+  }
   if (!u.search || CON_PARAMS.test(u.pathname)) return req;
   u.search = "";
   return new Request(u.toString(), { method: "GET" });
@@ -409,6 +419,14 @@ export async function handle(req, env) {
   if (req.method === "POST" && p.length === 4 && p[1] === "api" && p[2] === "visto") return visto(req, env, p[3]);
   if (req.method === "POST" && p.length === 3 && p[1] === "api" && p[2] === "rpc") return rpcPlanB(req, env);
   if (req.method !== "GET") return fail(405, "only GET");
+  if (p.length === 4 && p[1] === "api" && p[2] === "sello") {
+    if (!ADDR.test(p[3])) return fail(400, "not a Solana address");
+    if (!(await limiteCaro(req, env))) return fail(429, "too many requests");
+    try {
+      const st = await selloObtener(env, p[3], Date.now(), { gasto: () => presupuesto(env.DB, COSTE.sello, Date.now()) });
+      return json(Object.assign({ v: V }, selloInfo(st, new URL(req.url).searchParams.get("lang"))));
+    } catch (e) { return fail(e && e.message === "presupuesto" ? 429 : 503, "badge unavailable"); }
+  }
   if (p.length === 3 && p[1] === "api" && p[2] === "lanzaderas") {
     try { const res = json(await lanzaderas(env.DB)); res.headers.set("cache-control", "public, max-age=21600"); return res; } catch (e) { return fail(503, "database unavailable"); }
   }
@@ -562,9 +580,24 @@ async function lanzarWorkflow(env, wf) {
   if (r.status !== 204) console.log(wf + ": GitHub contestó " + r.status + " " + (await r.text()).slice(0, 200));
 }
 
+// token.solflag.com/sello/<mint>.svg[?tema=claro][&lang=en]: el sello (sello.js). Si algo falla, un sello «Sin mercado»
+// nunca: un error de 503 sin caché (el <img> se queda vacío un rato, mejor que enseñar un nivel falso).
+async function selloRuta(req, env) {
+  const u = new URL(req.url), m = (u.pathname.match(/^\/sello\/([1-9A-HJ-NP-Za-km-z]{32,44})\.svg$/) || [])[1];
+  if (!m) return new Response("not found", { status: 404, headers: { "cache-control": "no-store" } });
+  const L = u.searchParams.get("lang") === "en" ? "en" : "es", ahora = Date.now();
+  let st = null;
+  try { st = await selloObtener(env, m, ahora, { pide: true, gasto: () => presupuesto(env.DB, COSTE.sello, ahora) }); }
+  catch (e) { return new Response("unavailable", { status: 503, headers: { "cache-control": "no-store", "retry-after": "600" } }); }
+  return new Response(selloSVG(st || { tier: "NONE", t: ahora }, u.searchParams.get("tema"), L, ahora), { headers: {
+    "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=900", "access-control-allow-origin": "*",
+    "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'" } });
+}
+
 export default {
   async scheduled(event, env, ctx) {
     if (event.cron !== "7 * * * *") return ctx.waitUntil(lanzarWorkflow(env, "recogida.yml"));
+    ctx.waitUntil(selloVuelta(env, event.scheduledTime).catch((e) => console.log("sello: " + (e && e.message))));   // el sello, cada hora
     const h = new Date(event.scheduledTime).getUTCHours();
     // 28/11: ecosistema (con normal.json para «Los 3 que más se mueven») y emisores también se los saltaba GitHub: van en la vuelta de la hora
     ctx.waitUntil(Promise.all([lanzarWorkflow(env, "caras.yml"), h === 6 ? lanzarWorkflow(env, "ecosistema.yml") : null, h === 7 ? lanzarWorkflow(env, "emisores.yml") : null]));
@@ -577,7 +610,8 @@ export default {
       if (hit) return hit;
     }
     // token.solflag.com: la ficha pública de cada token (ficha.js); el resto, la API
-    const res = new URL(req.url).hostname === FICHA_HOST ? await ficha(req, env) : await handle(req, env);
+    const u = new URL(req.url);
+    const res = u.hostname !== FICHA_HOST ? await handle(req, env) : /^\/sello\//.test(u.pathname) ? await selloRuta(req, env) : await ficha(req, env);
     if (cache && req.method === "GET" && res.status === 200) ctx.waitUntil(cache.put(key, res.clone()));
     return res;
   }

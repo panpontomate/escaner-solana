@@ -1,0 +1,63 @@
+/* Página /sello/ y /en/badge/ (generada con tools/paginas/sello.mjs; maqueta aprobada 3/12 en maquetas/sello/) */
+.wrap{max-width:980px}
+.se-busca{display:flex;gap:10px;margin:16px 0 8px}
+.se-busca input{flex:1;min-width:0;font:15px Manrope,sans-serif;color:var(--fg);background:rgba(12,10,28,.85);border:1px solid var(--line);border-radius:12px;padding:13px 16px}
+.se-busca button{font:700 15px Manrope,sans-serif;background:var(--kick);color:#05040d;border:0;border-radius:12px;padding:0 22px;cursor:pointer}
+
+
+.se-res{margin:18px 0 0;padding:18px 0 4px;border-top:1px solid var(--line)}
+.se-tok{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.se-tok img{width:40px;height:40px;border-radius:50%}
+.se-tok b{font-size:19px}.se-tok small{color:var(--muted);font-size:13px;margin-left:6px}
+.se-ok{color:var(--bajo);font-weight:700}.se-no{color:var(--medio);font-weight:700}
+.se-vistas{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
+.se-vistas .claro{background:#f2f4f7;border-radius:12px;padding:10px}
+.se-falta{border-left:3px solid var(--medio);background:rgba(251,191,36,.07);padding:12px 16px;margin:14px 0 0;font-size:15px}
+
+/* el sello */
+.sello{display:inline-flex;align-items:center;gap:11px;width:250px;height:64px;padding:0 14px 0 11px;border-radius:12px;text-decoration:none;font-family:Manrope,system-ui,sans-serif;border:1px solid;flex:none;text-align:left}
+.sello img{width:34px;height:34px;flex:none}
+.sello .sl-t{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.2}
+.sello .sl-a{font-size:10.5px;letter-spacing:.04em;opacity:.75}
+.sello .sl-a b{font-family:Unbounded,sans-serif;font-weight:700;letter-spacing:0;display:inline;font-size:inherit}
+.sello .sl-n{font-size:15px;font-weight:800;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.sello .sl-n i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.sello .sl-r{font-size:10.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.sello.osc{background:#0c0a1c;border-color:rgba(196,181,253,.28);color:#f1eeff}
+.sello.cla{background:#fff;border-color:#d9e0e8;color:#131a23}
+.osc.dia .sl-n{color:#7dd3fc}.osc.bajo .sl-n{color:#4ade80}.osc.medio .sl-n{color:#fbbf24}.osc.alto .sl-n{color:#ff6b6b}
+.sello.cla .sl-a b{color:#131a23}.cla.dia .sl-n{color:#0369a1}.cla.bajo .sl-n{color:#1b7f50}.cla.medio .sl-n{color:#a96a14}.cla.alto .sl-n{color:#bf3128}
+.osc.medio{border-color:rgba(251,191,36,.45)}.osc.alto{border-color:rgba(255,107,107,.55)}
+
+/* código */
+.se-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 8px}
+.se-tabs button{font:600 13px Manrope,sans-serif;background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 12px;cursor:pointer}
+.se-tabs button[aria-pressed=true]{color:var(--kick);border-color:var(--kick)}
+.se-code{position:relative;font:13px/1.6 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:rgba(8,6,20,.9);border:1px solid rgba(142,197,207,.45);border-radius:12px;padding:16px 18px;padding-right:96px;color:#d8d2f5;white-space:pre-wrap;word-break:break-all;margin:0}
+.se-code button{position:absolute;top:10px;right:10px;font:700 13px Manrope,sans-serif;background:var(--kick);color:#05040d;border:0;border-radius:8px;padding:6px 12px;cursor:pointer}
+.se-donde{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:16px 0 0;border-top:1px solid var(--line)}
+.se-donde div{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.se-donde b{display:block;color:var(--fg)}.se-donde span{color:var(--muted)}
+
+/* estados */
+.se-est{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin-top:10px}
+.se-est>div{padding:14px 0;border-bottom:1px solid var(--line)}
+.se-est p{margin:8px 0 0;font-size:14px;color:var(--muted)}
+
+/* reglas y preguntas */
+.se-reg{list-style:none;padding:0;margin:10px 0 0}
+.se-reg li{padding:11px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.se-faq details{border-bottom:1px solid var(--line);padding:12px 0}
+.se-faq summary{cursor:pointer;font-weight:700}
+.se-faq p{margin:8px 0 0;color:var(--soft);font-size:15px}
+@media (max-width:720px){
+  .se-busca{flex-direction:column}.se-busca button{padding:12px}
+  .se-donde{grid-template-columns:1fr 1fr}.se-est{grid-template-columns:1fr}
+}
+
+/* 4/12: el paso 2 apagado hasta comprobar un token que puede llevarlo; código en <pre> con el botón fuera */
+.se-off .se-tabs,.se-off .se-code{opacity:.35;pointer-events:none}
+.se-antes{font-size:14.5px;color:var(--medio);margin:6px 0 0}
+.se-code pre{margin:0;font:inherit;white-space:pre-wrap;word-break:break-all;min-height:1.6em}
+.se-no{color:var(--medio);font-weight:600}
+.se-vistas img{display:block}

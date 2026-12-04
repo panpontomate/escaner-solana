@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>if(top!==self){try{if(top.location.host!==location.host)throw 0}catch(e){document.documentElement.style.display="none";try{top.location.replace(location.href)}catch(f){}}}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SolFlag badge for your website · SolFlag</title>
+<meta name="description" content="If your token looks good on SolFlag, put the badge on your website: it updates itself every hour and links to its profile. Free, and it cannot be bought.">
+<meta property="og:title" content="SolFlag badge for your website · SolFlag">
+<meta property="og:description" content="If your token looks good on SolFlag, put the badge on your website: it updates itself every hour and links to its profile. Free, and it cannot be bought.">
+<meta property="og:url" content="https://solflag.com/en/badge/">
+<meta property="og:image" content="https://solflag.com/og-en.png?v=2">
+<link rel="canonical" href="https://solflag.com/en/badge/">
+<link rel="alternate" hreflang="es" href="https://solflag.com/sello/">
+<script data-goatcounter="https://solflag.goatcounter.com/count" async src="/count.js"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<style>
+/* Mismo aspecto que solflag.com: lila oscuro, turquesa pastel y titulares con serifa */
+:root{--bg:#0e0926;--card:rgba(24,17,62,.96);--line:rgba(196,181,253,.3);--fg:#f1eeff;--muted:#c9c1ea;--soft:#ddd7f5;--kick:#8ec5cf;--accent:#7ab8c4;--alto:#ff6b6b;--bajo:#4ade80;--medio:#fbbf24;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--fg);font:17px/1.65 Manrope,'Segoe UI',system-ui,sans-serif;background:radial-gradient(1100px 720px at 88% -8%,rgba(139,92,246,.38),transparent 62%),radial-gradient(900px 640px at -12% 30%,rgba(192,38,211,.16),transparent 60%),linear-gradient(180deg,#140d33 0%,#0e0926 45%,#0a061c 100%) fixed;background-color:var(--bg);padding:0 16px 64px}
+a{color:var(--kick)}
+a:hover{color:#c3e2e7}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:780px;margin:0 auto}
+header{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid rgba(196,181,253,.22)}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none}
+.logo svg,.logo .ico{width:42px;height:42px;flex:none}
+.wm{display:inline-block;font-family:Unbounded,'Arial Black',sans-serif;font-weight:700;line-height:1.15;letter-spacing:-.03em;background:linear-gradient(90deg,#7fd0dc,#9fb4f2 50%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-mask-image:linear-gradient(90deg,#000 55%,rgba(0,0,0,.3));mask-image:linear-gradient(90deg,#000 55%,rgba(0,0,0,.3));font-size:25px}
+.back{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:14px;background:var(--accent);color:#140e31;font-weight:700;text-decoration:none}
+.back:hover{color:#140e31;filter:brightness(1.06)}
+.intro{padding:52px 0 18px}
+.kick{margin:0;color:var(--kick);font-size:.8rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+h1{font:800 clamp(2.4rem,6vw,3.6rem)/1.05 Fraunces,Georgia,serif;margin:14px 0 0;color:#f7f4ff;text-wrap:balance}
+.intro p{color:var(--soft);font-size:1.08rem;margin:16px 0 0;max-width:600px}
+.toc{display:flex;flex-direction:column;gap:2px;margin:28px 0 0;padding:16px 20px;background:var(--card);border:1px solid var(--line);border-radius:20px}
+.toc a{display:flex;gap:14px;padding:8px 0;text-decoration:none;color:var(--fg)}
+.toc a:hover b{color:var(--kick)}
+.toc time{color:var(--muted);font-size:.88rem;flex:none;width:92px;padding-top:2px}
+article{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px;scroll-margin-top:16px}
+article time{color:var(--muted);font-size:.9rem}
+article h2{font:700 clamp(1.6rem,4vw,2.2rem)/1.15 Fraunces,Georgia,serif;margin:8px 0 14px;color:#f7f4ff;text-wrap:balance}
+article h3{font-size:1.1rem;margin:24px 0 6px}
+article p{margin:0 0 14px;color:var(--soft)}
+article ul{margin:0 0 14px;padding-left:22px;color:var(--soft)}
+article li{margin:6px 0}
+article b{color:#fff}
+article p.nota{border-left:3px solid var(--medio);background:rgba(251,191,36,.08);border-radius:0 12px 12px 0;padding:10px 14px;font-size:.95rem}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.tags span{border:1px solid #5e4bb0;border-radius:999px;padding:3px 12px;font-size:.8rem;color:#ece8fd}
+.fig{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.fig div{background:#1d1550;border:1px solid #3a2c7a;border-radius:16px;padding:14px 16px}
+.fig b{display:block;font:800 1.8rem/1.1 Fraunces,Georgia,serif}
+.fig span{color:var(--muted);font-size:.88rem}
+.share{display:flex;flex-wrap:wrap;gap:16px;margin-top:6px;padding-top:16px;border-top:1px solid rgba(196,181,253,.22);font-size:.92rem}
+footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(196,181,253,.22);display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;color:var(--muted);font-size:.92rem}
+footer .wm{font-size:17px}
+footer p{flex-basis:100%;margin:6px 0 0;font-size:.84rem}
+@media (max-width:620px){
+  body{font-size:16px}
+  .logo svg,.logo .ico{width:36px;height:36px}.wm{font-size:21px}
+  article{padding:22px 20px}
+  .toc time{width:78px}
+}
+</style>
+
+<style>
+.lang{margin:18px 0 0;font-size:.95rem}
+.upd{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+.fig div.k b{color:var(--kick)}
+article table{width:100%;border-collapse:collapse;margin:4px 0 14px;font-size:.93rem}
+article td,article th{text-align:left;vertical-align:top;padding:8px 8px;border-top:1px solid rgba(196,181,253,.22);color:var(--soft)}
+article th{color:var(--kick);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;border-top:0}
+article td.n,article th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+article tr.base td{background:rgba(122,184,196,.1);color:#fff;font-weight:600}
+article tr.few td{opacity:.6}
+article code{font-size:.8rem;color:var(--muted);word-break:break-all}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.pill.HIGH{background:rgba(255,107,107,.18);color:var(--alto)}.pill.MEDIUM{background:rgba(251,191,36,.16);color:var(--medio)}
+.pill.LOW{background:rgba(74,222,128,.16);color:var(--bajo)}.pill.x{background:rgba(196,181,253,.16);color:var(--muted)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.dl{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px;padding:0;list-style:none}
+.dl a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid #5e4bb0;border-radius:12px;text-decoration:none;font-size:.9rem}
+.dl small{color:var(--muted);margin-left:6px}
+dl.fmt{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0 0 14px;font-size:.93rem}
+dl.fmt dt{font-family:ui-monospace,Consolas,monospace;color:#fff}
+dl.fmt dd{margin:0;color:var(--soft)}
+#err{display:none}
+@media (max-width:520px){article table{font-size:.8rem} article td,article th{padding:7px 4px} article th,article th.n{white-space:normal;font-size:.62rem;letter-spacing:.04em} .hide-s{display:none} .pill{font-size:.68rem;padding:1px 6px} article{padding:20px 14px} dl.fmt{grid-template-columns:1fr} dl.fmt dd{margin-bottom:6px}}
+@media (max-width:360px){#alive code{display:none} article code{font-size:.66rem} article td,article th{padding:6px 3px}}
+</style>
+<link href="/paginas.css?v=20261111c" rel="stylesheet">
+<link rel="icon" href="/marca/solflag-icono.svg?v=1" type="image/svg+xml"><link rel="icon" href="/marca/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/marca/app-180.png"><link rel="manifest" href="/en/manifest.webmanifest"><meta name="theme-color" content="#05040d"><meta name="apple-mobile-web-app-title" content="SolFlag">
+<link href="/barra-movil.css?v=1" rel="stylesheet">
+<link rel="stylesheet" href="/pie.css?v=1">
+<link href="/apoya/apoya.css?v=1" rel="stylesheet">
+<link href="/sello/sello.css?v=1" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="/en/" title="SolFlag">
+    <img class="ico" src="/marca/solflag-icono.svg?v=1" alt="" width="44" height="44">
+    <span class="wm" translate="no">Solflag</span>
+  </a>
+  <nav class="pnav" aria-label="Sections"><a href="/en/?v=escaner">Scanner</a><a href="/en/ecosystem/">Ecosystem</a><a href="/en/?v=lista">My list</a><a href="/en/?v=confluencia">Compare</a><a class="pbot" href="https://t.me/SolFlagBot" target="_blank" rel="noopener">Telegram bot</a></nav>
+  <a class="plang" href="/sello/" hreflang="es" title="Versión en español">ES</a>
+</header>
+<article>
+<div class="ap-hero">
+  <p class="kick">SolFlag badge</p>
+  <h1>Show on your website<br>what we see on-chain.</h1>
+  <p>If your token looks good on SolFlag, you can put this badge on your website. It updates itself and links to its profile, where anyone can see who launched it, who holds it and why it has that level. It is free and cannot be bought: it comes from the data.</p>
+</div>
+
+<section class="ap-sec">
+  <p class="kick">1 · Check your token</p>
+  <h2>Can it carry the badge?</h2>
+  <p class="n">Paste the token address. Tokens that show «No major warnings» or «Few warnings» today can carry it.</p>
+  <form class="se-busca" id="se-form">
+    <input id="se-mint" placeholder="Token address (mint)" aria-label="Token address (mint)" spellcheck="false" autocomplete="off" translate="no">
+    <button type="submit">Check</button>
+  </form>
+  <div class="se-res" id="se-res" hidden></div>
+</section>
+
+<section class="ap-sec se-off" id="se-paso2">
+  <p class="kick">2 · Copy the code</p>
+  <h2>Paste it wherever you want it to show</h2>
+  <p class="n">It is an image inside a normal link: it works on any website, with no JavaScript or cookies, and does not slow the page down.</p>
+  <p class="se-antes" id="se-antes">First check your token in step 1: the code appears here when it can carry it.</p>
+  <div class="se-tabs" role="group" aria-label="Format">
+    <button type="button" aria-pressed="true" data-f="osc">Dark website</button>
+    <button type="button" aria-pressed="false" data-f="cla">Light website</button>
+    <button type="button" aria-pressed="false" data-f="md">Markdown (GitHub, docs)</button>
+    <button type="button" aria-pressed="false" data-f="es">In Spanish</button>
+  </div>
+  <div class="se-code"><button type="button" id="se-copiar">Copy</button><pre id="se-code" translate="no"></pre></div>
+  <div class="se-donde">
+    <div><b>Website footer</b><span>next to audits and socials</span></div>
+    <div><b>Security page</b><span>or «Token» page</span></div>
+    <div><b>GitHub README</b><span>with the Markdown version</span></div>
+    <div><b>Docs</b><span>GitBook, Notion, Mintlify</span></div>
+  </div>
+</section>
+
+<section class="ap-sec">
+  <p class="kick">3 · It is live</p>
+  <h2>If something changes, the badge shows it</h2>
+  <p class="n">It is worked out by the same engine as the Scanner and the bot, every hour. It does not disappear if the token gets worse: it shows the new level and the reason, so whoever sees it knows.</p>
+  <div class="se-est">
+    <div><span class="sello osc dia"><img src="/sello/icono.svg" alt=""><span class="sl-t"><span class="sl-a"><b>SolFlag</b> · checked 20 min ago</span><span class="sl-n"><i></i>No major warnings</span><span class="sl-r">✓ Verified project · view profile ›</span></span></span><p>The highest level. «Verified project» only if it meets the public rules.</p></div>
+    <div><span class="sello osc bajo"><img src="/sello/icono.svg" alt=""><span class="sl-t"><span class="sl-a"><b>SolFlag</b> · checked 20 min ago</span><span class="sl-n"><i></i>Few warnings</span><span class="sl-r">Who launched it and who holds it ›</span></span></span><p>It can carry it too. It is the highest a memecoin can get.</p></div>
+    <div><span class="sello osc medio"><img src="/sello/icono.svg" alt=""><span class="sl-t"><span class="sl-a"><b>SolFlag</b> · checked 1 h ago</span><span class="sl-n"><i></i>Check</span><span class="sl-r">The largest holds 38.2% ›</span></span></span><p>If it gets worse, the reason shows in one line.</p></div>
+    <div><span class="sello osc alto"><img src="/sello/icono.svg" alt=""><span class="sl-t"><span class="sl-a"><b>SolFlag</b> · checked 10 min ago</span><span class="sl-n"><i></i>Serious warning</span><span class="sl-r">More tokens can be minted ›</span></span></span><p>Same with «Many warnings». Removing it from your website is up to you.</p></div>
+  </div>
+</section>
+
+<section class="ap-sec">
+  <p class="kick">4 · The rules</p>
+  <h2>The same for everyone</h2>
+  <ul class="se-reg">
+    <li><b>Who can use it:</b> any token that shows «No major warnings» or «Few warnings» today. No sign-up, no asking for permission.</li>
+    <li><b>It is never sold.</b> Not for donations, not with any paid plan. The level is not negotiable either.</li>
+    <li><b>Same engine for everyone:</b> carrying the badge gets no special treatment.</li>
+    <li><b>If it drops to «Check» or worse,</b> this page stops giving the code for that token until it improves; anyone who already has it sees the alert.</li>
+    <li><b>It is not a buy recommendation.</b> It says what we see on-chain, not whether it will go up.</li>
+  </ul>
+</section>
+
+<section class="ap-sec se-faq">
+  <p class="kick">5 · Questions</p>
+  <h2>What people usually ask</h2>
+  <details><summary>Does it cost anything?</summary><p>No. And there is no paid version of the badge.</p></details>
+  <details><summary>How often does it update?</summary><p>Every hour, with the same calculation as the Scanner.</p></details>
+  <details><summary>I think my token's level is wrong, what do I do?</summary><p>Write to us from the profile («Ask us to fix it») with the proof. If you are right, we change it for everyone, not just for your token.</p></details>
+  <details><summary>Can I change the size or the colours?</summary><p>You can choose the dark or the light version. The text and the level cannot be changed: that is what gives it value.</p></details>
+</section>
+</article>
+<script>
+(function(){
+var L={"mal":"That does not look like a Solana address.","nada":"We could not find that token.","err":"We could not check it right now. Try again in a few minutes.","si":"✓ It can carry the badge.","hoy":"Today it shows «{n}»","verif":" and it is a verified project","verFicha":"See its profile ›","no":"It cannot carry the badge right now.","noTxt":" Today it shows «{n}»{m}. When it gets back to «Few warnings» or better, the code will appear here.","porque":"See why in its profile ›","alt":"SolFlag badge","api":"https://api.solflag.com/api/sello/","ficha":"https://token.solflag.com/en/","fichaEs":"https://token.solflag.com/","fichaEn":"https://token.solflag.com/en/","copiar":"Copy","copiado":"Copied ✓","lang":"en"};
+var $=function(i){return document.getElementById(i)},MINT="",FMT="osc";
+var ADDR=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function corta(m){return m.slice(0,4)+"…"+m.slice(-4)}
+function img(m,q){return "https://token.solflag.com/sello/"+m+".svg"+(q?"?"+q:"")}
+function codigo(){
+  var m=MINT,es=L.lang==="es",otra=FMT==="en"||FMT==="es",lg=otra?FMT:L.lang,href=(lg==="en"?L.fichaEn:L.fichaEs)+m,q=FMT==="cla"?"tema=claro":lg==="en"?"lang=en":"",alt=e(L.alt);
+  if(FMT==="md")return "[!["+L.alt+"]("+img(m,L.lang==="en"?"lang=en":"")+")]("+L.ficha+m+")";
+  return '<a href="'+href+'">\n  <img src="'+img(m,FMT==="cla"&&L.lang==="en"?"tema=claro&lang=en":q)+'"\n       alt="'+alt+'" width="250" height="64">\n</a>';
+}
+function pinta(){$("se-code").textContent=MINT?codigo():""}
+function paso2(on){$("se-paso2").classList.toggle("se-off",!on);$("se-antes").hidden=on;if(!on){MINT="";pinta()}}
+document.querySelectorAll(".se-tabs button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".se-tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});FMT=b.getAttribute("data-f");pinta()}});
+$("se-copiar").onclick=function(){if(!MINT)return;var b=this;navigator.clipboard.writeText($("se-code").textContent).then(function(){b.textContent=L.copiado;setTimeout(function(){b.textContent=L.copiar},1600)})};
+function mira(m){
+  var r=$("se-res");r.hidden=false;
+  if(!ADDR.test(m)){r.innerHTML="<p class='se-no'>"+L.mal+"</p>";paso2(false);return}
+  r.innerHTML="<p class='n'>"+"Reading the chain…"+"</p>";paso2(false);
+  fetch(L.api+m+(L.lang==="en"?"?lang=en":"")).then(function(x){return x.ok?x.json():null}).then(function(j){
+    if(!j){r.innerHTML="<p class='se-no'>"+L.err+"</p>";return}
+    if(!j.found){r.innerHTML="<p class='se-no'>"+L.nada+"</p>";return}
+    var tok="<div class='se-tok'><b>"+e(j.sym?"$"+j.sym:corta(m))+"</b><small translate='no'>"+corta(m)+"</small></div>";
+    if(j.puede){
+      MINT=m;r.innerHTML=tok+"<p><span class='se-ok'>"+L.si+"</span> "+L.hoy.replace("{n}",e(j.nivel))+(j.verificado?L.verif:"")+". <a href='"+L.ficha+m+"'>"+L.verFicha+"</a></p>"+
+        "<div class='se-vistas'><img src='"+img(m,L.lang==="en"?"lang=en":"")+"' width='250' height='64' alt=''><span class='claro'><img src='"+img(m,"tema=claro"+(L.lang==="en"?"&lang=en":""))+"' width='250' height='64' alt=''></span></div>";
+      paso2(true);pinta();
+    }else{
+      r.innerHTML=tok+"<div class='se-falta'><b>"+L.no+"</b>"+L.noTxt.replace("{n}",e(j.nivel)).replace("{m}",j.motivo?": "+e(j.motivo.charAt(0).toLowerCase()+j.motivo.slice(1)):"")+" <a href='"+L.ficha+m+"'>"+L.porque+"</a></div>";
+    }
+  }).catch(function(){r.innerHTML="<p class='se-no'>"+L.err+"</p>"});
+}
+$("se-form").onsubmit=function(ev){ev.preventDefault();var m=$("se-mint").value.trim();if(m){history.replaceState(null,"","?token="+m);mira(m)}};
+var q=new URLSearchParams(location.search).get("token");if(q){$("se-mint").value=q;mira(q.trim())}
+})();
+</script>
+<footer class="pie3">
+  <div class="pf-av"><div><p>It helps you spot warning signs. Not a guarantee and not financial advice — a low-risk token can still be a scam. Concentration is computed from individual wallets (pools and programs are excluded), but an exchange or a fund can count as a person.</p><p>We count visits and analyses anonymously, with no cookies and no personal data. <a href="/en/privacy/">Privacy</a> · <a href="/en/terms/">Terms of use</a></p></div><div><p>Market data: DexScreener and GeckoTerminal (<a href="https://www.coingecko.com/" target="_blank" rel="noopener">Powered by CoinGecko</a>) · RugCheck analysis · Solana via Helius. Our data, under the <a href="/en/accuracy/#license">CC BY-NC 4.0 license</a>.</p></div></div>
+  <div class="pf-g"><div class="pf-mar"><span class="wm" translate="no">Solflag</span><p>Solana risk scanner. Created by <a href="https://x.com/elgatotradebtc" target="_blank" rel="noopener">El Gato Trade</a>.</p></div>
+    <div class="pf-her"><h4>Tools</h4><ul><li><a href="/en/">Scanner</a></li><li><a href="/en/ecosystem/">Ecosystem</a></li><li><a href="/en/stocks/">Stocks</a></li><li><a href="https://token.solflag.com/en/">Token pages</a></li><li><a href="/en/badge/">Badge for your website</a></li><li><a href="/en/#instalar">Install the app</a></li></ul></div>
+    <div class="pf-apr"><h4>Learn</h4><ul><li><a href="/en/how-it-works/">How it works</a></li><li><a href="/en/guides/">Guides</a></li><li><a href="/en/blog/">Blog · Updates</a></li><li><a href="/en/accuracy/">Data and accuracy</a></li></ul></div>
+    <div class="pf-con"><h4>Contact</h4><ul><li><a href="mailto:solflag.team@gmail.com">solflag.team@gmail.com</a></li><li><a href="https://x.com/solflagTeam" target="_blank" rel="noopener">X @solflagTeam</a></li><li><a href="https://t.me/SolFlagBot" target="_blank" rel="noopener">Telegram bot</a></li><li><a href="https://github.com/panpontomate/solana-risk-engine" target="_blank" rel="noopener">Open source</a></li><li><a href="/en/support/" class="pf-ap">♥ Support SolFlag</a></li></ul></div></div>
+  <div class="pf-bts"><button type="button" data-c="pf-her">Tools</button><button type="button" data-c="pf-apr">Learn</button><button type="button" data-c="pf-con">Contact</button></div>
+</footer>
+</div>
+<script src="/fondo.js?v=20261111d" defer></script>
+<script src="/pie.js?v=1" defer></script>
+</body>
+</html>

@@ -17,7 +17,7 @@
 //   GET /robots.txt
 //   GET /  ·  GET /en                índice de fichas: las mismas del sitemap, con enlaces (26/11)
 
-import { notaHTML, NOTA_TIT, NOTA_CSS, NOTA_JS, NOTA_MAX } from "./nota.js";
+import { notaHTML, NOTA_TIT, NOTA_CSS, NOTA_JS, NOTA_MAX, leer as leerNotas } from "./nota.js";
 
 export const HOST = "token.solflag.com";
 const ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -382,7 +382,12 @@ export function pagina(m, d, mk, reg, now, lang) {
   const hoy = F.fecha(now), S = t.secciones;
   const img = mk && mk.image ? mk.image : "https://solflag.com/" + (L === "en" ? "og-en.png" : "og.png") + "?v=2";
   const otroUrl = fichaUrl(m, L === "en" ? "es" : "en");
-  const nota = notaHTML(d.notas, L, t.como);
+  // 4/12: «¿Es tu proyecto? Pon el sello» debajo del nivel, solo si hoy sale Pocas alertas o mejor (reglas en solflag.com/sello/)
+  const ultNota = leerNotas(d.notas).pop();
+  const sello = ultNota && (ultNota.tier === "GREEN" || ultNota.tier === "DIAMOND")
+    ? '<p class="hn-pie hn-sello">' + (L === "en" ? "Is it your project? " : "¿Es tu proyecto? ") + '<a href="https://solflag.com/' + (L === "en" ? "en/badge/" : "sello/") + "?token=" + m + '">' +
+      (L === "en" ? "Put the SolFlag badge on your website ›" : "Pon el sello de SolFlag en tu web ›") + "</a></p>" : "";
+  const nota = notaHTML(d.notas, L, t.como) + (sello && d.notas && d.notas.length ? sello : "");
   let nCard = 0;
   const C = (title, body, cls) => card(String(++nCard).padStart(2, "0"), title, body, cls);
 
