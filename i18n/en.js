@@ -1845,6 +1845,8 @@ export const TEXT = {
   "</b> tokens nuevos analizados al verlos. Muere el <b>": "</b> new tokens analyzed when first seen. <b>",
   " %</b> en un día.": "%</b> are dead within a day.",
   " <a href='/acierto/'>Ver datos y acierto</a>": " <a href='/en/accuracy/'>See data and accuracy</a>",
+  "</b> lanzamientos registrados. Muere el <b>": "</b> launches recorded. <b>",
+  "</b> en un día.": "</b> are dead within a day.",
   "Volver al Escáner": "Back to the Scanner",
   // token en el Escáner (7/11): atajos, Gráfica, Quién está detrás (API) y Ballenas dentro
   "<nav class='tnav' aria-label='Apartados del token'>": "<nav class='tnav' aria-label='Token sections'>",

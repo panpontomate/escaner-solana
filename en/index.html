@@ -6214,8 +6214,11 @@ function loadDatos(){
        analizó el escáner (indice.json): antes salían 32.988 y 99,4 % aquí y 47.018 y 99,0 % en el Ecosistema. Fuera
        «De los ALTO» (ese nivel ya no existe). Si la API no contesta, las cifras del índice, con su nombre de verdad */
     var pinta=function(st){ $("#lsgrid").innerHTML=st.map(function(x){ return "<div class='stat'><b>"+esc(x[0])+"</b><span>"+esc(x[1])+"</span>"+(x[2]?"<em>"+esc(x[2])+"</em>":"")+"</div>"; }).join(""); $("#lstats").hidden=false; };
-    fetch(API+"lanzaderas").then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }).then(function(L){
+    fetch(API+"lanzaderas?v=2").then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }).then(function(L){
       var t=L&&L.total, dd=L&&L.desde?new Date(L.desde):null;
+      /* 5/12: con L.todo, muertos y vivos son de TODAS las creaciones (registro ligero), también en la frase del Escáner */
+      if(L&&L.todo&&t&&t.con) $("#sdtxt").innerHTML="<b>"+t.n.toLocaleString("en-US")+"</b> launches recorded. <b>"+pct(t.muertos,t.con)+"</b> are dead within a day."+
+        " Still alive after 24 h: <b>"+(t.con-t.muertos).toLocaleString("en-US")+" of "+t.con.toLocaleString("en-US")+"</b>."+" <a href='/en/accuracy/'>See data and accuracy</a>";
       if(t&&t.n&&t.con) return pinta([[t.n.toLocaleString("en-US"),"Launches recorded",dd?"desde el "+dd.getDate()+"/"+(dd.getMonth()+1):""],
         [pct(t.muertos,t.con),"Dead after 24 h","of everything that launches"],
         [(t.con-t.muertos).toLocaleString("en-US")+" of "+t.con.toLocaleString("en-US"),"Still alive after 24 h","once 24 h have passed"]]);

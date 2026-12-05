@@ -119,8 +119,21 @@ export async function lanzaderas(db) {
   const plats = {}; let n = 0, con = 0, muertos = 0, desde = Infinity;
   rows.forEach((r) => { const k = r.plat || "unknown"; const p = plats[k] || (plats[k] = { n: 0, con: 0, muertos: 0 });
     p.n += r.n || 0; p.con += r.con || 0; p.muertos += r.muertos || 0; n += r.n || 0; con += r.con || 0; muertos += r.muertos || 0; if (r.desde && r.desde < desde) desde = r.desde; });
-  return { v: 1, desde: isFinite(desde) ? desde : null, total: { n, con, muertos }, plats };
+  // 5/12: las cifras de «todo lo que nace» salen del registro ligero (D1 lanzl: TODAS las creaciones de Pump.fun y DBC),
+  // no de lo que analiza caras (que desde el 5/12 elige a propósito los que siguen vivos). Registrados = lo de caras de
+  // antes del registro ligero + todas sus creaciones; muertos y vivos a las 24 h, solo del registro ligero, en cuanto
+  // tenga TODO_MIN resultados. Hasta entonces, las cifras de siempre.
+  let total = { n, con, muertos }, todo = false;
+  try {
+    const L = (await all(db, "SELECT COUNT(*) AS n, SUM(dead24 IS NOT NULL) AS con, SUM(dead24 = 1) AS muertos, MIN(t) AS desde FROM lanzl", []))[0] || {};
+    if ((L.con || 0) >= TODO_MIN) {
+      const antes = ((await all(db, "SELECT COUNT(*) AS n FROM lanz WHERE t < ?1", [L.desde]))[0] || {}).n || 0;
+      total = { n: antes + L.n, con: L.con, muertos: L.muertos || 0 }; todo = true;
+    }
+  } catch (e) { /* sin registro ligero: las cifras de siempre */ }
+  return { v: 1, desde: isFinite(desde) ? desde : null, total, todo, plats };
 }
+export const TODO_MIN = 5000;
 export const TOP = 12, DAY = 86400000, SLOT = 10800000;
 // financiadores: más candidatos, porque la web quita los de ritmo de exchange (24/11 las 12 primeras lo eran todas
 // y la tarjeta «Financia creadores» desapareció)

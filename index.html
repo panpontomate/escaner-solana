@@ -6214,8 +6214,11 @@ function loadDatos(){
        analizó el escáner (indice.json): antes salían 32.988 y 99,4 % aquí y 47.018 y 99,0 % en el Ecosistema. Fuera
        «De los ALTO» (ese nivel ya no existe). Si la API no contesta, las cifras del índice, con su nombre de verdad */
     var pinta=function(st){ $("#lsgrid").innerHTML=st.map(function(x){ return "<div class='stat'><b>"+esc(x[0])+"</b><span>"+esc(x[1])+"</span>"+(x[2]?"<em>"+esc(x[2])+"</em>":"")+"</div>"; }).join(""); $("#lstats").hidden=false; };
-    fetch(API+"lanzaderas").then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }).then(function(L){
+    fetch(API+"lanzaderas?v=2").then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }).then(function(L){
       var t=L&&L.total, dd=L&&L.desde?new Date(L.desde):null;
+      /* 5/12: con L.todo, muertos y vivos son de TODAS las creaciones (registro ligero), también en la frase del Escáner */
+      if(L&&L.todo&&t&&t.con) $("#sdtxt").innerHTML="<b>"+t.n.toLocaleString("de-DE")+"</b> lanzamientos registrados. Muere el <b>"+pct(t.muertos,t.con)+"</b> en un día."+
+        " Siguen vivos a las 24 h: <b>"+(t.con-t.muertos).toLocaleString("de-DE")+" de "+t.con.toLocaleString("de-DE")+"</b>."+" <a href='/acierto/'>Ver datos y acierto</a>";
       if(t&&t.n&&t.con) return pinta([[t.n.toLocaleString("de-DE"),"Lanzamientos registrados",dd?"desde el "+dd.getDate()+"/"+(dd.getMonth()+1):""],
         [pct(t.muertos,t.con),"Muertos a las 24 h","de todo lo que nace"],
         [(t.con-t.muertos).toLocaleString("de-DE")+" de "+t.con.toLocaleString("de-DE"),"Siguen vivos a las 24 h","con sus 24 h cumplidas"]]);
