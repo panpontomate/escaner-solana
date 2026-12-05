@@ -68,7 +68,7 @@ if (pieza && !globalThis.__gastoh) {
       const dia = new Date().toISOString().slice(0, 10);
       const r = await orig("https://api.cloudflare.com/client/v4/accounts/" + ac + "/d1/database/" + db + "/query", {
         method: "POST", headers: { authorization: "Bearer " + tk, "content-type": "application/json" },
-        body: JSON.stringify([{ sql: TABLA }, ...consultas(cuenta, pieza, dia)])   // lista de consultas, como ligero.mjs
+        body: JSON.stringify({ batch: [{ sql: TABLA }, ...consultas(cuenta, pieza, dia)] })   // varias consultas: { batch: [...] } (una lista suelta da 400)
       });
       if (!r.ok) console.log("gasto: D1 " + r.status + " " + (await r.text()).slice(0, 200));
     } catch (e) { console.log("gasto: no se guardó (" + (e && e.message) + ")"); }

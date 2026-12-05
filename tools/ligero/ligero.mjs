@@ -64,7 +64,7 @@ export async function leerCreaciones(url, desde, paginasMax = PAGINAS_MAX) {
 }
 
 async function d1(cfg, st) {
-  const r = await fetch(cfg.url, { method: "POST", headers: { Authorization: "Bearer " + cfg.token, "Content-Type": "application/json" }, body: JSON.stringify(st) });
+  const r = await fetch(cfg.url, { method: "POST", headers: { Authorization: "Bearer " + cfg.token, "Content-Type": "application/json" }, body: JSON.stringify(Array.isArray(st) ? { batch: st } : st) });   // varias consultas van en { batch } (una lista suelta da 400)
   const j = await r.json().catch(() => null);
   if (!r.ok || !j || !j.success) throw new Error("D1 " + r.status + ": " + JSON.stringify((j && j.errors) || "").slice(0, 200));
   return j.result;
