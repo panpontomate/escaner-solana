@@ -87,6 +87,9 @@ export async function lista(db, ahora) {
 export async function sincronizar(env, ahora, fetchFn = fetch) {
   const key = (/api-key=([^&]+)/.exec(env.SOLANA_RPC || "") || [])[1];
   if (!key || !env.HELIUS_HOOK_SECRET) return "sin clave";
+  // 5/12 11:00: APAGADO. Con ANY, Helius cobra cada transacción de las wallets vigiladas (63.000 créditos en 45 min con
+  // 680 wallets, y solo 526 eran de su token). Se enciende con la variable HOOK_ON = "1" cuando esté arreglado
+  if (env.HOOK_ON !== "1") return "apagado (HOOK_ON)";
   for (const sql of MOV_SCHEMA) await env.DB.prepare(sql).run();
   // tokens de los usuarios Pro que no sigue la recogida: sus 10 mayores wallets (se renuevan cada 3 días)
   const rpc = async (method, params) => { const r = await fetchFn(env.SOLANA_RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }); const j = await r.json(); return j.result; };

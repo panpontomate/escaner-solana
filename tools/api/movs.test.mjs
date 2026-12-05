@@ -53,7 +53,7 @@ test("sincronizar: crea el webhook la primera vez y no repite si la lista no cam
   DB.batch = async (l) => { for (const s of l) guardado[s.sql.includes("'id'") ? "id" : "huella"] = s.params[0]; };
   const llamadas = [];
   const f = async (url, o) => { llamadas.push([url, o && o.method, o && o.body && JSON.parse(o.body)]); return new Response(o && o.method ? JSON.stringify({ webhookID: "h1" }) : "[]", { status: 200 }); };
-  const env = { DB, SOLANA_RPC: "https://mainnet.helius-rpc.com/?api-key=K", HELIUS_HOOK_SECRET: "s" };
+  const env = { DB, SOLANA_RPC: "https://mainnet.helius-rpc.com/?api-key=K", HELIUS_HOOK_SECRET: "s", HOOK_ON: "1" };
   assert.match(await sincronizar(env, Date.now(), f), /creado \(2 wallets/);
   const post = llamadas.find((l) => l[1] === "POST");
   assert.equal(post[2].webhookURL, HOOK_URL); assert.deepEqual(post[2].accountAddresses, [W, GATE].sort()); assert.equal(post[2].authHeader, "s");
