@@ -38,3 +38,15 @@ test("vigilarDe: las 10 mayores wallets y las del proyecto; fuera exchanges y pr
   assert.ok(l.some((x) => x[0] === "j1" && x[1] === "j"));
   assert.ok(!l.some((x) => x[0] === "x1" || x[0] === "p1"));
 });
+
+import { avisosMovs } from "./radar.mjs";
+test("avisosMovs (5/12): ballena al momento a exchange, con repetición; sin info del token, nada", () => {
+  const M = "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx", W = "BmDYcavQw3hKZAvXQt5QMkj5dBtpmhCCGJkH26SRkPxA", T = Date.UTC(2026, 11, 5, 10);
+  const movs = { [M]: [[T, W, -1, "CLNEV", "Gate", 24.3e6, 841095, 3.9, T - 4 * 864e5, 2, T - 6e5]], OTRO: [[T, W, 1, null, null, 1, 1e6, null, null, 1, T]] };
+  const c = avisosMovs(movs, { [M]: { sym: "STONK", n: "Stonk" } }, {});
+  assert.equal(c.length, 1);
+  assert.equal(c[0].k, "b:" + M + ":" + W); assert.equal(c[0].pri, 1);
+  assert.match(c[0].text, /a whale sent tokens to an exchange/);
+  assert.match(c[0].text, /sent <b>24\.3M STONK<\/b> \(3\.9% of the supply, about <b>\$841k<\/b>\) to <b>Gate<\/b> in 2 moves in a row/);
+  assert.match(c[0].text, /🔁 <b>Not the first time:<\/b> on 1 Dec/);
+});

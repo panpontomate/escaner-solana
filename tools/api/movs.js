@@ -195,6 +195,22 @@ export async function recientes(req, env, ahora = Date.now()) {
   for (const m of ms) out[m] = (await movimientos(env.DB, m, ahora, esExch, 0, 0)).filter((x) => x[0] > desde);
   return J({ ahora, movs: out });
 }
+// ---- Fase 4 (5/12): el canal Radar (lo llama la recogida cada 15 min). Público: es lo mismo que enseña la web, con
+// 15 min de retraso. GET /api/hook/radar?desde=<ms> → { ahora, hasta, movs: { mint: [filas] }, cubiertos: [mints] }
+// Solo lo gordo: ≥ RADAR_USD, o ≥ RADAR_EXCH si va a un exchange o sale de él. «cubiertos» = tokens que ya vigila el
+// webhook (la recogida no repite para ellos los avisos de la foto de cada 2 h).
+export const RADAR_USD = 500000, RADAR_EXCH = 100000;
+export function gordo(x) { return x[6] >= (x[4] ? RADAR_EXCH : RADAR_USD); }
+export async function radar(req, env, ahora = Date.now()) {
+  const hasta = ahora - RETRASO, desde = Math.max(Number(new URL(req.url).searchParams.get("desde")) || 0, ahora - 3 * 3600e3);
+  const no = (e) => /no such table/i.test(String(e && e.message));
+  let ms = [], cub = [];
+  try { ms = ((await env.DB.prepare("SELECT DISTINCT m FROM mov WHERE t > ? AND t <= ? LIMIT 100").bind(desde, hasta).all()).results || []).map((x) => x.m); } catch (e) { if (!no(e)) throw e; }
+  try { cub = ((await env.DB.prepare("SELECT DISTINCT m FROM vigilo WHERE c IS NOT NULL AND t > ?").bind(ahora - 3 * 864e5).all()).results || []).map((x) => x.m); } catch (e) { if (!no(e)) throw e; }
+  const out = {};
+  for (const m of ms) { const l = (await movimientos(env.DB, m, ahora, esExch, RADAR_EXCH)).filter((x) => x[0] > desde && gordo(x)); if (l.length) out[m] = l; }
+  return J({ ahora, hasta, movs: out, cubiertos: cub });
+}
 export async function pro(req, env, ahora = Date.now()) {
   if (!clave(req, env)) return J({ error: "no" }, 401);
   let b; try { b = await req.json(); } catch { return J({ error: "json" }, 400); }

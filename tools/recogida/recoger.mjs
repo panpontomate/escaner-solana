@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isOnCurve } from "./curva.mjs";
-import { avisosBallenas, volumenes, avisoVolumen, avisosDiarios, elegir, resumenDia } from "./radar.mjs";
+import { avisosBallenas, avisosMovs, volumenes, avisoVolumen, avisosDiarios, elegir, resumenDia } from "./radar.mjs";
 import { enviar as enviarTG, madrid } from "../caras/radar.mjs";
 
 export const TOKENS = [
@@ -402,7 +402,13 @@ async function radar(est, ahora, eco, pares, avNuevos, tipo) {
   const st = est.radar2 = est.radar2 || {};
   const info = {};
   for (const [sym, m, ap] of TOKENS) { const r = ((eco && eco.rows) || []).find((x) => x.mint === m); info[m] = { sym, n: (r && r.n) || EXTRA[m] || sym, ap }; }
-  const cands = avisosBallenas(avNuevos, info, tipo, (est.exch && est.exch.pj) || {});
+  // 5/12: ballenas al momento (webhook) con 15 min de retraso; para los tokens que ya vigila el webhook no se repiten los
+  // avisos de la foto de cada 2 h
+  let rm = null;
+  try { rm = await json("https://api.solflag.com/api/hook/radar?desde=" + (st.movDesde || ahora - 30 * 60000)); } catch (e) { console.log("radar movs:", e.message); }
+  const cub = new Set((rm && rm.cubiertos) || []);
+  const cands = avisosBallenas((avNuevos || []).filter((x) => !cub.has(x[0])), info, tipo, (est.exch && est.exch.pj) || {});
+  if (rm && rm.movs) { cands.push(...avisosMovs(rm.movs, info, (est.exch && est.exch.pj) || {})); st.movDesde = rm.hasta; }
   const normal = await json("https://solflag.com/datos/normal.json");
   const top = volumenes(normal, pares, info);
   for (const t of top.filter((x) => x.x >= 3)) {

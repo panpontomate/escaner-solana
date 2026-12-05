@@ -35,7 +35,7 @@ import { ficha, HOST as FICHA_HOST } from "./ficha.js";
 import { acciones } from "./acciones.js";
 import { cotiza } from "./cotiza.js";
 import { apoya } from "./apoya.js";
-import { recibir as hookRecibir, sincronizar as hookSincronizar, movimientos, esExch, recientes as hookRecientes, pro as hookPro } from "./movs.js";
+import { recibir as hookRecibir, sincronizar as hookSincronizar, movimientos, esExch, recientes as hookRecientes, pro as hookPro, radar as hookRadar } from "./movs.js";
 import { obtener as selloObtener, vuelta as selloVuelta, selloSVG, info as selloInfo } from "./sello.js";
 
 export const V = 1;
@@ -446,6 +446,7 @@ export async function handle(req, env) {
   // 5/12: el bot Pro (con su clave): avisos al momento y sus tokens vigilados
   if (req.method === "POST" && p.length === 4 && p[1] === "api" && p[2] === "hook" && p[3] === "pro") return hookPro(req, env);
   if (req.method === "GET" && p.length === 4 && p[1] === "api" && p[2] === "hook" && p[3] === "recientes") return hookRecientes(req, env);
+  if (req.method === "GET" && p.length === 4 && p[1] === "api" && p[2] === "hook" && p[3] === "radar") return hookRadar(req, env);
   if (req.method !== "GET") return fail(405, "only GET");
   if (p.length === 4 && p[1] === "api" && p[2] === "sello") {
     if (!ADDR.test(p[3])) return fail(400, "not a Solana address");

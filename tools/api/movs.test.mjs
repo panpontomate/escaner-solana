@@ -122,3 +122,10 @@ test("lista: cuentas sin repetir y fuera las de wallets locas", async () => {
   const DB = falsoDB((sql) => /FROM mov/.test(sql) ? [{ w: "bot" }] : [{ w: "a", c: "ca" }, { w: "bot", c: "cb" }, { w: "a", c: "ca" }]);
   assert.deepEqual(await lista(DB, Date.now()), { ws: ["ca"], locas: 1 });
 });
+
+import { gordo } from "./movs.js";
+test("gordo (Radar): ≥500 k$, o ≥100 k$ si va a un exchange o sale de él", () => {
+  const f = (xn, usd) => [0, "w", -1, null, xn, 1, usd, null, null, 1, 0];
+  assert.ok(gordo(f(null, 500000))); assert.ok(!gordo(f(null, 499999)));
+  assert.ok(gordo(f("Gate", 100000))); assert.ok(!gordo(f("Gate", 99999)));
+});

@@ -58,6 +58,30 @@ export function avisosBallenas(av, info, tipo, pj) {
   return out;
 }
 
+// 1b) ballenas AL MOMENTO (5/12, webhooks de Helius): movimientos grandes que el Worker ya da con 15 min de retraso
+//     (GET /api/hook/radar). movs = { mint: [[t, w, dir, otro, xn, tok, usd, pct, rep, n, t0]] }. Misma clave que los de
+//     la foto («b:» token y wallet, una vez al día), así nunca salen los dos.
+const fecha = (t) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", day: "numeric", month: "short" }).format(new Date(t));
+export function avisosMovs(movs, info, pj) {
+  const out = [];
+  for (const [m, filas] of Object.entries(movs || {})) {
+    const i = info[m]; if (!i) continue;
+    for (const [t, w, dir, otro, xn, tok, usd_, pct, rep, n] of filas) {
+      const a = xn ? (dir < 0 ? "sent tokens to an exchange" : "took tokens out of an exchange") : (dir < 0 ? "moved tokens out" : "received tokens");
+      const cuanto = "<b>" + num(tok) + " " + esc(i.sym) + "</b> (" + (pct != null ? pc(pct) + " of the supply, " : "") + "about <b>" + usd(usd_) + "</b>)";
+      const l1 = (dir < 0 ? "A big wallet " + (xn ? "sent " + cuanto + " to <b>" + esc(xn) + "</b>" : "moved " + cuanto + " out") :
+        "A big wallet " + (xn ? "took " + cuanto + " out of <b>" + esc(xn) + "</b>" : "received " + cuanto)) + (n > 1 ? " in " + n + " moves in a row" : "") + ".";
+      const proy = pj[w] ? "It's the project's own wallet (" + esc(pj[w][0]) + ", " + esc(pj[w][1]) + ")." : "Not an exchange or a project wallet in our list.";
+      const l = ["🐋 <b>" + titulo(i.sym, i.n) + " · a whale " + a + "</b>", "", l1];
+      if (rep) l.push("🔁 <b>Not the first time:</b> on " + fecha(rep) + " the same wallet did the same.");
+      l.push("", proy, "", "<code>" + corta(w) + "</code> · " + hhmm(t), "", "<i>A move, not necessarily a sale. Not financial advice.</i>");
+      out.push({ k: "b:" + m + ":" + w, pri: xn && dir < 0 ? 1 : 2, m,
+        resumen: "$" + i.sym + ": a whale " + a + " (" + usd(usd_) + ")", text: l.join("\n"), botones: [scan(m, i.sym)] });
+    }
+  }
+  return out;
+}
+
 // 2) volumen. normal = normal.json; pares = respuesta de DexScreener; info[m] = {sym, n, ap}. Devuelve la lista entera,
 //    ordenada (para el resumen); los que pasan el listón llevan aviso
 export function volumenes(normal, pares, info) {
