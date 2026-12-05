@@ -19,6 +19,7 @@ export const POR_HORA = 40;                      // tokens recalculados como muc
 export const MAX_TABLA = 500;                    // tope de tokens vigilados (que nadie llene la tabla)
 const HORA = 3600000, DIA = 86400000;
 export const ESPERA = 20000;   // como mucho 20 s por token: un sello no puede dejar la web de un proyecto esperando
+export const ESPERA_VUELTA = 60000;   // en la vuelta de cada hora nadie espera: los tokens grandes (USDC, ORCA…) necesitan más
 
 const NIV = {
   es: { DIAMOND: "Sin alertas importantes", GREEN: "Pocas alertas", YELLOW: "Revisar", ORANGE: "Muchas alertas", RED: "Alerta grave", NONE: "Sin mercado" },
@@ -142,10 +143,10 @@ async function datos(fetchFn) {
 }
 
 // analiza un token con el motor (como notas.mjs: analyzeToken + perfil). Sin GeckoTerminal: da 429 a las IPs de Cloudflare.
-export async function calcular(env, m, ahora, fetchFn) {
+export async function calcular(env, m, ahora, fetchFn, espera) {
   fetchFn = fetchFn || ((u, i) => fetch(u, i));
   const d = await datos(fetchFn);
-  const sc = createScanner({ rpcUrl: env.SOLANA_RPC, fetch: fetchFn, signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(ESPERA) : undefined });
+  const sc = createScanner({ rpcUrl: env.SOLANA_RPC, fetch: fetchFn, signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(espera || ESPERA) : undefined });
   let res = null;
   try { res = await sc.analyzeToken(m, { perfil: d.perf[m] || null, noGecko: true }); }
   catch (e) { if (e && (e.code === "IS_NFT" || e.code === "INVALID_ADDRESS")) return null; throw e; }
@@ -192,7 +193,7 @@ export async function vuelta(env, ahora, fetchFn) {
   let ok = 0, mal = 0;
   for (let i = 0; i < filas.length; i += 3) {   // de 3 en 3, como notas.mjs
     await Promise.all(filas.slice(i, i + 3).map(async ({ m }) => {
-      try { const st = await calcular(env, m, ahora, fetchFn); if (st) { await guardar(env.DB, st, null); ok++; } else mal++; }
+      try { const st = await calcular(env, m, ahora, fetchFn, ESPERA_VUELTA); if (st) { await guardar(env.DB, st, null); ok++; } else mal++; }
       catch (e) { mal++; console.log("sello:", m.slice(0, 6), e && e.message); }
     }));
   }
