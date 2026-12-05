@@ -11,6 +11,7 @@
 //   GET  /api/caida/<pool>?m=<mint>&desde=<unix>&hasta=<unix>   en una caída brusca (máx. 30 min), las wallets que más
 //                                  tokens soltaron (Helius); una semana en la caché si ya pasó
 //   GET  /api/logo/<mint>         el logo del token (getAsset de Helius), una semana en la caché
+//   GET  /api/panel               el Escáner como panel: nacidos en 1 h, imitadores, «ayer avisamos», top 3 < 100 k$ (panel.js)
 //   GET  /api/lanzaderas          por plataforma: tokens que vimos nacer y cuántos murieron a las 24 h (registro)
 //   GET  /api/sello/<mint>?lang=en   para la página /sello/: si el token puede llevar el sello y por qué (sello.js)
 //   GET  /api/apoya               saldo y movimientos de la wallet de donaciones (apoya.js), 5 min en caché
@@ -31,6 +32,7 @@
 // Formato versión 1 (v: 1). Si cambia de forma incompatible, sube v.
 // Cada respuesta se guarda 5 min en la caché de Cloudflare para no repetir consultas a D1.
 
+import { panelData } from "./panel.js";
 import { ficha, HOST as FICHA_HOST } from "./ficha.js";
 import { acciones } from "./acciones.js";
 import { cotiza } from "./cotiza.js";
@@ -471,6 +473,10 @@ export async function handle(req, env) {
   }
   if (p.length === 3 && p[1] === "api" && p[2] === "lanzaderas") {
     try { const res = json(await lanzaderas(env.DB)); res.headers.set("cache-control", "public, max-age=21600"); return res; } catch (e) { return fail(503, "database unavailable"); }
+  }
+  // 5/12: el Escáner como panel (panel.js); 10 min en caché porque mira DexScreener para el «Top 3 de menos de 100 k$»
+  if (p.length === 3 && p[1] === "api" && p[2] === "panel") {
+    try { const d = await panelData(env.DB, (u, o) => fetch(u, o)); const res = json(d); res.headers.set("cache-control", "public, max-age=" + (d.peq.length ? 600 : 60)); return res; } catch (e) { return fail(503, "database unavailable"); }
   }
   if (p.length === 3 && p[1] === "api" && p[2] === "portada") {
     try { return json(await portada(env.DB, Date.now())); } catch (e) { return fail(503, "database unavailable"); }

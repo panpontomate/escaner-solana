@@ -83,6 +83,8 @@ for (const [k, hijos] of Object.entries(porPadre)) {
     n, ap: m[0], gr: m[1], med: "fees", m: f30, c: f60 > 0 ? f30 / f60 - 1 : null,
     r30: hijos.reduce((s, h) => s + (REV[String(h.defillamaId)] || 0), 0) || null,
     tvl: hijos.reduce((s, h) => s + tvlSol(P[String(h.defillamaId)]), 0) || null,
+    // 5/12: cambio de los depósitos en 7 días (DefiLlama change_7d, ponderado por lo depositado en Solana): «DeFi de la semana» del panel
+    t7: (() => { let a = 0, b = 0; for (const h of hijos) { const p = P[String(h.defillamaId)], t = tvlSol(p); if (t > 0 && p && typeof p.change_7d === "number" && p.change_7d > -100) { a += t; b += t / (1 + p.change_7d / 100); } } return b > 0 ? +((a / b - 1) * 100).toFixed(2) : null; })(),
     tok: !!(info.gecko_id || sym), sym, gecko: info.gecko_id || null, mcap: info.mcap || null,
     logo: logo(info.logo || top.logo), addr: info.address || (P[String(top.defillamaId)] || {}).address || null,
   });

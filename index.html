@@ -1519,6 +1519,77 @@ body:not(.landing) #goH{display:none}
   body.scanp #srecent .rc-list{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
   body.scanp #srecent .rc{min-height:48px;padding:6px 10px}
 }
+
+/* ===== El Escáner como PANEL (5/12/2026, maqueta aprobada maquetas/escaner-panel): cajas con el estilo de /acciones/,
+   contadores arriba y, en el móvil, fichas para ir de una caja a otra (y deslizar) ===== */
+#scanpage .pnum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0 0 16px}
+#scanpage .pnum[hidden]{display:none}
+#scanpage .pnum>div{padding:4px 18px;border-left:1px solid rgba(196,181,253,.18);min-width:0}
+#scanpage .pnum b{display:block;font:700 clamp(24px,3vw,34px)/1.1 "IBM Plex Mono",monospace;color:#f1eeff}
+#scanpage .pnum b.r{color:#ff8d8d} #scanpage .pnum b.g{color:#4ade80}
+#scanpage .pnum span{display:block;font-size:.82rem;color:#a99fd6}
+#scanpage .pnum small{display:block;font-size:.74rem;color:#8f86bb}
+body.scanp #scanpage .card{background:rgba(8,6,22,.9);border:1px solid rgba(196,181,253,.14);border-radius:20px;box-shadow:none}
+body.scanp #scanpage .card h2{font:700 1.3rem/1.2 Fraunces,serif;color:#7ab8c4;letter-spacing:0}
+body.scanp #scanpage .card h2 small{font:500 1rem Fraunces,serif;color:#f1eeff;margin-left:2px}
+body.scanp #scanpage .tr{background:none;border:0;border-top:1px solid rgba(196,181,253,.1);border-radius:0;padding:8px 4px}
+body.scanp #scanpage .trows>.tr:first-child,body.scanp #scanpage .nrows>.tr:first-child{border-top:0}
+body.scanp #scanpage .tr:hover{background:rgba(196,181,253,.05)}
+body.scanp #scanpage .tr .tx em.up,body.scanp #scanpage .tr .tx em.dn{display:inline-block;font:700 .8rem "IBM Plex Mono",monospace;border-radius:999px;padding:2px 8px}
+body.scanp #scanpage .tr .tx em.up{color:#4ade80;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.4)}
+body.scanp #scanpage .tr .tx em.dn{color:#ff8d8d;background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.4)}
+#scanpage .pmas{font:700 12px Manrope,sans-serif;color:#7ab8c4;background:none;border:1px solid rgba(122,184,196,.45);border-radius:999px;padding:4px 11px;cursor:pointer;text-decoration:none}
+#scanpage .pmas:hover{background:rgba(122,184,196,.1)}
+#scanpage .prows{display:flex;flex-direction:column}
+#scanpage .pf{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 4px;border-top:1px solid rgba(196,181,253,.1);color:inherit;text-decoration:none;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;text-align:left;width:100%}
+#scanpage .prows>.pf:first-child{border-top:0}
+#scanpage button.pf,#scanpage a.pf{cursor:pointer}
+#scanpage button.pf:hover,#scanpage a.pf:hover{background:rgba(196,181,253,.05)}
+#scanpage .pf b{display:block;font:700 .95rem Manrope,sans-serif;color:#f1eeff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#scanpage .pf small{display:block;font-size:.76rem;color:#8f86bb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#scanpage .pf small.pal{color:#ffb86b;white-space:normal}
+#scanpage .pf .pd{text-align:right;white-space:nowrap;font:600 .9rem "IBM Plex Mono",monospace;color:#d8d2f5}
+#scanpage .pf .pd small{font:500 .7rem Manrope,sans-serif;text-align:right}
+#scanpage .pf .pd .up,#scanpage .pf .pd .dn{display:inline-block;font:700 .78rem "IBM Plex Mono",monospace;border-radius:999px;padding:2px 8px}
+#scanpage .pf .pd .up{color:#4ade80;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.4)}
+#scanpage .pf .pd .dn{color:#ff8d8d;background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.4)}
+#scanpage .pbr{display:block;height:3px;border-radius:2px;background:rgba(196,181,253,.12);margin-top:5px}
+#scanpage .pbr i{display:block;height:100%;border-radius:2px;background:#8b5cf6}
+#scanpage .pgr{font:700 clamp(28px,3vw,40px)/1.1 Fraunces,serif;color:#ff6b6b;margin:4px 0 6px}
+#scanpage .ptx{font-size:.88rem;color:#d8d2f5;margin:0 0 6px}
+#scanpage .pvs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid rgba(196,181,253,.1)}
+#scanpage .pvs b{font:700 .95rem Manrope,sans-serif;color:#f1eeff}
+#scanpage .pvs .vb{text-align:right}
+#scanpage .pvs em{font-style:normal;font-size:.8rem;color:#8f86bb}
+#scanpage .pvh{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+#scanpage .pvh h3{margin:0;font:700 1.1rem Fraunces,serif;color:#7ab8c4}
+#scanpage .pvh h3 small{font:500 .92rem Fraunces,serif;color:#f1eeff}
+#scanpage.sapap .pn,#scanpage.sapap .pnum,#scanpage.sapap .pchips{display:none!important}
+.pchips{display:none}
+@media (min-width:1200px){
+  body.scanp .live2{grid-template-columns:repeat(12,minmax(0,1fr));
+    grid-template-areas:"tr tr tr tr fr fr fr fr ml ml ml ml" "vo vo vo pq pq pq df df df im im im" "cs cs cs cs ay ay ay ay mm mm mm mm" "rc rc rc rc rc rc rc rc rc rc rc rc";align-items:stretch}
+  body.scanp #slista{grid-area:ml} body.scanp #svol{grid-area:vo} body.scanp #speq{grid-area:pq} body.scanp #sdefi{grid-area:df}
+  body.scanp #simi{grid-area:im} body.scanp #scre{grid-area:cs} body.scanp #sayer{grid-area:ay}
+  body.scanp .live2>.card:not([hidden]),body.scanp .rcol>.card:not([hidden]){display:flex;flex-direction:column}
+  body.scanp #scanpage:not(.sapmeme) #strows>:nth-child(n+6){display:none}
+  body.scanp .live2>.card .lsrc{margin-top:auto;padding-top:8px}
+  body.scanp #strend .lbase,body.scanp #sfresh .lbase{display:none}
+}
+@media (min-width:900px) and (max-width:1199px){
+  body.scanp .live2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  body.scanp .rcol{display:contents}
+}
+/* móvil: fichas arriba y una caja cada vez (se pasa de una a otra deslizando) */
+@media (max-width:760px){
+  #scanpage .pnum>div{padding:2px 8px}
+  #scanpage .pnum>div:first-child{border-left:0;padding-left:0}
+  body.scanp #scanpage .pchips{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:4px;scrollbar-width:none}
+  body.scanp #scanpage .pchips::-webkit-scrollbar{display:none}
+  #scanpage .pchips button{flex:none;font:700 13px Manrope,sans-serif;color:#d8d2f5;background:rgba(8,6,22,.9);border:1px solid rgba(196,181,253,.2);border-radius:999px;padding:7px 13px}
+  #scanpage .pchips button[aria-selected="true"]{background:#7ab8c4;color:#05040d;border-color:#7ab8c4}
+  body.scanp #scanpage.pnmv .live2>.card:not(.pnon),body.scanp #scanpage.pnmv .rcol>.card:not(.pnon){display:none!important}
+}
 .mmbox{position:relative;margin-top:4px;border-radius:16px;overflow:hidden;cursor:pointer;border:1px solid rgba(196,181,253,.16);
   background:radial-gradient(60% 70% at 50% 50%,rgba(139,92,246,.2),transparent 70%),radial-gradient(40% 40% at 25% 40%,rgba(255,107,107,.1),transparent 70%),#0d0826}
 .mmbox:focus-visible{outline:2px solid var(--kick);outline-offset:2px}
@@ -2988,10 +3059,12 @@ body:not(.landing) #skyL,body:not(.landing) #hola{display:none}
   </section>
 
   <div id="scanpage">
+    <div class="pnum" id="snum" hidden><div><b class="r" id="snh">–</b><span>tokens nacidos en la última hora</span><small>Pump.fun y Meteora</small></div><div><b class="g" id="snv">–</b><span>sigue vivo al día siguiente</span></div><div><b id="sna">–</b><span>lanzamientos analizados en 24 h</span></div></div>
     <div class="cinta" id="scinta" hidden aria-label="Tokens en verde y lo último que has visto"><div class="ctrack" id="sctrack"></div></div>
     <p class="cdisc" id="scdisc" hidden>«En verde» = pasó los chequeos al analizarlo. No es una recomendación de compra.</p>
     <div class="sapbar" id="sapbar" role="group" aria-label="Apartados"><button type="button" class="seg" data-sap="todos" aria-pressed="true">Todos</button><button type="button" class="seg" data-sap="meme" aria-pressed="false">Meme</button><button type="button" class="seg" data-sap="rwa" aria-pressed="false">Activos tokenizados</button><button type="button" class="seg" data-sap="defi" aria-pressed="false">DeFi</button><button type="button" class="seg" data-sap="juegos" aria-pressed="false">Juegos</button><button type="button" class="seg" data-sap="ia" aria-pressed="false">IA</button><button type="button" class="seg" data-sap="apps" aria-pressed="false">Apps y bots</button><button type="button" class="seg" data-sap="otros" aria-pressed="false">Otros</button></div>
     <div id="sapbox" hidden></div>
+    <div class="pchips" id="spchips" role="tablist" aria-label="Partes del panel"></div>
     <div class="live2">
       <section class="card" id="strend">
         <div class="lhd"><h2>🔥 En tendencia ahora <small>Solana · por actividad</small></h2>
@@ -3014,6 +3087,13 @@ body:not(.landing) #skyL,body:not(.landing) #hola{display:none}
         <p class="lsrc" id="smsrc"></p>
       </section>
       </div>
+    <section class="card pn" id="slista"><div class="lhd"><h2>Mi lista, <small>lo que sigues</small></h2><button type="button" class="pmas" data-golist>Abrir</button></div><div class="prows" id="slrows"></div><div id="slcmp"></div></section>
+    <section class="card pn" id="svol"><div class="lhd"><h2>Mayor volumen, <small>24 h · sin SOL ni estables</small></h2></div><div class="prows" id="svrows"><p class="hint">Cargando…</p></div><p class="lsrc">Fuente: GeckoTerminal. Mucho volumen no quiere decir que sea seguro.</p></section>
+    <section class="card pn" id="speq"><div class="lhd"><h2>Top 3 de menos de 100 k$, <small>siguen vivos</small></h2></div><div class="prows" id="sprows"><p class="hint">Cargando…</p></div><p class="lsrc">De los que analizamos al nacer: siguen vivos tras más de 7 días, sin alerta grave y con algo de volumen. No es una recomendación.</p></section>
+    <section class="card pn" id="sdefi"><div class="lhd"><h2>DeFi de la semana, <small>depósitos en Solana, 7 días</small></h2><a class="pmas" id="sdeco" href="/ecosistema/">Ecosistema</a></div><div class="prows" id="sdrows"><p class="hint">Cargando…</p></div><p class="lsrc">Fuente: DefiLlama. Protocolos con más de 50 M$ depositados en Solana.</p></section>
+    <section class="card pn" id="simi"><div class="lhd"><h2>Imitadores de hoy, <small>copian el nombre de uno conocido</small></h2></div><div class="prows" id="sirows"><p class="hint">Cargando…</p></div><p class="lsrc">Nuevos de hoy en Pump.fun y Meteora con el mismo ticker que un token o una marca conocidos. Registro de SolFlag.</p></section>
+    <section class="card pn" id="scre"><div class="lhd"><h2>Creadores en serie, <small>más lanzamientos hoy</small></h2></div><div class="prows" id="scrows"><p class="hint">Cargando…</p></div><p class="lsrc">Wallets que más tokens han creado hoy y qué pasó con todos los suyos a las 24 h. Son datos, no acusaciones.</p></section>
+    <section class="card pn" id="sayer"><div class="lhd"><h2>Ayer avisamos, <small>y lo que pasó a las 24 h</small></h2></div><div id="sarows"><p class="hint">Cargando…</p></div></section>
     <section class="card" id="srecent" hidden><h2>Tus últimas búsquedas <small>en este navegador</small></h2><div class="rc-list" id="srclist"></div></section>
     </div>
 
@@ -6221,6 +6301,128 @@ function paintMoment(){
 function mmSend(){ var fr=$("#smframe"); if(!mom.ready||!mom.tok||!fr||!fr.contentWindow) return;
   fr.contentWindow.postMessage({type:"om-data",lang:document.documentElement.lang==="en"?"en":"es",tok:mom.tok},location.origin); }
 function liveOn(){ var c=document.body.classList; return c.contains("scanp"); }   // 25/11: la portada ya no tiene tendencia
+
+/* ===== El Escáner como PANEL (5/12/2026): contadores, Mi lista y Comparar, Mayor volumen, Top 3 de menos de 100 k$,
+   DeFi de la semana, Imitadores de hoy, Creadores en serie y Ayer avisamos. Datos: /api/panel y /api/portada (registro
+   de SolFlag), GeckoTerminal (volumen, desde el navegador) y datos/ecosistema.json (DefiLlama). Se carga al abrir el
+   Escáner y otra vez cada 10 min si la pestaña está a la vista */
+var PN={ts:0,run:false,d:null,eco:null,vol:null,cur:"strend"};
+var PN_MAJ=/^(W?SOL|USDC|USDT|USD[A-Z0-9]*|PYUSD|EURC|JITOSOL|MSOL|BSOL|JUPSOL|INF|CBBTC|WBTC|WETH|ETH|BTC|ZBTC|JLP)$/i;
+var PN_CH=[["strend","Tendencia"],["sfresh","Nuevos"],["slista","Mi lista"],["svol","Volumen"],["speq","Top 3"],["sdefi","DeFi"],["simi","Imitadores"],["scre","Creadores"],["sayer","Ayer"],["smmap","Mapa"],["srecent","Búsquedas"]];
+function pnNum(n){ return Number(n||0).toLocaleString("de-DE"); }
+function pnPill(v){ return "<span class='"+(v>=0?"up":"dn")+"'>"+(v>=0?"+":"")+esc(v.toLocaleString("es-ES",{maximumFractionDigits:1}))+" %</span>"; }
+async function pnLoad(){
+  if(PN.run||(PN.ts&&Date.now()-PN.ts<600000)) return;
+  PN.run=true; PN.ts=Date.now();
+  pnLista();
+  var r=await Promise.all([
+    fetch(API+"panel").then(function(x){ return x.ok?x.json():null; }).catch(function(){ return null; }),
+    fetch(API+"lanzaderas?v=2").then(function(x){ return x.ok?x.json():null; }).catch(function(){ return null; }),
+    fetch("/datos/ecosistema.json",{cache:"no-cache"}).then(function(x){ return x.ok?x.json():null; }).catch(function(){ return null; })]);
+  PN.d=r[0]; PN.eco=r[2];
+  pnNums(r[0],r[1]); pnPeq(); pnImi(); pnAyer(); pnDefi();
+  await loadHotW(); pnCre();
+  try{
+    var j=await jfetch(GT+"pools?page=1&sort=h24_volume_usd_desc&include=base_token");
+    var toks={}; (j.included||[]).forEach(function(t){ toks[t.id]=t.attributes||{}; });
+    var seen={}, rows=[];
+    (j.data||[]).forEach(function(p){
+      if(rows.length>=5) return;
+      var rel=p.relationships||{}, id=rel.base_token&&rel.base_token.data&&rel.base_token.data.id, m=id&&id.replace(/^solana_/,"");
+      var a=p.attributes||{}, t=toks[id]||{}, sym=t.symbol||String(a.name||"?").split(" / ")[0];
+      if(!m||seen[m]||KNOWN[m]||PN_MAJ.test(sym)) return;
+      seen[m]=1;
+      rows.push({m:m,sym:sym,img:t.image_url&&!/missing/.test(t.image_url)?t.image_url:null,vol:Number(a.volume_usd&&a.volume_usd.h24)||0,raro:/[^\x00-\x7F]/.test(sym)});
+    });
+    PN.vol=rows;
+  }catch(e){ PN.vol=[]; }
+  pnVol(); pnImi();
+  PN.run=false; pnChips();
+}
+function pnNums(d,L){
+  var t=L&&L.total;
+  if(d) { $("#snh").textContent=pnNum(d.nacidosHora); $("#sna").textContent=pnNum(d.analizados24); }
+  if(t&&t.con&&t.con>t.muertos) $("#snv").textContent="1 de "+Math.round(t.con/(t.con-t.muertos));
+  $("#snum").hidden=!d;
+}
+function pnLista(){
+  var ks=Object.keys(lista.t).sort(function(a,b){ return (lista.t[b].ts||0)-(lista.t[a].ts||0); }).slice(0,3);
+  $("#slrows").innerHTML=ks.length?ks.map(function(m){ var x=lista.t[m];
+    return "<button type='button' class='pf' data-analyze='"+esc(m)+"'>"+tokAv(x.img,x.sym,m)+"<span style='min-width:0'><b>$"+esc(x.sym)+"</b><small>"+esc((x.why&&x.why[0])||"")+"</small></span><span class='pd'>"+lvDot(x)+"</span></button>"; }).join("")
+    :"<p class='hint'>Pulsa ☆ Seguir token al analizar uno y lo verás aquí, con sus cambios.</p>";
+  var c=null; try{ c=JSON.parse(store("esc.cmpult")||"null"); }catch(e){}
+  $("#slcmp").innerHTML="<div class='pvh'><h3>Comparar, <small>"+(c?"tu última comparación":"dos tokens cara a cara")+"</small></h3><a class='pmas' href='"+(c?"?v=confluencia&a="+encodeURIComponent(c.a)+"&b="+encodeURIComponent(c.b):"?v=confluencia")+"'>Abrir</a></div>"+
+    (c?"<div class='pvs'><b>$"+esc(c.sa)+"</b><em>vs</em><b class='vb'>$"+esc(c.sb)+"</b></div>":"");
+}
+function pnVol(){
+  var L=PN.vol||[];
+  $("#svrows").innerHTML=L.length?L.map(function(x){
+    return "<button type='button' class='pf' data-analyze='"+esc(x.m)+"'>"+tokAv(x.img,x.sym,x.m)+"<span style='min-width:0'><b>$"+esc(x.sym)+"</b>"+(x.raro?"<small class='pal'>⚠ Letras de otro alfabeto: imita un nombre conocido</small>":"<small>Volumen 24 h</small>")+"</span><span class='pd'>"+esc(usdShort(x.vol))+"</span></button>"; }).join("")
+    :"<p class='hint'>GeckoTerminal no contesta ahora mismo.</p>";
+}
+function pnPeq(){
+  var L=(PN.d&&PN.d.peq)||[];
+  $("#sprows").innerHTML=L.length?L.map(function(x){
+    return "<button type='button' class='pf' data-analyze='"+esc(x.m)+"'>"+tokAv(x.img,x.sym,x.m)+"<span style='min-width:0'><b>$"+esc(x.sym)+"</b><small>"+esc("cap. "+usdShort(x.cap)+" · "+x.dias+" días vivo · vol. "+usdShort(x.vol))+"</small></span><span class='pd'></span></button>"; }).join("")
+    :"<p class='hint'>Hoy no hay ninguno que cumpla todo.</p>";
+}
+function pnImi(){
+  var L=(PN.d&&PN.d.imitadores)||[], h="";
+  (PN.vol||[]).filter(function(x){ return x.raro; }).slice(0,1).forEach(function(x){
+    h+="<button type='button' class='pf' data-analyze='"+esc(x.m)+"'>"+tokAv(x.img,x.sym,x.m)+"<span style='min-width:0'><b>$"+esc(x.sym)+"</b><small class='pal'>"+esc("⚠ letras de otro alfabeto · "+usdShort(x.vol)+" de volumen")+"</small></span><span class='pd'>1<small>en el top de volumen</small></span></button>"; });
+  h+=L.slice(0,5).map(function(x){
+    return "<div class='pf'>"+tokAv(null,x.s)+"<span style='min-width:0'><b>$"+esc(x.s)+"</b><small>copias nuevas en 24 h</small></span><span class='pd'>"+pnNum(x.n)+"<small>copias</small></span></div>"; }).join("");
+  $("#sirows").innerHTML=h||"<p class='hint'>Sin datos ahora mismo.</p>";
+}
+function pnCre(){
+  var j=hotw.j, ex=hotw.ex||{};
+  var L=((j&&j.creators)||[]).filter(function(x){ return !ex[x.w]; }).slice(0,4);
+  $("#scrows").innerHTML=L.length?L.map(function(x){ var a=x.all||{};
+    var sub=pnNum(a.n||x.n)+" tokens en total"+(a.resolved>=3?" · muertos a las 24 h: "+Math.round(100*a.dead24/a.resolved)+" %":"");
+    return "<button type='button' class='pf' data-analyze='"+esc(x.w)+"'>"+tokAv(null,x.w.slice(0,2))+"<span style='min-width:0'><b>"+esc(short(x.w))+"</b><small>"+esc(sub)+"</small></span><span class='pd'>"+pnNum(x.n)+"<small>hoy</small></span></button>"; }).join("")
+    :"<p class='hint'>Sin datos ahora mismo.</p>";
+}
+function pnAyer(){
+  var a=PN.d&&PN.d.ayer;
+  $("#sarows").innerHTML=a&&a.n?"<p class='pgr'>"+pnNum(a.muertos)+" de "+pnNum(a.n)+"</p><p class='ptx'>lanzamientos con <b>alerta grave</b> al nacer habían muerto a las 24 h ("+Math.round(100*a.muertos/a.n)+" %).</p><p class='lsrc'>Registro de SolFlag: lo que marcamos en rojo al verlos nacer, y cómo estaban un día después.</p>"
+    :"<p class='hint'>Sin datos ahora mismo.</p>";
+}
+function pnDefi(){
+  var rows=((PN.eco&&PN.eco.rows)||[]).filter(function(r){ return r.ap==="DeFi"&&r.t7!=null&&r.tvl>=5e7; }).sort(function(a,b){ return b.t7-a.t7; }).slice(0,4);
+  var mx=Math.max.apply(null,rows.map(function(r){ return r.tvl; }).concat([1]));
+  $("#sdeco").setAttribute("href",SAP_ECO);
+  $("#sdefi").hidden=!rows.length;
+  $("#sdrows").innerHTML=rows.map(function(r){
+    return "<div class='pf'>"+tokAv(r.logo,r.n)+"<span style='min-width:0'><b>"+esc(r.n)+"</b><small>"+esc(usdShort(r.tvl)+" depositados")+"</small><span class='pbr'><i style='width:"+Math.round(100*r.tvl/mx)+"%'></i></span></span><span class='pd'>"+pnPill(r.t7)+"<small>7 días</small></span></div>"; }).join("");
+}
+/* móvil: una ficha por caja visible; deslizar a izquierda o derecha pasa a la siguiente */
+function pnChips(){
+  var box=$("#spchips"), sp=$("#scanpage"); if(!box||!sp) return;
+  var vis=PN_CH.filter(function(c){ var e=document.getElementById(c[0]); return e&&!e.hidden; });
+  if(!vis.some(function(c){ return c[0]===PN.cur; })) PN.cur=vis.length?vis[0][0]:"strend";
+  box.innerHTML=vis.map(function(c){ return "<button type='button' role='tab' data-pnc='"+c[0]+"' aria-selected='"+(c[0]===PN.cur)+"'>"+esc(c[1])+"</button>"; }).join("");
+  PN_CH.forEach(function(c){ var e=document.getElementById(c[0]); if(e) e.classList.toggle("pnon",c[0]===PN.cur); });
+  sp.classList.add("pnmv");
+}
+function pnIr(id){ PN.cur=id; pnChips();
+  /* el mapa pequeño se dibuja mal si se cargó oculto (ancho 0): al enseñarlo se vuelve a cargar */
+  if(id==="smmap"){ var f=$("#smframe"); if(f&&f.src) f.src=f.src; } var b=document.querySelector("[data-pnc='"+id+"']"); if(b&&b.scrollIntoView) b.scrollIntoView({block:"nearest",inline:"center"}); }
+document.addEventListener("click",function(ev){
+  var c=ev.target.closest&&ev.target.closest("[data-pnc]"); if(c){ pnIr(c.getAttribute("data-pnc")); return; }
+  var l=ev.target.closest&&ev.target.closest("[data-golist]"); if(l){ var t=document.getElementById("tabL"); if(t) t.click(); }
+});
+(function(){
+  var x0=null,y0=0;
+  document.addEventListener("touchstart",function(e){ var l=e.target.closest&&e.target.closest("#scanpage .live2"); x0=l&&!(e.target.closest("iframe,.segs"))?e.touches[0].clientX:null; y0=e.touches[0].clientY; },{passive:true});
+  document.addEventListener("touchend",function(e){
+    if(x0===null||window.innerWidth>760) return;
+    var dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null;
+    if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)) return;
+    var b=[].slice.call(document.querySelectorAll("[data-pnc]")).map(function(x){ return x.getAttribute("data-pnc"); }), i=b.indexOf(PN.cur);
+    if(i<0) return; i+=dx<0?1:-1; if(i>=0&&i<b.length) pnIr(b[i]);
+  },{passive:true});
+})();
+setInterval(function(){ if(liveOn()&&document.visibilityState==="visible"){ pnLoad(); pnLista(); } },20000);
 function liveTick(){
   if(!liveOn()||document.visibilityState!=="visible") return;
   if(Date.now()-fresh.ts>=30000) loadFresh(); else paintFresh(true);
@@ -9247,6 +9449,7 @@ async function cmpGo(){
     if(cmpCur!==yo) return;
     cmpPinta({T:TA,r:ra,ida:ex[0].ida,q:ex[0].q},{T:TB,r:rb,ida:ex[1].ida,q:ex[1].q});
     try{ history.replaceState(history.state,"",location.pathname+"?v=confluencia&a="+TA.id+"&b="+TB.id); }catch(e){}
+    store("esc.cmpult",JSON.stringify({a:TA.id,b:TB.id,sa:TA.sym,sb:TB.sym}));
     track("compare-tokens");
   }catch(e){ if(cmpCur===yo) out.innerHTML="<p class='cmsg'>"+"No se pudo comparar ahora. Vuelve a intentarlo en un momento."+"</p>"; }
 }
@@ -9322,6 +9525,7 @@ function updateLanding(){
   var sp=free&&state.scan;
   if(sp&&!document.body.classList.contains("scanp")) paintScanPage();
   document.body.classList.toggle("scanp",sp);
+  if(sp) setTimeout(function(){ pnLoad(); pnChips(); },0);
   // en la portada no hay ninguna pestaña elegida; en el Escáner (página o resultado), la suya
   if(state.mode==="W"){ var tw=$("#tabW"), sel=String(!on); if(tw.getAttribute("aria-selected")!==sel) tw.setAttribute("aria-selected",sel); }
 }
