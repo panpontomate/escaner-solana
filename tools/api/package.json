@@ -4,6 +4,6 @@
   "description": "Worker de la API de SolFlag (api.solflag.com y token.solflag.com). El motor lo usa el sello (sello.js).",
   "type": "module",
   "dependencies": {
-    "solana-risk-engine": "0.9.3"
+    "solana-risk-engine": "file:../vendor/solana-risk-engine"
   }
 }
