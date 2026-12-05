@@ -71,7 +71,7 @@ async function d1(cfg, st) {
 }
 
 async function main() {
-  const url = process.env.SOLANA_RPC, prueba = !!process.env.PRUEBA, now = Date.now();
+  const url = process.env.SOLANA_RPC, prueba = process.env.PRUEBA === "1", now = Date.now();
   if (!url) { console.log("Falta SOLANA_RPC"); return; }
   const cfg = !prueba && process.env.CF_API_TOKEN && process.env.CF_ACCOUNT_ID && process.env.CF_D1_ID ? {
     url: "https://api.cloudflare.com/client/v4/accounts/" + process.env.CF_ACCOUNT_ID + "/d1/database/" + process.env.CF_D1_ID + "/query", token: process.env.CF_API_TOKEN } : null;
