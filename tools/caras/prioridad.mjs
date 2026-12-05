@@ -63,7 +63,7 @@ export function vivosLigero(pairs, filas) {
     const compras = ps.reduce(function (s, p) { return s + (((p.txns || {}).h1 || {}).buys || 0); }, 0);
     if (mc < VIVO_MC || compras < VIVO_COMPRAS) continue;
     const mejor = ps.slice().sort(function (a, b) { return ((b.liquidity || {}).usd || 0) - ((a.liquidity || {}).usd || 0); })[0];
-    const dex = mejor.dexId === "pumpfun" ? "pump-fun" : mejor.dexId;
+    const dex = { pumpfun: "pump-fun", meteoradbc: "meteora-dbc", launchlab: "raydium-launchlab" }[mejor.dexId] || mejor.dexId;
     out.push({ mint: f.m, t: f.t, dex: dex, liq: Math.round((mejor.liquidity && mejor.liquidity.usd) || 0) || undefined, ligero: 1 });
   }
   return out;

@@ -6,6 +6,7 @@
 //   PRUEBA=1 node tools/ligero/ligero.mjs  → solo lee y cuenta, sin tocar D1 (MINUTOS=15 por defecto)
 // Necesita SOLANA_RPC (Helius) y, para guardar, CF_API_TOKEN, CF_ACCOUNT_ID y CF_D1_ID.
 import { PUMP_AUTORIDAD, filaPump } from "./pump.mjs";
+import { OTRAS, ENCENDIDAS, filaOtra } from "./otras.mjs";
 
 export const COLS = ["m", "t", "plat", "cr", "py", "sym"];
 export const SCHEMA = [
@@ -30,11 +31,17 @@ export function inserts(rows) {
   return out;
 }
 
-// Resultado a las 24 h de un lote: la mayor capitalización entre sus pares; sin pares = muerto
+// Resultado a las 24 h de un lote: la mayor capitalización entre sus pares; sin pares = muerto. ms = mints, o
+// [{m, plat}]: en DBC y LaunchLab los tokens NACEN valiendo ~20.000 $, así que ahí además hace falta algo de movimiento
+// (≥ VIVO_VOL6 $ en las últimas 6 h) para contar como vivo
+export const VIVO_VOL6 = 500;
 export function resultado(pairs, ms) {
-  return ms.map((m) => {
-    const mc = pairs.filter((p) => p && p.baseToken && p.baseToken.address === m).reduce((s, p) => Math.max(s, p.marketCap || p.fdv || 0), 0);
-    return { m, dead24: mc >= DEAD_MCAP ? 0 : 1, mc24: Math.round(mc) };
+  return ms.map((x) => {
+    const m = x.m || x, ps = pairs.filter((p) => p && p.baseToken && p.baseToken.address === m);
+    const mc = ps.reduce((s, p) => Math.max(s, p.marketCap || p.fdv || 0), 0);
+    const vol6 = ps.reduce((s, p) => s + ((p.volume && p.volume.h6) || 0), 0);
+    const vivo = mc >= DEAD_MCAP && (!x.plat || x.plat === "pump_fun" || vol6 >= VIVO_VOL6);
+    return { m, dead24: vivo ? 0 : 1, mc24: Math.round(mc) };
   });
 }
 
@@ -49,15 +56,16 @@ async function rpc(url, method, params) {
   throw new Error(method + ": 429 seguido");
 }
 
-// Todas las creaciones desde `desde` (segundos), de la más nueva hacia atrás
-export async function leerCreaciones(url, desde, paginasMax = PAGINAS_MAX) {
-  const filas = [];
+// Todas las creaciones desde `desde` (segundos), de la más nueva hacia atrás. plat = "pump_fun" (lee su autoridad de
+// mint: solo creaciones) o una de OTRAS (lee todo el programa y se queda con las creaciones)
+export async function leerCreaciones(url, desde, paginasMax = PAGINAS_MAX, plat = "pump_fun") {
+  const filas = [], dir = plat === "pump_fun" ? PUMP_AUTORIDAD : OTRAS[plat].id;
   let token, paginas = 0;
   do {
-    const res = await rpc(url, "getTransactionsForAddress", [PUMP_AUTORIDAD, { transactionDetails: "full", sortOrder: "desc", limit: 100,
+    const res = await rpc(url, "getTransactionsForAddress", [dir, { transactionDetails: "full", sortOrder: "desc", limit: 100,
       encoding: "jsonParsed", maxSupportedTransactionVersion: 1, filters: { blockTime: { gte: desde }, status: "succeeded" }, ...(token ? { paginationToken: token } : {}) }]);
     paginas++;
-    for (const tx of res.data || []) { const f = filaPump(tx); if (f) filas.push(f); }
+    for (const tx of res.data || []) { const f = plat === "pump_fun" ? filaPump(tx) : filaOtra(tx, plat); if (f) filas.push(f); }
     token = res.paginationToken;
   } while (token && paginas < paginasMax);
   return { filas, paginas, completo: !token };
@@ -75,22 +83,26 @@ async function main() {
   if (!url) { console.log("Falta SOLANA_RPC"); return; }
   const cfg = !prueba && process.env.CF_API_TOKEN && process.env.CF_ACCOUNT_ID && process.env.CF_D1_ID ? {
     url: "https://api.cloudflare.com/client/v4/accounts/" + process.env.CF_ACCOUNT_ID + "/d1/database/" + process.env.CF_D1_ID + "/query", token: process.env.CF_API_TOKEN } : null;
-  let desde = Math.floor(now / 1000) - 60 * (+process.env.MINUTOS || 15);
+  const base = Math.floor(now / 1000) - 60 * (+process.env.MINUTOS || 15), ult = {};
   if (cfg) {
     for (const sql of SCHEMA) await d1(cfg, { sql });
-    const ult = (await d1(cfg, { sql: "SELECT MAX(t) AS t FROM lanzl" }))[0].results[0].t;
-    if (ult) desde = Math.max(Math.floor(ult / 1000) - 30, Math.floor(now / 1000) - 6 * 3600);   // 30 s de solape; nunca más de 6 h atrás
+    for (const r of (await d1(cfg, { sql: "SELECT plat, MAX(t) AS t FROM lanzl GROUP BY plat" }))[0].results) ult[r.plat] = r.t;
   }
-  const { filas, paginas, completo } = await leerCreaciones(url, desde);
-  const log = { leidas: filas.length, paginas, creditos: paginas * 10, completo, minutos: Math.round((now / 1000 - desde) / 60) };
-  if (cfg) for (const st of inserts(filas)) await d1(cfg, st);
+  // cada lanzadera desde su última creación guardada (30 s de solape; nunca más de 6 h atrás)
+  const log = { leidas: 0, paginas: 0, creditos: 0, completo: true };
+  for (const plat of ["pump_fun", ...ENCENDIDAS()]) {
+    const desde = ult[plat] ? Math.max(Math.floor(ult[plat] / 1000) - 30, Math.floor(now / 1000) - 6 * 3600) : base;
+    const { filas, paginas, completo } = await leerCreaciones(url, desde, PAGINAS_MAX, plat);
+    log[plat] = filas.length + " en " + paginas + " páginas"; log.leidas += filas.length; log.paginas += paginas; log.creditos += paginas * 10; log.completo = log.completo && completo;
+    if (cfg) for (const st of inserts(filas)) await d1(cfg, st);
+  }
   // resultado a las 24 h
   if (cfg) {
-    const pend = (await d1(cfg, { sql: "SELECT m FROM lanzl WHERE dead24 IS NULL AND t < ? ORDER BY t LIMIT ?", params: [now - DAY, RESOLVER_MAX] }))[0].results.map((r) => r.m);
+    const pend = (await d1(cfg, { sql: "SELECT m, plat FROM lanzl WHERE dead24 IS NULL AND t < ? ORDER BY t LIMIT ?", params: [now - DAY, RESOLVER_MAX] }))[0].results.map((r) => ({ m: r.m, plat: r.plat }));
     let resueltos = 0;
     for (let i = 0; i < pend.length; i += 30) {
       const part = pend.slice(i, i + 30);
-      const r = await fetch("https://api.dexscreener.com/tokens/v1/solana/" + part.join(",")).catch(() => null);
+      const r = await fetch("https://api.dexscreener.com/tokens/v1/solana/" + part.map((x) => x.m).join(",")).catch(() => null);
       if (!r || !r.ok) { await new Promise((o) => setTimeout(o, 3000)); continue; }   // sin respuesta: se reintenta en la siguiente
       const pairs = await r.json().catch(() => null);
       if (!Array.isArray(pairs)) continue;

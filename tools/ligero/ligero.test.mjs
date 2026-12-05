@@ -39,3 +39,12 @@ test("resultado: muerto por debajo de 10.000 $ o sin pares; vivo con la mayor ca
   const pairs = [{ baseToken: { address: "A" }, marketCap: 50000 }, { baseToken: { address: "A" }, fdv: 80000 }, { baseToken: { address: "B" }, marketCap: 900 }];
   assert.deepEqual(resultado(pairs, ["A", "B", "C"]), [{ m: "A", dead24: 0, mc24: 80000 }, { m: "B", dead24: 1, mc24: 900 }, { m: "C", dead24: 1, mc24: 0 }]);
 });
+
+import { filaOtra } from "./otras.mjs";
+test("filaOtra (5/12): creación de Meteora DBC → token, creador y pagador; un swap no cuenta", () => {
+  const P = "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN";
+  const tx = (nombre) => ({ blockTime: 100, meta: { err: null, innerInstructions: [], logMessages: ["Program " + P + " invoke [1]", "Program log: Instruction: " + nombre] },
+    transaction: { message: { accountKeys: [{ pubkey: "PAGA" }], instructions: [{ programId: P, accounts: ["CFG", "AUT", "CREA", "TOKEN", "SOL"] }] } } });
+  assert.deepEqual(filaOtra(tx("InitializeVirtualPoolWithSplToken"), "meteora_dbc"), { m: "TOKEN", t: 100000, plat: "meteora_dbc", cr: "CREA", py: "PAGA", sym: null });
+  assert.equal(filaOtra(tx("Swap2"), "meteora_dbc"), null);
+});
