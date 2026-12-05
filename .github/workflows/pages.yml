@@ -4,7 +4,7 @@
 name: pages
 on:
   push:
-    branches: [main]
+    branches: [main, datos]   # datos: lo sube el recolector de Bot-Hosting (5/12)
   workflow_dispatch:
   workflow_call:
 permissions:
