@@ -42,11 +42,12 @@ export async function panelData(db, fetchFn, now = Date.now()) {
   let pares = [];
   const todos = cand.concat(ayL.map((r) => ({ m: r.m })));
   for (let i = 0; i < todos.length; i += 30) {
-    // como la ficha: con user-agent, 4 s y otro intento (desde Cloudflare DexScreener a veces no contesta)
+    // como la ficha: con user-agent, 4 s y otro intento (desde Cloudflare DexScreener a veces no contesta).
+    // Sin caché de Cloudflare (5/12): una respuesta mala quedaba guardada 10 min y el Top 3 salía vacío; el panel ya va 10 min en caché
     let r = null;
     for (let k = 0; k < 3 && !Array.isArray(r); k++) {
       r = await fetchFn("https://api.dexscreener.com/tokens/v1/solana/" + todos.slice(i, i + 30).map((c) => c.m).join(","), { headers: { "user-agent": "SolFlag/1.0 (+https://solflag.com)" },
-        signal: AbortSignal.timeout(4000), cf: { cacheTtlByStatus: { "200-299": 600, "300-599": 0 }, cacheEverything: true } }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+        signal: AbortSignal.timeout(4000) }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
       if (!Array.isArray(r) && k < 2) await new Promise((res) => setTimeout(res, 700));
     }
     if (Array.isArray(r)) pares = pares.concat(r);
