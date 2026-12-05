@@ -1,7 +1,7 @@
 // Recogida de datos de los tokens de la portada (24/11/2026). Cada 15 min (GitHub Actions, workflow recogida.yml):
 //   · gratis: precio, volumen, compras/ventas y liquidez del pool principal (DexScreener, una petición para todos) y
 //     las operaciones de más de 1.000 $ con su wallet (GeckoTerminal, las nuevas desde la última vista);
-//   · cada 2 horas (con SOLANA_RPC de Helius; 26/11, antes cada 30 min y gastaba demasiado): las 20 mayores cuentas y la cantidad de tokens;
+//   · cada hora (con SOLANA_RPC de Helius; desde el 5/12, hasta 500 tokens: ver FOTO_HORA y eligeExtra): las 20 mayores cuentas y la cantidad de tokens;
 //     cada cuenta va como [cuenta, cantidad, dueño] y los dueños ya vistos se guardan en estado.json (25/11).
 // Guarda una línea JSON por foto en <SALIDA>/AAAA-MM-DD.jsonl y la memoria (lo último visto) en <SALIDA>/estado.json.
 // Sirve para el simulador: dos semanas mirando qué se ve antes de los movimientos, sin estrategia fijada.
@@ -53,17 +53,46 @@ const rpc = (method, params) => json(RPC, { method: "POST", headers: { "content-
 // «Quién la tiene» con Helius a su ritmo (27/11; antes, todos los tokens cada 2 h y el 98 % de las fotos repetía lo
 // que ya sabíamos): cada token se mira cuando toca o cuando hay una señal gratis de movimiento (de DexScreener y
 // GeckoTerminal, que ya se piden cada 15 min). La cantidad total (supply) casi nunca cambia: una vez al día.
-export const FOTO_MOV = 2 * 3600e3, FOTO_QUIETO = 8 * 3600e3, FOTO_SENAL = 30 * 60e3, MOV_DIAS = 3, SUP_EDAD = 864e5, FOTOS_MAX = 70;
-// por qué toca foto ahora (o null): ult = última foto, mov = último cambio visto en sus 20 mayores (≥ 0,3 puntos),
-// dx = cifras de DexScreener de ahora, ops = operaciones grandes nuevas, liq0 = liquidez en la última foto
+// 5/12 (con el usuario): con Helius de pago, TODOS cada hora (una foto = 1 crédito; 500 tokens ≈ 0,37 M/mes). 55 min
+// porque la recogida va cada 15 min (:03 :18 :33 :48): así a cada token le toca una vez por hora. Antes: 2 h si se
+// movía y 8 h si estaba quieto. Las señales gratis siguen adelantando la foto (30 min desde la última).
+export const FOTO_HORA = 55 * 60e3, FOTO_SENAL = 30 * 60e3, MOV_DIAS = 3, SUP_EDAD = 864e5, FOTOS_MAX = 220;
+// por qué toca foto ahora (o null): ult = última foto, mov = último cambio visto en sus 20 mayores (ya no cambia el
+// ritmo; se guarda para más adelante), dx = cifras de DexScreener de ahora, ops = operaciones grandes nuevas, liq0 = liquidez en la última foto
 export function motivoFoto(ult, mov, dx, ops, liq0, ahora) {
   if (!ult) return "primera";
   const desde = ahora - ult;
   const v = dx && dx.vol, senal = (ops || []).some((o) => o.usd >= 10000) ||
     !!(v && v.h1 >= 20000 && v.h24 > 0 && v.h1 > 3 * v.h24 / 24) || !!(dx && liq0 && dx.liq < liq0 * 0.8);
   if (senal && desde >= FOTO_SENAL) return "señal";
-  if (mov && ahora - mov < MOV_DIAS * 864e5) return desde >= FOTO_MOV ? "se mueve" : null;
-  return desde >= FOTO_QUIETO ? "toca" : null;
+  return desde >= FOTO_HORA ? "toca" : null;
+}
+// 5/12: hasta 500 tokens con «quién la tiene». A los de siempre (fijos, Ecosistema, los más analizados) se suman
+// «extra» elegidos con nuestros datos: lanzamientos que analizó el escáner y siguen vivos (lanz), lo analizado en la web
+// en 30 días (pedidos), los que tienen nota estos días (notas) y las listas de GeckoTerminal que ya guarda el recolector
+// (gtl). Entra si ahora tiene ≥ 50 k$ de liquidez o ≥ 100 k$ de volumen en 24 h (DexScreener, gratis) y sale a los 3
+// días sin cumplirlo. Los extra solo llevan la foto de cada hora: ni operaciones de GeckoTerminal, ni webhook, ni Radar.
+export const TOTAL_MAX = 500, EXTRA_LIQ = 50000, EXTRA_VOL = 100000, EXTRA_DIAS = 3, EXTRA_CADA = 3600e3;
+export const cumpleExtra = (p) => !!p && ((p.liq || 0) >= EXTRA_LIQ || ((p.vol && p.vol.h24) || 0) >= EXTRA_VOL);
+// visto = { mint: última vez que cumplió }, P = pools() de los candidatos, base = mints que ya se siguen
+export function eligeExtra(visto, P, base, ahora, max) {
+  for (const [m, p] of Object.entries(P)) if (cumpleExtra(p)) visto[m] = ahora;
+  for (const [m, t] of Object.entries(visto)) if (t < ahora - EXTRA_DIAS * 864e5 || base.has(m)) delete visto[m];
+  const v24 = (m) => (P[m] && P[m].vol && P[m].vol.h24) || 0;
+  return Object.keys(visto).sort((a, b) => (visto[b] === ahora) - (visto[a] === ahora) || v24(b) - v24(a) || visto[b] - visto[a]).slice(0, Math.max(0, max));
+}
+export function mintsDeGt(j) {
+  const out = [];
+  for (const x of (j && j.included) || []) if (x && x.type === "token" && x.attributes && x.attributes.address) out.push(x.attributes.address);
+  return out;
+}
+async function candidatosExtra(ahora) {
+  const set = new Set(), q = async (sql, params) => { try { const r = await d1({ sql, params }); return (r[0] && r[0].results) || []; } catch (e) { console.log("extra:", e.message); return []; } };
+  for (const r of await q("SELECT m FROM lanz WHERE dead24 = 0")) set.add(r.m);
+  for (const r of await q("SELECT m FROM pedidos WHERE t1 > ?", [ahora - 30 * 864e5])) set.add(r.m);
+  for (const r of await q("SELECT DISTINCT m FROM notas WHERE dia >= ?", [new Date(ahora - 3 * 864e5).toISOString().slice(0, 10)])) set.add(r.m);
+  for (const r of await q("SELECT j FROM gtl")) { try { for (const m of mintsDeGt(JSON.parse(r.j))) set.add(m); } catch {} }
+  return [...set].filter((m) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m));
 }
 // ¿han cambiado sus 20 mayores? (mayor wallet, 10 mayores, exchanges, del proyecto; en puntos de %)
 export const cambioQuien = (a, q) => !!(a && q) && Math.max(Math.abs(a[0] - q.mayor), Math.abs(a[1] - q.top10w), Math.abs(a[2] - q.exch), Math.abs(a[3] - (q.proy || 0))) >= 0.3;
@@ -286,6 +315,19 @@ async function main() {
   const fijos = Object.entries(est.fijos).filter(([, t]) => t > ahora - 14 * 864e5).sort((a, b) => b[1] - a[1]).slice(0, 60);
   est.fijos = Object.fromEntries(fijos);
   for (const [m] of fijos) if (!LISTA.some((t) => t[1] === m)) LISTA.push([null, m, "web"]);
+  // 5/12: los extra hasta TOTAL_MAX (ver eligeExtra); la lista se rehace una vez por hora
+  est.extraV = est.extraV || {};
+  const base = new Set(LISTA.map((t) => t[1]));
+  if (D1 && RPC && (!est.extraT || ahora - est.extraT >= EXTRA_CADA)) {
+    const cand = (await candidatosExtra(ahora)).filter((m) => !base.has(m));
+    let pc = [];
+    for (let i = 0; i < cand.length; i += 30) { pc = pc.concat((await json("https://api.dexscreener.com/tokens/v1/solana/" + cand.slice(i, i + 30).join(","))) || []); await espera(300); }
+    est.extraL = eligeExtra(est.extraV, pools(pc, cand), base, ahora, TOTAL_MAX - LISTA.length);
+    est.extraT = ahora;
+    console.log(`extra: ${cand.length} candidatos · ${Object.keys(est.extraV).length} cumplen (o cumplieron hace < ${EXTRA_DIAS} días) · ${est.extraL.length} entran`);
+  }
+  const XTRA = new Set((est.extraL || []).filter((m) => !base.has(m)).slice(0, Math.max(0, TOTAL_MAX - LISTA.length)));
+  for (const m of XTRA) LISTA.push([null, m, "extra"]);
   const mints = LISTA.map((t) => t[1]);
   // 1) DexScreener: hasta 30 tokens por petición
   let pares = [];
@@ -303,7 +345,7 @@ async function main() {
   let nFotos = 0, nSup = 0;
   for (const [sym, m, ap] of LISTA) {
     const p = P[m] || null, f = { t: ahora, sym, m, ap, dx: p };
-    if (p && p.pool && !quieto(p) && Date.now() < finGT) {
+    if (p && p.pool && ap !== "extra" && !quieto(p) && Date.now() < finGT) {
       const j = await json("https://api.geckoterminal.com/api/v2/networks/solana/pools/" + p.pool + "/trades?trade_volume_in_usd_greater_than=" + minUsd(m));
       const ops = nuevas(j && j.data, est.ult[p.pool] || (nuevoFijo.has(m) ? 0 : ahora - 3600000), m);
       if (j) { f.ops = ops; porMint[m] = ops; if (ops.length) est.ult[p.pool] = ops[ops.length - 1].t; else if (!est.ult[p.pool]) est.ult[p.pool] = ahora - 3600000; }
@@ -374,7 +416,7 @@ async function main() {
   if (D1) try {
     est.vig = est.vig || {}; await d1({ sql: VIG_SCHEMA });
     if (!est.vigC) { await d1({ sql: "ALTER TABLE vigilo ADD COLUMN c TEXT" }).catch(() => {}); est.vigC = 1; est.vig = {}; }
-    for (const f of filas) if (f.top) {
+    for (const f of filas) if (f.top && f.ap !== "extra") {   // 5/12: los extra no van al webhook (se cobra por cuenta vigilada)
       const l = vigilarDe(f.top, tipo), k = l.map((x) => x.join(":")).join(",");
       if (!l.length || est.vig[f.m] === k) continue;
       await d1({ sql: "DELETE FROM vigilo WHERE m = ?", params: [f.m] });
@@ -386,10 +428,14 @@ async function main() {
   if (D1 && hayFoto) try { hist = await historial(est, filas, tipo, ahora); } catch (e) { console.log("historial:", e.message); }
   try { await radar(est, ahora, eco, pares, hist ? hist[2] : [], tipo); } catch (e) { console.log("radar:", e.message); }
   const dia = new Date(ahora).toISOString().slice(0, 10);
-  fs.appendFileSync(path.join(SALIDA, dia + ".jsonl"), filas.map((f) => JSON.stringify(f)).join("\n") + "\n");
+  // los extra solo cuando tienen foto (cada 15 min con sus cifras de DexScreener serían ~35.000 líneas más al día)
+  fs.appendFileSync(path.join(SALIDA, dia + ".jsonl"), filas.filter((f) => f.ap !== "extra" || f.top).map((f) => JSON.stringify(f)).join("\n") + "\n");
+  // lo guardado de tokens que ya no se siguen, fuera a los 7 días de su última foto
+  const sigo = new Set(mints);
+  for (const m of Object.keys(est.foto)) if (!sigo.has(m) && est.foto[m] < ahora - 7 * 864e5) for (const k of ["foto", "sup", "mov", "liq0", "qAnt", "vig"]) if (est[k]) delete est[k][m];
   est.ultima = ahora;
   fs.writeFileSync(fEst, JSON.stringify(est));
-  console.log(`recogida: ${filas.length} tokens · ${filas.filter((f) => f.dx).length} con pool · ${filas.reduce((s, f) => s + (f.ops ? f.ops.length : 0), 0)} operaciones grandes nuevas · Helius: ${nFotos} fotos (${Object.entries(motivos).map(([k, n]) => k + " " + n).join(", ") || "ninguna"}), ${nSup} supply · ${fijos.length} fijos de la web (${nuevoFijo.size} nuevos) · ${enD1} operaciones a D1 · quién la tiene: ${quien.length} · vigilo: ${nVig}${hist ? ` · historial ${hist[0]} fotos, ${hist[1]} avisos` : ""}`);
+  console.log(`recogida: ${filas.length} tokens · ${filas.filter((f) => f.dx).length} con pool · ${filas.reduce((s, f) => s + (f.ops ? f.ops.length : 0), 0)} operaciones grandes nuevas · Helius: ${nFotos} fotos (${Object.entries(motivos).map(([k, n]) => k + " " + n).join(", ") || "ninguna"}), ${nSup} supply · ${fijos.length} fijos de la web (${nuevoFijo.size} nuevos) · ${enD1} operaciones a D1 · quién la tiene: ${quien.length} (${XTRA.size} extra) · vigilo: ${nVig}${hist ? ` · historial ${hist[0]} fotos, ${hist[1]} avisos` : ""}`);
 }
 // Radar del canal t.me/SolFlagRadar (27/11, radar.mjs): ballenas, volumen, uso real, novedades y resumen de las 21:00.
 // Sin RADAR_TELEGRAM_TOKEN no hace nada; con RADAR_PRUEBA=1 solo escribe en el log lo que mandaría.

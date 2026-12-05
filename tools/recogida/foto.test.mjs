@@ -1,26 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { motivoFoto, cambioQuien, FOTO_MOV, FOTO_QUIETO, FOTO_SENAL } from "./recoger.mjs";
+import { motivoFoto, cambioQuien, eligeExtra, mintsDeGt, cumpleExtra, FOTO_HORA, FOTO_SENAL } from "./recoger.mjs";
 
 const T = Date.UTC(2026, 10, 28, 12, 0), H = 3600e3;
 const tranquilo = { liq: 1e6, vol: { h1: 1000, h24: 48000 } };
 
 test("foto: la primera vez siempre", () => assert.equal(motivoFoto(0, 0, tranquilo, [], 0, T), "primera"));
-test("foto: un token tranquilo, cada 8 h", () => {
-  assert.equal(motivoFoto(T - 3 * H, 0, tranquilo, [], 1e6, T), null);
-  assert.equal(motivoFoto(T - FOTO_QUIETO, 0, tranquilo, [], 1e6, T), "toca");
-});
-test("foto: uno que se ha movido en los últimos 3 días, cada 2 h", () => {
-  assert.equal(motivoFoto(T - H, T - 864e5, tranquilo, [], 1e6, T), null);
-  assert.equal(motivoFoto(T - FOTO_MOV, T - 864e5, tranquilo, [], 1e6, T), "se mueve");
-  assert.equal(motivoFoto(T - FOTO_MOV, T - 4 * 864e5, tranquilo, [], 1e6, T), null);   // hace más de 3 días: vuelve a tranquilo
+test("foto: cada hora (55 min), se mueva o no (5/12)", () => {
+  assert.equal(motivoFoto(T - 50 * 60e3, 0, tranquilo, [], 1e6, T), null);
+  assert.equal(motivoFoto(T - FOTO_HORA, 0, tranquilo, [], 1e6, T), "toca");
+  assert.equal(motivoFoto(T - FOTO_HORA, T - 864e5, tranquilo, [], 1e6, T), "toca");
 });
 test("foto: señal gratis (ballena, volumen raro o liquidez que cae), con 30 min desde la última", () => {
   assert.equal(motivoFoto(T - H, 0, tranquilo, [{ usd: 15000 }], 1e6, T), "señal");
   assert.equal(motivoFoto(T - H, 0, { liq: 1e6, vol: { h1: 40000, h24: 96000 } }, [], 1e6, T), "señal");
   assert.equal(motivoFoto(T - H, 0, { liq: 7e5, vol: { h1: 1000, h24: 48000 } }, [], 1e6, T), "señal");
   assert.equal(motivoFoto(T - FOTO_SENAL / 2, 0, tranquilo, [{ usd: 15000 }], 1e6, T), null);
-  assert.equal(motivoFoto(T - H, 0, tranquilo, [{ usd: 5000 }], 1e6, T), null);
+  assert.equal(motivoFoto(T - 40 * 60e3, 0, tranquilo, [{ usd: 5000 }], 1e6, T), null);
 });
 test("cambio en las 20 mayores: 0,3 puntos o más", () => {
   assert.equal(cambioQuien([10, 30, 5, 0], { mayor: 10.1, top10w: 30.2, exch: 5, proy: 0 }), false);
@@ -49,4 +45,19 @@ test("avisosMovs (5/12): ballena al momento a exchange, con repetición; sin inf
   assert.match(c[0].text, /a whale sent tokens to an exchange/);
   assert.match(c[0].text, /sent <b>24\.3M STONK<\/b> \(3\.9% of the supply, about <b>\$841k<\/b>\) to <b>Gate<\/b> in 2 moves in a row/);
   assert.match(c[0].text, /🔁 <b>Not the first time:<\/b> on 1 Dec/);
+});
+test("extra (5/12): entra con 50 k$ de liquidez o 100 k$ de volumen y sale a los 3 días sin cumplirlo", () => {
+  assert.equal(cumpleExtra({ liq: 60000, vol: { h24: 0 } }), true);
+  assert.equal(cumpleExtra({ liq: 1000, vol: { h24: 150000 } }), true);
+  assert.equal(cumpleExtra({ liq: 1000, vol: { h24: 5000 } }), false);
+  const visto = { viejo: T - 4 * 864e5, ayer: T - 864e5, base: T };
+  const P = { a: { liq: 9e4, vol: { h24: 2e5 } }, b: { liq: 6e4, vol: { h24: 9e5 } }, c: { liq: 10, vol: { h24: 10 } } };
+  const l = eligeExtra(visto, P, new Set(["base"]), T, 10);
+  assert.deepEqual(l, ["b", "a", "ayer"]);   // primero los que cumplen ahora (por volumen), luego los de hace < 3 días
+  assert.equal("viejo" in visto, false);
+  assert.deepEqual(eligeExtra({}, P, new Set(), T, 1), ["b"]);
+});
+test("extra: mints de una lista de GeckoTerminal", () => {
+  assert.deepEqual(mintsDeGt({ included: [{ type: "token", attributes: { address: "X1" } }, { type: "dex", attributes: {} }] }), ["X1"]);
+  assert.deepEqual(mintsDeGt(null), []);
 });
