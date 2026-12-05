@@ -77,6 +77,17 @@ async function subir(dir, rama, mensaje) {
   return false;
 }
 
+// publica solflag.com lanzando pages.yml (el token necesita «Actions: Read and write» además de «Contents»)
+async function publicar() {
+  try {
+    const r = await fetch("https://api.github.com/repos/" + REPO + "/actions/workflows/pages.yml/dispatches", {
+      method: "POST", body: JSON.stringify({ ref: "main" }),
+      headers: { authorization: "Bearer " + TOKEN, accept: "application/vnd.github+json", "user-agent": "solflag-recolector" }
+    });
+    log(r.status === 204 ? "caras: datos subidos, se publica la web" : "✖ no se pudo lanzar pages (" + r.status + "): ¿falta el permiso Actions en GH_DATOS_TOKEN?");
+  } catch (e) { log("✖ no se pudo lanzar pages:", e && e.message); }
+}
+
 // ---------- piezas ----------
 const PUB = path.join(RAIZ, "_pub"), REC = path.join(RAIZ, "_recogida");
 const ESTADO_CARAS = path.join(RAIZ, "tools", "caras", "estado.json");
@@ -108,8 +119,8 @@ async function caras() {
   // la memoria de una PRUEBA no vale (sin D1 ni KV): fuera del disco, para que la vuelta de verdad no la tome por
   // «más nueva» que la de Cloudflare (nube.mjs elige por fecha) y pierda lo recordado
   else fs.rmSync(ESTADO_CARAS, { force: true });
-  // al subir a la rama datos, pages.yml publica solflag.com (on: push: branches: [datos])
-  if (await subir(PUB, "datos", "caras.json, base de wallets y registro: actualizado")) log("caras: datos subidos, se publica la web");
+  // al subir a la rama datos se lanza pages.yml (en main): un push a datos no lo lanza, porque usaría los workflows de esa rama
+  if (await subir(PUB, "datos", "caras.json, base de wallets y registro: actualizado")) await publicar();
 }
 
 // ---------- reloj ----------

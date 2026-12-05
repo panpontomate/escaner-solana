@@ -4,7 +4,7 @@
 name: pages
 on:
   push:
-    branches: [main, datos]   # datos: lo sube el recolector de Bot-Hosting (5/12)
+    branches: [main]   # la rama datos NO sirve aquí (un push usa los workflows de su rama): el recolector lanza pages a mano
   workflow_dispatch:
   workflow_call:
 permissions:
