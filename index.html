@@ -1529,6 +1529,10 @@ body:not(.landing) #goH{display:none}
 #scanpage .pnum b.r{color:#ff8d8d} #scanpage .pnum b.g{color:#4ade80}
 #scanpage .pnum span{display:block;font-size:.82rem;color:#a99fd6}
 #scanpage .pnum small{display:block;font-size:.74rem;color:#8f86bb}
+#scanpage .pnum #snd:not(:empty)::after{content:" · "} #scanpage .pnum #snl{display:inline;color:#c4b5fd} #scanpage .pnum b{white-space:nowrap}
+#scanpage .pnum #snd{display:inline}
+@media (max-width:420px){#scanpage .pnum b{font-size:19px}}
+@media (max-width:350px){#scanpage .pnum b{font-size:16px}}
 body.scanp #scanpage .card{background:rgba(8,6,22,.9);border:1px solid rgba(196,181,253,.14);border-radius:20px;box-shadow:none}
 body.scanp #scanpage .card h2{font:700 1.3rem/1.2 Fraunces,serif;color:#7ab8c4;letter-spacing:0}
 body.scanp #scanpage .card h2 small{font:500 1rem Fraunces,serif;color:#f1eeff;margin-left:2px}
@@ -3076,7 +3080,7 @@ body:not(.landing) #skyL,body:not(.landing) #hola{display:none}
   </section>
 
   <div id="scanpage">
-    <div class="pnum" id="snum" hidden><div><b class="r" id="snh">–</b><span>tokens nacidos en la última hora</span><small>Pump.fun y Meteora</small></div><div><b class="g" id="snv">–</b><span>sigue vivo al día siguiente</span></div><div><b id="sna">–</b><span>lanzamientos analizados en 24 h</span></div></div>
+    <div class="pnum" id="snum" hidden><div><b class="r" id="snh">–</b><span>tokens nacidos en la última hora</span><small>Pump.fun y Meteora</small></div><div><b class="g" id="snv">–</b><span>sigue vivo a las 24 h</span></div><div><b id="sna">–</b><span>tokens analizados por SolFlag</span><small><span id="snd"></span><a id="snl" href="/acierto/">Ver datos y acierto</a></small></div></div>
     <div class="cinta" id="scinta" hidden aria-label="Tokens en verde y lo último que has visto"><div class="ctrack" id="sctrack"></div></div>
     <p class="cdisc" id="scdisc" hidden>«En verde» = pasó los chequeos al analizarlo. No es una recomendación de compra.</p>
     <div class="sapbar" id="sapbar" role="group" aria-label="Apartados"><button type="button" class="seg" data-sap="todos" aria-pressed="true">Todos</button><button type="button" class="seg" data-sap="meme" aria-pressed="false">Meme</button><button type="button" class="seg" data-sap="rwa" aria-pressed="false">Activos tokenizados</button><button type="button" class="seg" data-sap="defi" aria-pressed="false">DeFi</button><button type="button" class="seg" data-sap="juegos" aria-pressed="false">Juegos</button><button type="button" class="seg" data-sap="ia" aria-pressed="false">IA</button><button type="button" class="seg" data-sap="apps" aria-pressed="false">Apps y bots</button><button type="button" class="seg" data-sap="otros" aria-pressed="false">Otros</button><button type="button" class="mlbtn" id="smlbtn" aria-expanded="false" aria-controls="slista">☆ Mi lista</button></div>
@@ -6366,9 +6370,9 @@ async function pnLoad(){
 }
 function pnNums(d,L){
   var t=L&&L.total;
-  if(d) { $("#snh").textContent=pnNum(d.nacidosHora); $("#sna").textContent=pnNum(d.analizados24); }
-  if(t&&t.con&&t.con>t.muertos) $("#snv").textContent="1 de "+Math.round(t.con/(t.con-t.muertos));
-  $("#snum").hidden=!d;
+  /* 5/12: «vivos a las 24 h» y el total salen del registro (indice.json, como /acierto/) en loadDatos; aquí solo los nacidos */
+  if(d) $("#snh").textContent=pnNum(d.nacidosHora);
+  $("#snl").href=LACIERTO; $("#snum").hidden=!d; loadDatos();
 }
 function pnLista(){
   var ks=Object.keys(lista.t).sort(function(a,b){ return (lista.t[b].ts||0)-(lista.t[a].ts||0); }).slice(0,3);
@@ -6519,9 +6523,12 @@ function loadDatos(){
     var pc=(100*d24/h24), pt=(d24<h24&&pc>99.9?99.9:pc).toFixed(1).replace(".",",");
     $("#sdtxt").innerHTML="<b>"+n.toLocaleString("de-DE")+"</b> tokens nuevos analizados al verlos. Muere el <b>"+pt+" %</b> en un día."+
       " Siguen vivos a las 24 h: <b>"+(h24-d24).toLocaleString("de-DE")+" de "+h24.toLocaleString("de-DE")+"</b>."+" <a href='/acierto/'>Ver datos y acierto</a>";
-    $("#sdatos").hidden=false; sdatos.ok=true; paintCinta();
+    /* 5/12: el bloque de abajo ya no sale; sus cifras van arriba, en las tres del Escáner */
+    $("#snv").textContent="1 de "+Math.round(h24/Math.max(1,h24-d24)); $("#sna").textContent=n.toLocaleString("de-DE");
+    sdatos.ok=true; paintCinta();
     // portada: las mismas cifras en grande
     var pct=function(a,b){ var v=100*a/b; return (a<b&&v>99.9?99.9:v).toFixed(1).replace(".",",")+" %"; }, dm=/^\d{4}-(\d{2})-(\d{2})$/.exec(d0);
+    $("#snd").textContent=dm?"desde el "+(+dm[2])+"/"+(+dm[1]):"";
     /* 28/11: la portada cuenta TODOS los lanzamientos que vemos (la base de la API, como el Ecosistema), no solo los que
        analizó el escáner (indice.json): antes salían 32.988 y 99,4 % aquí y 47.018 y 99,0 % en el Ecosistema. Fuera
        «De los ALTO» (ese nivel ya no existe). Si la API no contesta, las cifras del índice, con su nombre de verdad */
