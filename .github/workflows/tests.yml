@@ -18,6 +18,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      # 5/12: el motor ya no se baja de npm público; la API lo lleva copiado en tools/vendor
+      - name: Dependencias de la API
+        run: npm ci --prefix tools/api --no-audit --no-fund
       - name: Tests del recolector
         run: node --test tools/caras/*.test.mjs tools/api/*.test.mjs tools/momento/*.test.mjs
       - name: Versión en inglés al día
