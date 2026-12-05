@@ -79,7 +79,7 @@ export async function recibir(req, env) {
 export async function lista(db, ahora) {
   const loc = await db.prepare("SELECT w FROM mov WHERE t > ? GROUP BY w HAVING COUNT(*) > ?").bind(ahora - 864e5, LOCA).all();
   const fuera = new Set((loc.results || []).map((x) => x.w));
-  const r = await db.prepare("SELECT w, MAX(rol = 'j') j, COUNT(*) n FROM vigilo WHERE t > ? GROUP BY w ORDER BY j DESC, n DESC LIMIT ?").bind(ahora - 3 * 864e5, TOPE + fuera.size).all();
+  const r = await db.prepare("SELECT w, MAX(rol = 'j') j, MAX(rol = 'p') p, COUNT(*) n FROM vigilo WHERE t > ? GROUP BY w ORDER BY j DESC, p DESC, n DESC LIMIT ?").bind(ahora - 3 * 864e5, TOPE + fuera.size).all();
   return { ws: (r.results || []).map((x) => x.w).filter((w) => !fuera.has(w)).slice(0, TOPE).sort(), locas: fuera.size };
 }
 
@@ -88,6 +88,9 @@ export async function sincronizar(env, ahora, fetchFn = fetch) {
   const key = (/api-key=([^&]+)/.exec(env.SOLANA_RPC || "") || [])[1];
   if (!key || !env.HELIUS_HOOK_SECRET) return "sin clave";
   for (const sql of MOV_SCHEMA) await env.DB.prepare(sql).run();
+  // tokens de los usuarios Pro que no sigue la recogida: sus 10 mayores wallets (se renuevan cada 3 días)
+  const rpc = async (method, params) => { const r = await fetchFn(env.SOLANA_RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }); const j = await r.json(); return j.result; };
+  const nPro = await completarPro(env, ahora, rpc);
   const { ws, locas } = await lista(env.DB, ahora);
   if (!ws.length) return "lista vacía";
   const huella = ws.length + ":" + ws.join("").length + ":" + ws[0] + ws[ws.length - 1] + ":" + ws.reduce((h, w) => (h * 31 + w.charCodeAt(5) + w.charCodeAt(20)) % 1e9, 7);
@@ -107,7 +110,7 @@ export async function sincronizar(env, ahora, fetchFn = fetch) {
     env.DB.prepare("INSERT INTO hook (k, v) VALUES ('id', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(id),
     env.DB.prepare("INSERT INTO hook (k, v) VALUES ('huella', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(huella)
   ]);
-  return (H.id ? "actualizado" : "creado") + " (" + ws.length + " wallets, " + locas + " locas fuera)";
+  return (H.id ? "actualizado" : "creado") + " (" + ws.length + " wallets, " + locas + " locas fuera, " + nPro + " tokens Pro nuevos)";
 }
 
 // ---- Fase 2 (5/12): lo que enseña la web (Escáner › Ballenas y la ficha), con RETRASO (15 min; al momento solo en Pro).
@@ -115,7 +118,7 @@ export async function sincronizar(env, ahora, fetchFn = fetch) {
 // (si hace varios seguidos sale uno con la suma), valorados al precio de la foto más cercana de «quién la tiene» (quienh)
 // y con su % del total (tabla emision, si la tenemos). Solo los de minUsd o más. Fila:
 //   [t (ms, el último del grupo), wallet, dir (+1 entra / -1 sale), la otra parte, exchange (nombre) o null,
-//    tokens, usd, % del total o null, repite (t del anterior igual de la misma wallet) o null, cuántos juntos]
+//    tokens, usd, % del total o null, repite (t del anterior igual de la misma wallet) o null, cuántos juntos, t del primero]
 export const VENTANA = 7 * 864e5, JUNTAR = 3600e3, MIN_USD = 25000;
 export function agrupar(rows, precios, supply, esExch, minUsd = MIN_USD) {
   const g = [];
@@ -131,14 +134,14 @@ export function agrupar(rows, precios, supply, esExch, minUsd = MIN_USD) {
     const p = precio(x.t), usd = p ? Math.round(x.tok * p) : null;
     if (!(usd >= minUsd)) return;
     const ant = g.slice(0, i).reverse().find((y) => y.w === x.w && y.dir === x.dir && !!y.xn === !!x.xn);
-    out.push([x.t, x.w, x.dir, x.otro || null, x.xn, Math.round(x.tok), usd, supply > 0 ? Math.round(x.tok / supply * 1000) / 10 : null, ant ? ant.t : null, x.n]);
+    out.push([x.t, x.w, x.dir, x.otro || null, x.xn, Math.round(x.tok), usd, supply > 0 ? Math.round(x.tok / supply * 1000) / 10 : null, ant ? ant.t : null, x.n, x.t0]);
   });
   return out.reverse();
 }
-export async function movimientos(db, m, ahora, esExch, minUsd = MIN_USD) {
+export async function movimientos(db, m, ahora, esExch, minUsd = MIN_USD, retraso = RETRASO) {
   const no = (e) => /no such table/i.test(String(e && e.message));
   try {
-    const desde = ahora - VENTANA, hasta = ahora - RETRASO;
+    const desde = ahora - VENTANA, hasta = ahora - retraso;
     const rows = (await db.prepare("SELECT t, w, dir, otro, tok FROM mov WHERE m = ? AND t > ? AND t <= ? ORDER BY t LIMIT 2000").bind(m, desde, hasta).all()).results || [];
     if (!rows.length) return [];
     const precios = ((await db.prepare("SELECT t, precio FROM quienh WHERE m = ? AND t > ? AND precio > 0 ORDER BY t").bind(m, desde - 864e5).all()).results || []);
@@ -146,4 +149,60 @@ export async function movimientos(db, m, ahora, esExch, minUsd = MIN_USD) {
     try { const e = await db.prepare("SELECT supply, dec FROM emision WHERE m = ? ORDER BY dia DESC LIMIT 1").bind(m).first(); if (e) supply = Number(e.supply) / Math.pow(10, e.dec || 0); } catch (e) { if (!no(e)) throw e; }
     return agrupar(rows, precios, supply, esExch, minUsd).slice(0, 20);
   } catch (e) { if (no(e)) return []; throw e; }
+}
+
+// ---- Fase 3 (5/12): avisos AL MOMENTO para el bot Pro. Solo con la clave del bot (BALLENAS_KEY, cabecera x-bot-key).
+// GET  /api/hook/recientes?desde=<ms>  → movimientos agrupados (sin retraso ni mínimo) de los tokens con algo nuevo desde
+//      «desde» (como mucho 30 min atrás): { ahora, movs: { mint: [filas como movimientos()] } }
+// POST /api/hook/pro {mints:[…]}        → los tokens que vigilan los usuarios Pro (tabla vigpro). Si alguno no está en la
+//      lista de la recogida, sincronizar() le busca sus 10 mayores wallets (Helius) y las mete en vigilo (rol «p»).
+function clave(req, env) { return env.BALLENAS_KEY && igual(req.headers.get("x-bot-key") || "", env.BALLENAS_KEY); }
+const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+export async function recientes(req, env, ahora = Date.now()) {
+  if (!clave(req, env)) return J({ error: "no" }, 401);
+  const desde = Math.max(Number(new URL(req.url).searchParams.get("desde")) || 0, ahora - 30 * 60000);
+  let ms = [];
+  try { ms = ((await env.DB.prepare("SELECT DISTINCT m FROM mov WHERE t > ? LIMIT 50").bind(desde).all()).results || []).map((x) => x.m); }
+  catch (e) { if (!/no such table/i.test(String(e && e.message))) throw e; }
+  const out = {};
+  for (const m of ms) out[m] = (await movimientos(env.DB, m, ahora, esExch, 0, 0)).filter((x) => x[0] > desde);
+  return J({ ahora, movs: out });
+}
+export async function pro(req, env, ahora = Date.now()) {
+  if (!clave(req, env)) return J({ error: "no" }, 401);
+  let b; try { b = await req.json(); } catch { return J({ error: "json" }, 400); }
+  const ms = [...new Set((b && b.mints) || [])].filter((m) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m)).slice(0, 2000);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS vigpro (m TEXT PRIMARY KEY, t INTEGER)").run();
+  const st = [env.DB.prepare("DELETE FROM vigpro")];
+  for (let i = 0; i < ms.length; i += 40) { const l = ms.slice(i, i + 40); st.push(env.DB.prepare("INSERT INTO vigpro (m, t) VALUES " + l.map(() => "(?,?)").join(",")).bind(...l.flatMap((m) => [m, ahora]))); }
+  await env.DB.batch(st);
+  return J({ ok: ms.length });
+}
+// Las 10 mayores wallets de un token que no sigue la recogida (Helius: 1 + 2 consultas). Fuera exchanges y programas.
+export async function mayoresWallets(rpc, m) {
+  const big = await rpc("getTokenLargestAccounts", [m]);
+  const cuentas = ((big && big.value) || []).map((x) => [x.address, Number(x.uiAmountString || x.uiAmount || 0)]);
+  if (!cuentas.length) return [];
+  const a = await rpc("getMultipleAccounts", [cuentas.map((c) => c[0]), { encoding: "jsonParsed" }]);
+  const por = {};
+  cuentas.forEach(([, n], i) => { const v = a && a.value && a.value[i], o = v && v.data && v.data.parsed && v.data.parsed.info && v.data.parsed.info.owner; if (o) por[o] = (por[o] || 0) + n; });
+  const duenos = Object.keys(por);
+  if (!duenos.length) return [];
+  const d = await rpc("getMultipleAccounts", [duenos, { encoding: "base64", dataSlice: { offset: 0, length: 0 } }]);
+  const sis = (i) => { const v = d && d.value && d.value[i]; return !v || v.owner === "11111111111111111111111111111111"; };
+  return duenos.map((w, i) => [w, por[w], sis(i)]).filter((x) => x[2] && !esExch(x[0])).sort((x, y) => y[1] - x[1]).slice(0, 10).map((x) => x[0]);
+}
+export async function completarPro(env, ahora, rpc) {
+  let faltan = [];
+  try { faltan = ((await env.DB.prepare("SELECT m FROM vigpro WHERE m NOT IN (SELECT m FROM vigilo WHERE t > ?) LIMIT 20").bind(ahora - 3 * 864e5).all()).results || []).map((x) => x.m); }
+  catch (e) { return 0; }
+  let n = 0;
+  for (const m of faltan) {
+    const ws = await mayoresWallets(rpc, m).catch(() => []);
+    if (!ws.length) continue;
+    await env.DB.batch([env.DB.prepare("DELETE FROM vigilo WHERE m = ?").bind(m),
+      env.DB.prepare("INSERT INTO vigilo (w, m, rol, t) VALUES " + ws.map(() => "(?,?,?,?)").join(",")).bind(...ws.flatMap((w) => [w, m, "p", ahora]))]);
+    n++;
+  }
+  return n;
 }

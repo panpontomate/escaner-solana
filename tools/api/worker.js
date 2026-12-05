@@ -35,7 +35,7 @@ import { ficha, HOST as FICHA_HOST } from "./ficha.js";
 import { acciones } from "./acciones.js";
 import { cotiza } from "./cotiza.js";
 import { apoya } from "./apoya.js";
-import { recibir as hookRecibir, sincronizar as hookSincronizar, movimientos, esExch } from "./movs.js";
+import { recibir as hookRecibir, sincronizar as hookSincronizar, movimientos, esExch, recientes as hookRecientes, pro as hookPro } from "./movs.js";
 import { obtener as selloObtener, vuelta as selloVuelta, selloSVG, info as selloInfo } from "./sello.js";
 
 export const V = 1;
@@ -443,6 +443,9 @@ export async function handle(req, env) {
   if (req.method === "POST" && p.length === 3 && p[1] === "api" && p[2] === "rpc") return rpcPlanB(req, env);
   // 5/12: Helius avisa aquí de cada movimiento de las wallets vigiladas (movs.js; con cabecera secreta)
   if (req.method === "POST" && p.length === 4 && p[1] === "api" && p[2] === "hook" && p[3] === "helius") return hookRecibir(req, env);
+  // 5/12: el bot Pro (con su clave): avisos al momento y sus tokens vigilados
+  if (req.method === "POST" && p.length === 4 && p[1] === "api" && p[2] === "hook" && p[3] === "pro") return hookPro(req, env);
+  if (req.method === "GET" && p.length === 4 && p[1] === "api" && p[2] === "hook" && p[3] === "recientes") return hookRecientes(req, env);
   if (req.method !== "GET") return fail(405, "only GET");
   if (p.length === 4 && p[1] === "api" && p[2] === "sello") {
     if (!ADDR.test(p[3])) return fail(400, "not a Solana address");
@@ -637,14 +640,16 @@ export default {
   async fetch(req, env, ctx) {
     const cache = typeof caches !== "undefined" ? caches.default : null;
     const key = claveCache(req);
-    if (cache && req.method === "GET") {
+    // 5/12: /api/hook/… (bot Pro, con clave) nunca pasa por la caché: daría lo de otro momento y sin mirar la clave
+    const sinCache = /^\/api\/hook\//.test(new URL(req.url).pathname);
+    if (cache && req.method === "GET" && !sinCache) {
       const hit = await cache.match(key);
       if (hit) return hit;
     }
     // token.solflag.com: la ficha pública de cada token (ficha.js); el resto, la API
     const u = new URL(req.url);
     const res = u.hostname !== FICHA_HOST ? await handle(req, env) : /^\/sello\//.test(u.pathname) ? await selloRuta(req, env) : await ficha(req, env);
-    if (cache && req.method === "GET" && res.status === 200) ctx.waitUntil(cache.put(key, res.clone()));
+    if (cache && req.method === "GET" && res.status === 200 && !sinCache) ctx.waitUntil(cache.put(key, res.clone()));
     return res;
   }
 };

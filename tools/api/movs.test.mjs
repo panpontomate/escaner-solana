@@ -49,7 +49,7 @@ test("recibir: guarda el movimiento y apunta el gasto", async () => {
 
 test("sincronizar: crea el webhook la primera vez y no repite si la lista no cambia", async () => {
   let guardado = {};
-  const DB = falsoDB((sql, p) => /FROM mov/.test(sql) ? [] : /FROM vigilo/.test(sql) ? [{ w: W }, { w: GATE }] : /FROM hook/.test(sql) ? Object.entries(guardado).map(([k, v]) => ({ k, v })) : []);
+  const DB = falsoDB((sql, p) => /FROM vigpro/.test(sql) ? [] : /FROM mov/.test(sql) ? [] : /FROM vigilo/.test(sql) ? [{ w: W }, { w: GATE }] : /FROM hook/.test(sql) ? Object.entries(guardado).map(([k, v]) => ({ k, v })) : []);
   DB.batch = async (l) => { for (const s of l) guardado[s.sql.includes("'id'") ? "id" : "huella"] = s.params[0]; };
   const llamadas = [];
   const f = async (url, o) => { llamadas.push([url, o && o.method, o && o.body && JSON.parse(o.body)]); return new Response(o && o.method ? JSON.stringify({ webhookID: "h1" }) : "[]", { status: 200 }); };
@@ -91,4 +91,18 @@ test("movimientos: respeta los 15 min de retraso y sin tabla devuelve []", async
   assert.equal(rango[2], 1e12 - 15 * 60000);
   const roto = { prepare() { return { bind() { return this; }, async all() { throw new Error("D1_ERROR: no such table: mov"); } }; } };
   assert.deepEqual(await movimientos(roto, M, 1e12, ex), []);
+});
+
+import { mayoresWallets, recientes } from "./movs.js";
+test("mayoresWallets: suma por dueño, fuera programas y exchanges, las 10 mayores", async () => {
+  const rpc = async (method, params) => {
+    if (method === "getTokenLargestAccounts") return { value: [{ address: "c1", uiAmountString: "50" }, { address: "c2", uiAmountString: "40" }, { address: "c3", uiAmountString: "30" }, { address: "c4", uiAmountString: "25" }] };
+    if (params[1].encoding === "jsonParsed") return { value: params[0].map((c) => ({ data: { parsed: { info: { owner: { c1: "pool", c2: GATE, c3: W, c4: W }[c] } } } })) };
+    return { value: params[0].map((d) => ({ owner: d === "pool" ? "PROGRAMA" : "11111111111111111111111111111111" })) };
+  };
+  assert.deepEqual(await mayoresWallets(rpc, M), [W]);
+});
+test("recientes: sin la clave del bot, 401", async () => {
+  const r = await recientes(new Request("https://x/api/hook/recientes?desde=0"), { BALLENAS_KEY: "k", DB: falsoDB() });
+  assert.equal(r.status, 401);
 });
