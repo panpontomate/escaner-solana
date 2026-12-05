@@ -665,7 +665,8 @@ export default {
     const sello = selloVuelta(env, event.scheduledTime).catch((e) => console.log("sello: " + (e && e.message)));
     const h = new Date(event.scheduledTime).getUTCHours();
     // 28/11: ecosistema (con normal.json para «Los 3 que más se mueven») y emisores también se los saltaba GitHub: van en la vuelta de la hora
-    ctx.waitUntil(Promise.all([h === 6 ? lanzarWorkflow(env, "ecosistema.yml") : null, h === 7 ? lanzarWorkflow(env, "emisores.yml") : null]));
+    // 5/12 noche: ecosistema ya lo hace el recolector de Bot-Hosting 4 veces al día (0, 6, 12 y 18 UTC)
+    ctx.waitUntil(Promise.all([h === 7 ? lanzarWorkflow(env, "emisores.yml") : null]));
     // 5/12: lista de wallets vigiladas → webhook de Helius (solo si cambió)
     try { console.log("hook: " + await hookSincronizar(env, event.scheduledTime)); } catch (e) { console.log("hook: " + (e && e.message)); }
     await sello;

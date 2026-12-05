@@ -4,9 +4,8 @@
 # La memoria diaria (datos/ecosistema-historial.json) va en la misma rama: con ella salen el cambio a 30 días donde
 # la fuente no lo da y «Acaba de sacar token». Si algo falla, no se sube nada y la web sigue con los datos de ayer.
 name: ecosistema
+# 5/12: lo hace el recolector de Bot-Hosting 4 veces al día (tools/servidor/recolector.mjs); esto queda solo a mano
 on:
-  schedule:
-    - cron: "40 6 * * *"
   workflow_dispatch:
 permissions:
   contents: write

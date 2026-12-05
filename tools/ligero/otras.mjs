@@ -4,8 +4,8 @@
 // Cuentas de la instrucción (vistas en transacciones reales del 5/12):
 //   DBC InitializeVirtualPoolWith{SplToken,Token2022}: [0] config, [1] autoridad, [2] creador, [3] token, [4] moneda…
 //   LaunchLab InitializeV2 (o Initialize):             [0] quien paga, [1] creador, … [6] token, [7] moneda…
-// Encendidas: LIGERO_PLATS (por comas). 5/12: solo DBC; LaunchLab (~0,2 M/mes por ~5 creaciones/h) queda apagada
-export const ENCENDIDAS = () => (process.env.LIGERO_PLATS || "meteora_dbc").split(",").map((x) => x.trim()).filter((x) => OTRAS[x]);
+// Encendidas: LIGERO_PLATS (por comas). 5/12 noche: las dos (LaunchLab, ~0,2 M/mes, encendida por el usuario)
+export const ENCENDIDAS = () => (process.env.LIGERO_PLATS || "meteora_dbc,raydium_launchlab").split(",").map((x) => x.trim()).filter((x) => OTRAS[x]);
 export const OTRAS = {
   meteora_dbc: { id: "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN", ins: /^InitializeVirtualPool/, cr: 2, m: 3 },
   raydium_launchlab: { id: "LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj", ins: /^Initialize(V2)?$/, cr: 1, m: 6 }

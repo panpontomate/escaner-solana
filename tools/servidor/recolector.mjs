@@ -79,13 +79,13 @@ async function subir(dir, rama, mensaje) {
 }
 
 // publica solflag.com lanzando pages.yml (el token necesita «Actions: Read and write» además de «Contents»)
-async function publicar() {
+async function publicar(quien = "caras") {
   try {
     const r = await fetch("https://api.github.com/repos/" + REPO + "/actions/workflows/pages.yml/dispatches", {
       method: "POST", body: JSON.stringify({ ref: "main" }),
       headers: { authorization: "Bearer " + TOKEN, accept: "application/vnd.github+json", "user-agent": "solflag-recolector" }
     });
-    log(r.status === 204 ? "caras: datos subidos, se publica la web" : "✖ no se pudo lanzar pages (" + r.status + "): ¿falta el permiso Actions en GH_DATOS_TOKEN?");
+    log(r.status === 204 ? quien + ": datos subidos, se publica la web" : "✖ no se pudo lanzar pages (" + r.status + "): ¿falta el permiso Actions en GH_DATOS_TOKEN?");
   } catch (e) { log("✖ no se pudo lanzar pages:", e && e.message); }
 }
 
@@ -103,19 +103,18 @@ async function ligero() {
   await node("tools/ligero/ligero.mjs", { env: { GASTO_PIEZA: "ligero" }, max: 10 * MIN });
 }
 
-// el mapa del momento se rehace cuando el publicado tiene 2 h 50 min o más (como en caras.yml)
-function momentoToca() {
-  try { return Date.now() - JSON.parse(fs.readFileSync(path.join(PUB, "datos", "momento.json"), "utf8")).at >= 170 * MIN; }
-  catch { return true; }
-}
+// _pub lo usan caras y ecosistema: de una en una (si no, una podría bajar la rama mientras la otra escribe)
+let colaPub = Promise.resolve();
+function conPub(fn) { const p = colaPub.then(fn, fn); colaPub = p.catch(() => {}); return p; }
 
-async function caras() {
+const caras = () => conPub(carasSolo);
+async function carasSolo() {
   if (!(await ramaAlDia(PUB, "datos"))) return log("✖ caras: no se pudo bajar la rama datos");
   // la memoria: la de Cloudflare si es más nueva que la del disco (nube.mjs elige; así el cambio desde Actions no pierde nada)
   await correr(process.execPath, ["tools/caras/nube.mjs", "bajar"], { max: 3 * MIN });
   // sin RADAR_TELEGRAM_TOKEN: el radar de lanzamientos de collect.mjs está apagado desde el 27/11 (el canal lo lleva la recogida)
   await node("tools/caras/collect.mjs", { env: { GASTO_PIEZA: "caras", PUB_DIR: PUB, REG_MAX: process.env.REG_MAX || "55" }, quitar: ["RADAR_TELEGRAM_TOKEN"], max: 40 * MIN });
-  if (momentoToca()) await node("tools/momento/momento.mjs", { env: { GASTO_PIEZA: "momento", PUB_DIR: PUB }, max: 8 * MIN });
+  // 5/12: el mapa del momento ya no se hace (la web dejó de enseñarlo en el panel del Escáner)
   if (!PRUEBA) await correr(process.execPath, ["tools/caras/nube.mjs", "subir"], { max: 3 * MIN });
   // la memoria de una PRUEBA no vale (sin D1 ni KV): fuera del disco, para que la vuelta de verdad no la tome por
   // «más nueva» que la de Cloudflare (nube.mjs elige por fecha) y pierda lo recordado
@@ -124,12 +123,23 @@ async function caras() {
   if (await subir(PUB, "datos", "caras.json, base de wallets y registro: actualizado")) await publicar();
 }
 
+// 5/12: ecosistema (antes ecosistema.yml en Actions, 1 vez al día) 4 veces al día, con las notas y el volumen normal
+const ecosistema = () => conPub(async () => {
+  if (!(await ramaAlDia(PUB, "datos"))) return log("✖ ecosistema: no se pudo bajar la rama datos");
+  const OUT = path.join(PUB, "datos");
+  await node("tools/ecosistema/datos.mjs", { env: { GASTO_PIEZA: "ecosistema", OUT_DIR: OUT, GITHUB_TOKEN: TOKEN }, max: 25 * MIN });
+  await node("tools/notas/notas.mjs", { env: { GASTO_PIEZA: "notas", OUT_DIR: OUT }, max: 15 * MIN });
+  await correr(process.execPath, ["tools/ecosistema/normal.mjs"], { env: { OUT_DIR: OUT }, max: 10 * MIN });
+  if (await subir(PUB, "datos", "ecosistema: datos del día")) await publicar("ecosistema");
+});
+
 // ---------- reloj ----------
-// minutos de cada hora (UTC) en que arranca cada pieza; si la anterior sigue corriendo, esa vuelta se salta
+// minutos de cada hora (UTC) en que arranca cada pieza (y horas, si solo va en algunas); si la anterior sigue corriendo, esa vuelta se salta
 export const PIEZAS = {
   recogida: { min: [3, 18, 33, 48], fn: recogida },
   ligero: { min: [3, 18, 33, 48], fn: ligero },
   caras: { min: [7], fn: caras },
+  ecosistema: { horas: [0, 6, 12, 18], min: [40], fn: ecosistema },
   // 6/12: las listas de GeckoTerminal del Escáner (listas.mjs), en el mismo proceso: solo son 1–6 peticiones
   listas: { min: Array.from({ length: 60 }, (_, i) => i), callado: true, fn: () => listas(new Date().getUTCMinutes(), { log, env: PRUEBA ? {} : process.env }) },
 };
@@ -143,14 +153,14 @@ async function lanzar(nombre) {
   finally { enMarcha.delete(nombre); if (habla) log("■", nombre, Math.round((Date.now() - t0) / 1000) + " s"); }
 }
 function tic() {
-  const d = new Date(), clave = d.toISOString().slice(0, 16), m = d.getUTCMinutes();
-  for (const [n, p] of Object.entries(PIEZAS)) if (p.min.includes(m) && hecho[n] !== clave) { hecho[n] = clave; lanzar(n); }
+  const d = new Date(), clave = d.toISOString().slice(0, 16), m = d.getUTCMinutes(), h = d.getUTCHours();
+  for (const [n, p] of Object.entries(PIEZAS)) if (p.min.includes(m) && (!p.horas || p.horas.includes(h)) && hecho[n] !== clave) { hecho[n] = clave; lanzar(n); }
 }
 
 async function preparar() {
-  // los motores de caras y del mapa del momento (cada uno su versión fija, como en los workflows)
-  for (const d of ["tools/caras", "tools/momento"]) {
-    if (!fs.existsSync(path.join(RAIZ, d, "node_modules", "solana-risk-engine")))
+  // lo que necesitan caras (su motor, versión fija) y las notas de ecosistema
+  for (const d of ["tools/caras", "tools/notas"]) {
+    if (!fs.existsSync(path.join(RAIZ, d, "node_modules")))
       await correr("npm", ["ci", "--prefix", d, "--no-audit", "--no-fund"], { max: 5 * MIN });
   }
 }
