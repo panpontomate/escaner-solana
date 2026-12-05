@@ -6333,7 +6333,7 @@ function liveOn(){ var c=document.body.classList; return c.contains("scanp"); } 
    Escáner y otra vez cada 10 min si la pestaña está a la vista */
 var PN={ts:0,run:false,d:null,eco:null,vol:null,cur:"strend"};
 var PN_MAJ=/^(W?SOL|USDC|USDT|USD[A-Z0-9]*|PYUSD|EURC|JITOSOL|MSOL|BSOL|JUPSOL|INF|CBBTC|WBTC|WETH|ETH|BTC|ZBTC|JLP)$/i;
-var PN_CH=[["svol","Volume"],["ssube","Top 3 Solana"],["speq","Under $100k"],["strend","Trending"],["sfresh","New"],["simi","Copycats"],["scre","Creators"],["slista","My list"],["sdefi","DeFi"],["sayer","Yesterday"],["srecent","Searches"]];
+var PN_CH=[["strend","Trending"],["sfresh","New"],["svol","Volume"],["ssube","Top 3 Solana"],["speq","Under $100k"],["simi","Copycats"],["scre","Creators"],["slista","My list"],["sdefi","DeFi"],["sayer","Yesterday"],["srecent","Searches"]];
 function pnNum(n){ return Number(n||0).toLocaleString("en-US"); }
 function pnPill(v){ return "<span class='"+(v>=0?"up":"dn")+"'>"+(v>=0?"+":"")+esc(v.toLocaleString("en-US",{maximumFractionDigits:1}))+" %</span>"; }
 async function pnLoad(){
