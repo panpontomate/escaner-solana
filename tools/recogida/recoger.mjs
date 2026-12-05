@@ -152,13 +152,18 @@ async function exchangesConocidos(est, ahora) {
 // Ballenas al momento (5/12): qué wallets de cada token vigilan los webhooks de Helius. De la foto de las 20 mayores
 // cuentas: las 10 mayores wallets (w) y todas las del propio proyecto (j). Fuera exchanges y programas. Va a la tabla
 // vigilo de D1 y el Worker se la pasa a Helius cada hora (con el tope de 3.000 wallets).
+// 5/12 11:00: con cada wallet va su mayor CUENTA DEL TOKEN (c): el webhook vigila esa cuenta y no la wallet entera
+// (vigilando la wallet, Helius cobraba todas sus transacciones de cualquier token: 63.000 créditos en 45 min)
 export function vigilarDe(top, tipo, max = 10) {
-  const por = {};
-  for (const [, n, d] of top || []) if (d && (tipo[d] === "w" || tipo[d] === "j")) por[d] = (por[d] || 0) + Number(n);
+  const por = {}, cta = {};
+  for (const [c, n, d] of top || []) if (d && (tipo[d] === "w" || tipo[d] === "j")) {
+    por[d] = (por[d] || 0) + Number(n);
+    if (!cta[d] || Number(n) > cta[d][1]) cta[d] = [c, Number(n)];
+  }
   const l = Object.entries(por).sort((a, b) => b[1] - a[1]);
-  return [...l.filter(([d]) => tipo[d] === "w").slice(0, max).map(([d]) => [d, "w"]), ...l.filter(([d]) => tipo[d] === "j").map(([d]) => [d, "j"])];
+  return [...l.filter(([d]) => tipo[d] === "w").slice(0, max).map(([d]) => [d, "w", cta[d][0]]), ...l.filter(([d]) => tipo[d] === "j").map(([d]) => [d, "j", cta[d][0]])];
 }
-export const VIG_SCHEMA = "CREATE TABLE IF NOT EXISTS vigilo (w TEXT, m TEXT, rol TEXT, t INTEGER, PRIMARY KEY (w, m))";
+export const VIG_SCHEMA = "CREATE TABLE IF NOT EXISTS vigilo (w TEXT, m TEXT, rol TEXT, t INTEGER, c TEXT, PRIMARY KEY (w, m))";
 // dueño de cada cuenta de token (respuesta jsonParsed de getMultipleAccounts); las que no existen o no son de token, fuera
 export function duenos(cuentas, valores) {
   const out = {};
@@ -368,11 +373,12 @@ async function main() {
   let nVig = 0;
   if (D1) try {
     est.vig = est.vig || {}; await d1({ sql: VIG_SCHEMA });
+    if (!est.vigC) { await d1({ sql: "ALTER TABLE vigilo ADD COLUMN c TEXT" }).catch(() => {}); est.vigC = 1; est.vig = {}; }
     for (const f of filas) if (f.top) {
       const l = vigilarDe(f.top, tipo), k = l.map((x) => x.join(":")).join(",");
       if (!l.length || est.vig[f.m] === k) continue;
       await d1({ sql: "DELETE FROM vigilo WHERE m = ?", params: [f.m] });
-      await d1({ sql: "INSERT INTO vigilo (w, m, rol, t) VALUES " + l.map(() => "(?,?,?,?)").join(","), params: l.flatMap(([w, r]) => [w, f.m, r, ahora]) });
+      await d1({ sql: "INSERT INTO vigilo (w, m, rol, t, c) VALUES " + l.map(() => "(?,?,?,?,?)").join(","), params: l.flatMap(([w, r, c]) => [w, f.m, r, ahora, c]) });
       est.vig[f.m] = k; nVig++;
     }
   } catch (e) { console.log("vigilo:", e.message); }

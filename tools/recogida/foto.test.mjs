@@ -34,7 +34,7 @@ test("vigilarDe: las 10 mayores wallets y las del proyecto; fuera exchanges y pr
   const tipo = { x1: "x", p1: "p", j1: "j" }; for (let i = 0; i < 12; i++) tipo["w" + i] = "w";
   const l = vigilarDe(top, tipo);
   assert.equal(l.filter((x) => x[1] === "w").length, 10);
-  assert.deepEqual(l[0], ["w0", "w"]);
+  assert.deepEqual(l[0], ["w0", "w", "w0"]);   // la cuenta mayor de w0 (20) y no la pequeña (c9, 5)
   assert.ok(l.some((x) => x[0] === "j1" && x[1] === "j"));
   assert.ok(!l.some((x) => x[0] === "x1" || x[0] === "p1"));
 });

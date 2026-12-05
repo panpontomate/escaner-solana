@@ -10,10 +10,14 @@
 import { knownWallet } from "solana-risk-engine";
 // nombre del exchange (o custodio) de una wallet de la lista del motor, o null
 export const esExch = (a) => { const k = knownWallet(a); return k && (k.t === "exchange" || k.t === "custodian") ? k.n || "exchange" : null; };
-export const TOPE = 3000, LOCA = 200, RETRASO = 15 * 60000;
+// 5/12 11:00: el webhook vigila la CUENTA DEL TOKEN de cada wallet (columna c de vigilo), no la wallet: vigilando la
+// wallet, Helius cobraba todas sus transacciones de cualquier token (63.000 créditos en 45 min con 680 wallets).
+// Bots fuera antes: más de LOCA movimientos en 24 h o más de LOCA_H en 1 h. Y un freno: si en un día el webhook pasa
+// de TOPE_DIA créditos, se borra solo hasta el día siguiente.
+export const TOPE = 3000, LOCA = 50, LOCA_H = 15, TOPE_DIA = 30000, RETRASO = 15 * 60000;
 export const HOOK_URL = "https://api.solflag.com/api/hook/helius";
 export const MOV_SCHEMA = [
-  "CREATE TABLE IF NOT EXISTS vigilo (w TEXT, m TEXT, rol TEXT, t INTEGER, PRIMARY KEY (w, m))",
+  "CREATE TABLE IF NOT EXISTS vigilo (w TEXT, m TEXT, rol TEXT, t INTEGER, c TEXT, PRIMARY KEY (w, m))",
   "CREATE TABLE IF NOT EXISTS mov (sig TEXT, i INTEGER, t INTEGER, m TEXT, w TEXT, dir INTEGER, otro TEXT, tok REAL, tipo TEXT, PRIMARY KEY (sig, i))",
   "CREATE INDEX IF NOT EXISTS mov_mt ON mov (m, t)",
   "CREATE INDEX IF NOT EXISTS mov_wt ON mov (w, t)",
@@ -72,15 +76,33 @@ export async function recibir(req, env) {
   const n = Array.isArray(txs) ? txs.length : 0, dia = new Date().toISOString().slice(0, 10);
   if (n) st.push(env.DB.prepare("INSERT INTO gastoh (d, p, m, n, c) VALUES (?, 'webhook', 'evento', ?, ?) ON CONFLICT(d, p, m) DO UPDATE SET n = n + excluded.n, c = c + excluded.c").bind(dia, n, n));
   if (st.length) await env.DB.batch(st);
+  if (n) await freno(env, dia).catch(() => {});
   return new Response("ok");
 }
 
-// Lista para Helius: wallets vigiladas al día (foto de los últimos 3 días), sin las locas, como mucho TOPE.
+// Freno de seguridad: si hoy el webhook ya gastó más de TOPE_DIA créditos, se borra en Helius y no se vuelve a crear
+// hasta mañana (sincronizar mira «cortado»)
+export async function freno(env, dia, fetchFn = fetch) {
+  const g = await env.DB.prepare("SELECT c FROM gastoh WHERE d = ? AND p = 'webhook'").bind(dia).first();
+  if (!g || !(g.c > TOPE_DIA)) return false;
+  const H = Object.fromEntries((((await env.DB.prepare("SELECT k, v FROM hook").all()).results) || []).map((x) => [x.k, x.v]));
+  if (H.cortado === dia) return false;
+  const key = (/api-key=([^&]+)/.exec(env.SOLANA_RPC || "") || [])[1];
+  if (key && H.id) await fetchFn("https://api.helius.xyz/v0/webhooks/" + H.id + "?api-key=" + key, { method: "DELETE" });
+  await env.DB.batch([env.DB.prepare("DELETE FROM hook WHERE k IN ('id', 'huella')"),
+    env.DB.prepare("INSERT INTO hook (k, v) VALUES ('cortado', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(dia)]);
+  console.log("hook: FRENO, " + g.c + " créditos hoy; webhook borrado hasta mañana");
+  return true;
+}
+
+// Lista para Helius: las CUENTAS DEL TOKEN de las wallets vigiladas al día (foto de los últimos 3 días), sin las de
+// wallets que se mueven a lo loco, como mucho TOPE. Primero las del proyecto, luego las de tokens Pro.
 export async function lista(db, ahora) {
-  const loc = await db.prepare("SELECT w FROM mov WHERE t > ? GROUP BY w HAVING COUNT(*) > ?").bind(ahora - 864e5, LOCA).all();
+  const loc = await db.prepare("SELECT w FROM mov WHERE t > ? GROUP BY w HAVING COUNT(*) > ? OR SUM(t > ?) > ?").bind(ahora - 864e5, LOCA, ahora - 3600e3, LOCA_H).all();
   const fuera = new Set((loc.results || []).map((x) => x.w));
-  const r = await db.prepare("SELECT w, MAX(rol = 'j') j, MAX(rol = 'p') p, COUNT(*) n FROM vigilo WHERE t > ? GROUP BY w ORDER BY j DESC, p DESC, n DESC LIMIT ?").bind(ahora - 3 * 864e5, TOPE + fuera.size).all();
-  return { ws: (r.results || []).map((x) => x.w).filter((w) => !fuera.has(w)).slice(0, TOPE).sort(), locas: fuera.size };
+  const r = await db.prepare("SELECT w, c, rol FROM vigilo WHERE t > ? AND c IS NOT NULL ORDER BY (rol = 'j') DESC, (rol = 'p') DESC LIMIT ?").bind(ahora - 3 * 864e5, TOPE + 500).all();
+  const cs = [...new Set((r.results || []).filter((x) => !fuera.has(x.w)).map((x) => x.c))].slice(0, TOPE).sort();
+  return { ws: cs, locas: fuera.size };
 }
 
 // Una vez por hora: si la lista cambió, se la pasa al webhook de Helius (lo crea la primera vez).
@@ -91,6 +113,7 @@ export async function sincronizar(env, ahora, fetchFn = fetch) {
   // 680 wallets, y solo 526 eran de su token). Se enciende con la variable HOOK_ON = "1" cuando esté arreglado
   if (env.HOOK_ON !== "1") return "apagado (HOOK_ON)";
   for (const sql of MOV_SCHEMA) await env.DB.prepare(sql).run();
+  try { await env.DB.prepare("ALTER TABLE vigilo ADD COLUMN c TEXT").run(); } catch (e) { /* ya estaba */ }
   // tokens de los usuarios Pro que no sigue la recogida: sus 10 mayores wallets (se renuevan cada 3 días)
   const rpc = async (method, params) => { const r = await fetchFn(env.SOLANA_RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }); const j = await r.json(); return j.result; };
   const nPro = await completarPro(env, ahora, rpc);
@@ -98,6 +121,7 @@ export async function sincronizar(env, ahora, fetchFn = fetch) {
   if (!ws.length) return "lista vacía";
   const huella = ws.length + ":" + ws.join("").length + ":" + ws[0] + ws[ws.length - 1] + ":" + ws.reduce((h, w) => (h * 31 + w.charCodeAt(5) + w.charCodeAt(20)) % 1e9, 7);
   const ant = await env.DB.prepare("SELECT k, v FROM hook").all(), H = Object.fromEntries((ant.results || []).map((x) => [x.k, x.v]));
+  if (H.cortado === new Date(ahora).toISOString().slice(0, 10)) return "cortado hoy por el freno (" + TOPE_DIA + " créditos)";
   if (H.huella === huella && H.id) return "igual (" + ws.length + ")";
   const cuerpo = { webhookURL: HOOK_URL, transactionTypes: ["ANY"], accountAddresses: ws, webhookType: "enhanced", authHeader: env.HELIUS_HOOK_SECRET };
   const base = "https://api.helius.xyz/v0/webhooks", q = "?api-key=" + key;
@@ -113,7 +137,7 @@ export async function sincronizar(env, ahora, fetchFn = fetch) {
     env.DB.prepare("INSERT INTO hook (k, v) VALUES ('id', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(id),
     env.DB.prepare("INSERT INTO hook (k, v) VALUES ('huella', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(huella)
   ]);
-  return (H.id ? "actualizado" : "creado") + " (" + ws.length + " wallets, " + locas + " locas fuera, " + nPro + " tokens Pro nuevos)";
+  return (H.id ? "actualizado" : "creado") + " (" + ws.length + " cuentas, " + locas + " wallets locas fuera, " + nPro + " tokens Pro nuevos)";
 }
 
 // ---- Fase 2 (5/12): lo que enseña la web (Escáner › Ballenas y la ficha), con RETRASO (15 min; al momento solo en Pro).
@@ -181,19 +205,22 @@ export async function pro(req, env, ahora = Date.now()) {
   await env.DB.batch(st);
   return J({ ok: ms.length });
 }
-// Las 10 mayores wallets de un token que no sigue la recogida (Helius: 1 + 2 consultas). Fuera exchanges y programas.
+// Las 10 mayores wallets de un token que no sigue la recogida (Helius: 1 + 2 consultas), con su mayor cuenta del token:
+// [[wallet, cuenta], …]. Fuera exchanges y programas.
 export async function mayoresWallets(rpc, m) {
   const big = await rpc("getTokenLargestAccounts", [m]);
   const cuentas = ((big && big.value) || []).map((x) => [x.address, Number(x.uiAmountString || x.uiAmount || 0)]);
   if (!cuentas.length) return [];
   const a = await rpc("getMultipleAccounts", [cuentas.map((c) => c[0]), { encoding: "jsonParsed" }]);
   const por = {};
-  cuentas.forEach(([, n], i) => { const v = a && a.value && a.value[i], o = v && v.data && v.data.parsed && v.data.parsed.info && v.data.parsed.info.owner; if (o) por[o] = (por[o] || 0) + n; });
+  const cta = {};
+  cuentas.forEach(([c, n], i) => { const v = a && a.value && a.value[i], o = v && v.data && v.data.parsed && v.data.parsed.info && v.data.parsed.info.owner;
+    if (o) { por[o] = (por[o] || 0) + n; if (!cta[o] || n > cta[o][1]) cta[o] = [c, n]; } });
   const duenos = Object.keys(por);
   if (!duenos.length) return [];
   const d = await rpc("getMultipleAccounts", [duenos, { encoding: "base64", dataSlice: { offset: 0, length: 0 } }]);
   const sis = (i) => { const v = d && d.value && d.value[i]; return !v || v.owner === "11111111111111111111111111111111"; };
-  return duenos.map((w, i) => [w, por[w], sis(i)]).filter((x) => x[2] && !esExch(x[0])).sort((x, y) => y[1] - x[1]).slice(0, 10).map((x) => x[0]);
+  return duenos.map((w, i) => [w, por[w], sis(i)]).filter((x) => x[2] && !esExch(x[0])).sort((x, y) => y[1] - x[1]).slice(0, 10).map((x) => [x[0], cta[x[0]][0]]);
 }
 export async function completarPro(env, ahora, rpc) {
   let faltan = [];
@@ -204,7 +231,7 @@ export async function completarPro(env, ahora, rpc) {
     const ws = await mayoresWallets(rpc, m).catch(() => []);
     if (!ws.length) continue;
     await env.DB.batch([env.DB.prepare("DELETE FROM vigilo WHERE m = ?").bind(m),
-      env.DB.prepare("INSERT INTO vigilo (w, m, rol, t) VALUES " + ws.map(() => "(?,?,?,?)").join(",")).bind(...ws.flatMap((w) => [w, m, "p", ahora]))]);
+      env.DB.prepare("INSERT INTO vigilo (w, m, rol, t, c) VALUES " + ws.map(() => "(?,?,?,?,?)").join(",")).bind(...ws.flatMap(([w, c]) => [w, m, "p", ahora, c]))]);
     n++;
   }
   return n;

@@ -49,14 +49,14 @@ test("recibir: guarda el movimiento y apunta el gasto", async () => {
 
 test("sincronizar: crea el webhook la primera vez y no repite si la lista no cambia", async () => {
   let guardado = {};
-  const DB = falsoDB((sql, p) => /FROM vigpro/.test(sql) ? [] : /FROM mov/.test(sql) ? [] : /FROM vigilo/.test(sql) ? [{ w: W }, { w: GATE }] : /FROM hook/.test(sql) ? Object.entries(guardado).map(([k, v]) => ({ k, v })) : []);
+  const DB = falsoDB((sql, p) => /FROM vigpro/.test(sql) ? [] : /FROM mov/.test(sql) ? [] : /FROM vigilo/.test(sql) ? [{ w: W, c: "cW" }, { w: GATE, c: "cG" }] : /FROM hook/.test(sql) ? Object.entries(guardado).map(([k, v]) => ({ k, v })) : []);
   DB.batch = async (l) => { for (const s of l) guardado[s.sql.includes("'id'") ? "id" : "huella"] = s.params[0]; };
   const llamadas = [];
   const f = async (url, o) => { llamadas.push([url, o && o.method, o && o.body && JSON.parse(o.body)]); return new Response(o && o.method ? JSON.stringify({ webhookID: "h1" }) : "[]", { status: 200 }); };
   const env = { DB, SOLANA_RPC: "https://mainnet.helius-rpc.com/?api-key=K", HELIUS_HOOK_SECRET: "s", HOOK_ON: "1" };
-  assert.match(await sincronizar(env, Date.now(), f), /creado \(2 wallets/);
+  assert.match(await sincronizar(env, Date.now(), f), /creado \(2 cuentas/);
   const post = llamadas.find((l) => l[1] === "POST");
-  assert.equal(post[2].webhookURL, HOOK_URL); assert.deepEqual(post[2].accountAddresses, [W, GATE].sort()); assert.equal(post[2].authHeader, "s");
+  assert.equal(post[2].webhookURL, HOOK_URL); assert.deepEqual(post[2].accountAddresses, ["cG", "cW"]);   // las cuentas del token, no las wallets assert.equal(post[2].authHeader, "s");
   assert.match(await sincronizar(env, Date.now(), f), /igual/);
   assert.equal(llamadas.filter((l) => l[1]).length, 1);
 });
@@ -100,9 +100,25 @@ test("mayoresWallets: suma por dueño, fuera programas y exchanges, las 10 mayor
     if (params[1].encoding === "jsonParsed") return { value: params[0].map((c) => ({ data: { parsed: { info: { owner: { c1: "pool", c2: GATE, c3: W, c4: W }[c] } } } })) };
     return { value: params[0].map((d) => ({ owner: d === "pool" ? "PROGRAMA" : "11111111111111111111111111111111" })) };
   };
-  assert.deepEqual(await mayoresWallets(rpc, M), [W]);
+  assert.deepEqual(await mayoresWallets(rpc, M), [[W, "c3"]]);   // con su mayor cuenta (30 > 25)
 });
 test("recientes: sin la clave del bot, 401", async () => {
   const r = await recientes(new Request("https://x/api/hook/recientes?desde=0"), { BALLENAS_KEY: "k", DB: falsoDB() });
   assert.equal(r.status, 401);
+});
+
+import { freno, lista, TOPE_DIA } from "./movs.js";
+test("freno: pasado el tope del día borra el webhook una sola vez y lo apunta", async () => {
+  let H = { id: "h1", huella: "x" }; const borrados = [];
+  const DB = falsoDB((sql) => /FROM hook/.test(sql) ? Object.entries(H).map(([k, v]) => ({ k, v })) : []);
+  DB.prepare = ((orig) => (sql) => { const o = orig(sql); o.first = async () => /gastoh/.test(sql) ? { c: TOPE_DIA + 1 } : null; return o; })(DB.prepare);
+  DB.batch = async () => { H = { cortado: "2026-12-05" }; };
+  const env = { DB, SOLANA_RPC: "https://x/?api-key=K" };
+  assert.equal(await freno(env, "2026-12-05", async (u, o) => { borrados.push([u, o.method]); return new Response(""); }), true);
+  assert.match(borrados[0][0], /webhooks\/h1/); assert.equal(borrados[0][1], "DELETE");
+  assert.equal(await freno(env, "2026-12-05", async () => { throw new Error("no debería"); }), false);
+});
+test("lista: cuentas sin repetir y fuera las de wallets locas", async () => {
+  const DB = falsoDB((sql) => /FROM mov/.test(sql) ? [{ w: "bot" }] : [{ w: "a", c: "ca" }, { w: "bot", c: "cb" }, { w: "a", c: "ca" }]);
+  assert.deepEqual(await lista(DB, Date.now()), { ws: ["ca"], locas: 1 });
 });
