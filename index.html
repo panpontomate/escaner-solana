@@ -3090,7 +3090,7 @@ body:not(.landing) #skyL,body:not(.landing) #hola{display:none}
     <section class="card pn" id="slista"><div class="lhd"><h2>Mi lista, <small>lo que sigues</small></h2><button type="button" class="pmas" data-golist>Abrir</button></div><div class="prows" id="slrows"></div><div id="slcmp"></div></section>
     <section class="card pn" id="svol"><div class="lhd"><h2>Mayor volumen, <small>24 h · sin SOL ni estables</small></h2></div><div class="prows" id="svrows"><p class="hint">Cargando…</p></div><p class="lsrc">Fuente: GeckoTerminal. Mucho volumen no quiere decir que sea seguro.</p></section>
     <section class="card pn" id="speq"><div class="lhd"><h2>Top 3 de menos de 100 k$, <small>siguen vivos</small></h2></div><div class="prows" id="sprows"><p class="hint">Cargando…</p></div><p class="lsrc">De los que analizamos al nacer: siguen vivos tras más de 7 días, sin alerta grave y con algo de volumen. No es una recomendación.</p></section>
-    <section class="card pn" id="sdefi"><div class="lhd"><h2>DeFi de la semana, <small>depósitos en Solana, 7 días</small></h2><a class="pmas" id="sdeco" href="/ecosistema/">Ecosistema</a></div><div class="prows" id="sdrows"><p class="hint">Cargando…</p></div><p class="lsrc">Fuente: DefiLlama. Protocolos con más de 50 M$ depositados en Solana.</p></section>
+    <section class="card pn" id="sdefi"><div class="lhd"><h2>DeFi de la semana, <small id="sdsub">depósitos en Solana, 7 días</small></h2><a class="pmas" id="sdeco" href="/ecosistema/">Ecosistema</a></div><div class="prows" id="sdrows"><p class="hint">Cargando…</p></div><p class="lsrc">Fuente: DefiLlama. Protocolos con más de 50 M$ depositados en Solana.</p></section>
     <section class="card pn" id="simi"><div class="lhd"><h2>Imitadores de hoy, <small>copian el nombre de uno conocido</small></h2></div><div class="prows" id="sirows"><p class="hint">Cargando…</p></div><p class="lsrc">Nuevos de hoy en Pump.fun y Meteora con el mismo ticker que un token o una marca conocidos. Registro de SolFlag.</p></section>
     <section class="card pn" id="scre"><div class="lhd"><h2>Creadores en serie, <small>más lanzamientos hoy</small></h2></div><div class="prows" id="scrows"><p class="hint">Cargando…</p></div><p class="lsrc">Wallets que más tokens han creado hoy y qué pasó con todos los suyos a las 24 h. Son datos, no acusaciones.</p></section>
     <section class="card pn" id="sayer"><div class="lhd"><h2>Ayer avisamos, <small>y lo que pasó a las 24 h</small></h2></div><div id="sarows"><p class="hint">Cargando…</p></div></section>
@@ -6392,6 +6392,8 @@ function pnDefi(){
   var mx=Math.max.apply(null,rows.map(function(r){ return r.tvl; }).concat([1]));
   $("#sdeco").setAttribute("href",SAP_ECO);
   $("#sdefi").hidden=!rows.length;
+  /* si esta semana bajan todos, el título lo dice: no son «los que más suben» sino los que mejor aguantan */
+  $("#sdsub").textContent=rows.length&&rows[0].t7<0?"todos bajan: los que mejor aguantan":"depósitos en Solana, 7 días";
   $("#sdrows").innerHTML=rows.map(function(r){
     return "<div class='pf'>"+tokAv(r.logo,r.n)+"<span style='min-width:0'><b>"+esc(r.n)+"</b><small>"+esc(usdShort(r.tvl)+" depositados")+"</small><span class='pbr'><i style='width:"+Math.round(100*r.tvl/mx)+"%'></i></span></span><span class='pd'>"+pnPill(r.t7)+"<small>7 días</small></span></div>"; }).join("");
 }

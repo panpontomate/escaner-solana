@@ -2239,6 +2239,7 @@ export const TEXT = {
   "Uno de los dos es un NFT, no un token.": "One of the two is an NFT, not a token.",
   "No se pudo comparar ahora. Vuelve a intentarlo en un momento.": "Could not compare right now. Try again in a moment.",
   // Escáner como panel (5/12)
+  "todos bajan: los que mejor aguantan": "all falling: the ones holding up best",
   "Búsquedas": "Searches",
   "Tendencia": "Trending",
   "Top 3": "Top 3",
