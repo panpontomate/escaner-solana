@@ -20,3 +20,12 @@ tools/momento/node_modules/
 tools/estudio/
 tools/notas/node_modules/
 tools/api/node_modules/
+
+# secretos locales del Worker (wrangler dev)
+.dev.vars
+**/.dev.vars
+.wrangler/
+**/.wrangler/
+# datos del recolector de Bot-Hosting (ramas datos y recogida, clonadas aparte)
+/_pub/
+/_recogida/
