@@ -7,6 +7,9 @@
 // · Helius llama a POST /api/hook/helius con cada transacción de esas wallets (1 crédito por evento). recibir() comprueba
 //   la cabecera secreta, se queda con las transferencias del token por el que vigilamos a esa wallet y las guarda en mov.
 // · La web las lee con 15 min de retraso (RETRASO); al momento solo el bot Pro (más adelante).
+import { knownWallet } from "solana-risk-engine";
+// nombre del exchange (o custodio) de una wallet de la lista del motor, o null
+export const esExch = (a) => { const k = knownWallet(a); return k && (k.t === "exchange" || k.t === "custodian") ? k.n || "exchange" : null; };
 export const TOPE = 3000, LOCA = 200, RETRASO = 15 * 60000;
 export const HOOK_URL = "https://api.solflag.com/api/hook/helius";
 export const MOV_SCHEMA = [

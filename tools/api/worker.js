@@ -35,10 +35,7 @@ import { ficha, HOST as FICHA_HOST } from "./ficha.js";
 import { acciones } from "./acciones.js";
 import { cotiza } from "./cotiza.js";
 import { apoya } from "./apoya.js";
-import { recibir as hookRecibir, sincronizar as hookSincronizar, movimientos } from "./movs.js";
-import { knownWallet } from "solana-risk-engine";
-// nombre del exchange (o custodio) de una wallet de la lista del motor, o null
-export const esExch = (a) => { const k = knownWallet(a); return k && (k.t === "exchange" || k.t === "custodian") ? k.n || "exchange" : null; };
+import { recibir as hookRecibir, sincronizar as hookSincronizar, movimientos, esExch } from "./movs.js";
 import { obtener as selloObtener, vuelta as selloVuelta, selloSVG, info as selloInfo } from "./sello.js";
 
 export const V = 1;
