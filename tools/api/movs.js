@@ -106,3 +106,41 @@ export async function sincronizar(env, ahora, fetchFn = fetch) {
   ]);
   return (H.id ? "actualizado" : "creado") + " (" + ws.length + " wallets, " + locas + " locas fuera)";
 }
+
+// ---- Fase 2 (5/12): lo que enseña la web (Escáner › Ballenas y la ficha), con RETRASO (15 min; al momento solo en Pro).
+// Movimientos de los últimos 7 días de las wallets vigiladas de un token, juntados por wallet y sentido dentro de 1 hora
+// (si hace varios seguidos sale uno con la suma), valorados al precio de la foto más cercana de «quién la tiene» (quienh)
+// y con su % del total (tabla emision, si la tenemos). Solo los de minUsd o más. Fila:
+//   [t (ms, el último del grupo), wallet, dir (+1 entra / -1 sale), la otra parte, exchange (nombre) o null,
+//    tokens, usd, % del total o null, repite (t del anterior igual de la misma wallet) o null, cuántos juntos]
+export const VENTANA = 7 * 864e5, JUNTAR = 3600e3, MIN_USD = 25000;
+export function agrupar(rows, precios, supply, esExch, minUsd = MIN_USD) {
+  const g = [];
+  for (const r of rows) {   // rows de lo más viejo a lo más nuevo: {t, w, dir, otro, tok}
+    const xn = r.otro ? esExch(r.otro) : null;
+    const ult = g.find((x) => x.w === r.w && x.dir === r.dir && x.xn === xn && r.t - x.t0 <= JUNTAR);
+    if (ult) { ult.tok += r.tok; ult.t = r.t; ult.n++; if (!ult.otro && r.otro) ult.otro = r.otro; }
+    else g.push({ t0: r.t, t: r.t, w: r.w, dir: r.dir, otro: r.otro, xn, tok: r.tok, n: 1 });
+  }
+  const precio = (t) => { let p = null; for (const x of precios) { if (x.t <= t || p == null) p = x.precio; if (x.t > t) break; } return p; };
+  const out = [];
+  g.forEach((x, i) => {
+    const p = precio(x.t), usd = p ? Math.round(x.tok * p) : null;
+    if (!(usd >= minUsd)) return;
+    const ant = g.slice(0, i).reverse().find((y) => y.w === x.w && y.dir === x.dir && !!y.xn === !!x.xn);
+    out.push([x.t, x.w, x.dir, x.otro || null, x.xn, Math.round(x.tok), usd, supply > 0 ? Math.round(x.tok / supply * 1000) / 10 : null, ant ? ant.t : null, x.n]);
+  });
+  return out.reverse();
+}
+export async function movimientos(db, m, ahora, esExch, minUsd = MIN_USD) {
+  const no = (e) => /no such table/i.test(String(e && e.message));
+  try {
+    const desde = ahora - VENTANA, hasta = ahora - RETRASO;
+    const rows = (await db.prepare("SELECT t, w, dir, otro, tok FROM mov WHERE m = ? AND t > ? AND t <= ? ORDER BY t LIMIT 2000").bind(m, desde, hasta).all()).results || [];
+    if (!rows.length) return [];
+    const precios = ((await db.prepare("SELECT t, precio FROM quienh WHERE m = ? AND t > ? AND precio > 0 ORDER BY t").bind(m, desde - 864e5).all()).results || []);
+    let supply = null;
+    try { const e = await db.prepare("SELECT supply, dec FROM emision WHERE m = ? ORDER BY dia DESC LIMIT 1").bind(m).first(); if (e) supply = Number(e.supply) / Math.pow(10, e.dec || 0); } catch (e) { if (!no(e)) throw e; }
+    return agrupar(rows, precios, supply, esExch, minUsd).slice(0, 20);
+  } catch (e) { if (no(e)) return []; throw e; }
+}

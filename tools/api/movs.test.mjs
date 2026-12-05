@@ -64,3 +64,31 @@ test("sincronizar: crea el webhook la primera vez y no repite si la lista no cam
 test("sincronizar: sin clave de Helius no hace nada", async () => {
   assert.equal(await sincronizar({ DB: falsoDB(), SOLANA_RPC: "https://api.mainnet-beta.solana.com" }, 0), "sin clave");
 });
+
+import { agrupar, movimientos } from "./movs.js";
+const H = 3600e3, T0 = Date.UTC(2026, 11, 1, 5, 33), ex = (a) => a === GATE ? "Gate" : null;
+test("agrupar: junta en 1 hora, valora, % del total, exchange y repetición", () => {
+  const rows = [
+    { t: T0 - 26 * H, w: W, dir: -1, otro: GATE, tok: 26.5e6 },
+    { t: T0, w: W, dir: -1, otro: GATE, tok: 20e6 }, { t: T0 + 10 * 60e3, w: W, dir: -1, otro: GATE, tok: 4.3e6 },   // juntos
+    { t: T0 + 2 * H, w: "otra", dir: 1, otro: "x", tok: 100 }                                                     // poco: fuera
+  ];
+  const r = agrupar(rows, [{ t: T0 - 30 * H, precio: 0.0327 }, { t: T0 - H, precio: 0.0346 }], 627e6, ex);
+  assert.equal(r.length, 2);
+  const [n, v] = r;
+  assert.deepEqual([n[1], n[2], n[3], n[4], n[5], n[9]], [W, -1, GATE, "Gate", 24.3e6, 2]);
+  assert.equal(n[6], Math.round(24.3e6 * 0.0346)); assert.equal(n[7], 3.9); assert.equal(n[8], T0 - 26 * H);
+  assert.equal(v[8], null); assert.equal(v[6], Math.round(26.5e6 * 0.0327));
+});
+test("agrupar: sin precio no sale; sin supply, % null", () => {
+  assert.deepEqual(agrupar([{ t: 1, w: W, dir: 1, otro: null, tok: 1e9 }], [], null, ex), []);
+  assert.equal(agrupar([{ t: 1, w: W, dir: 1, otro: null, tok: 1e9 }], [{ t: 0, precio: 1 }], null, ex)[0][7], null);
+});
+test("movimientos: respeta los 15 min de retraso y sin tabla devuelve []", async () => {
+  let rango;
+  const DB = falsoDB((sql, p) => { if (/FROM mov/.test(sql)) { rango = p; return []; } return []; });
+  assert.deepEqual(await movimientos(DB, M, 1e12, ex), []);
+  assert.equal(rango[2], 1e12 - 15 * 60000);
+  const roto = { prepare() { return { bind() { return this; }, async all() { throw new Error("D1_ERROR: no such table: mov"); } }; } };
+  assert.deepEqual(await movimientos(roto, M, 1e12, ex), []);
+});

@@ -2545,6 +2545,15 @@ input[type=text],input[type=number],input[type=url],textarea,select{background:r
 #whh .whh-av>b{font-size:1rem;color:#fbbf24}
 #whh .whh-av.tq{border-color:#7ab8c4}#whh .whh-av.tq>b{color:var(--fg)}
 #whh .whh-av p{margin:3px 0 0;color:var(--muted);font-size:.88rem}
+#whh .bxt{display:inline-block;vertical-align:2px;font:600 .7rem/1.6 Manrope,sans-serif;border:1px solid;border-radius:99px;padding:0 8px;margin-left:8px}
+#whh .bxt.r{color:#ff6b6b;border-color:rgba(255,107,107,.45)}#whh .bxt.v{color:#4ade80;border-color:rgba(74,222,128,.4)}#whh .bxt.a{color:#fbbf24;border-color:rgba(251,191,36,.45)}#whh .bxt.g{color:#8ec5cf;border-color:rgba(142,197,207,.4)}
+#whh .whh-av.rj{border-left-color:#ff6b6b}#whh .whh-av.rj>b{color:#ff6b6b}
+#whh .whh-av p.bxrep{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:rgba(251,191,36,.08);color:var(--fg);font-size:.86rem}
+#whh .bxcab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px}
+#whh .bxret{font-size:.8rem;color:var(--muted)}#whh .bxret a{color:#8ec5cf;font-weight:600;text-decoration:none}
+#whh .bxpro{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px;padding:10px 14px;border:1px solid rgba(142,197,207,.35);border-radius:12px;font-size:.88rem;color:var(--muted)}
+#whh .bxpro b{color:var(--fg)}#whh .bxpro a{margin-left:auto;border:1px solid #8ec5cf;color:#8ec5cf;border-radius:10px;padding:6px 12px;font-weight:700;text-decoration:none;white-space:nowrap}
+@media (max-width:700px){#whh .bxpro a{margin-left:0}}
 #whh .whh-av a{color:#7ab8c4}
 #whh .whh-hs{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px 28px;align-items:center}
 #whh .whh-g{position:relative;padding:0 0 22px 36px}
@@ -3311,9 +3320,9 @@ function mlvLineas(t){
   });
   (b.avisos||[]).filter(function(a){ return a[0]>d; }).slice(0,3).forEach(function(a){
     var k=a[1], val=a[7]&&a[8]?"about "+peUsd(Math.abs(a[7])*a[8]):"", cu=mlvCuando(a[0]);
-    if(k==="entra") out.push(["wh","🐋 A new wallet comes into the top 20 with <b>"+mlvPc(a[4])+"</b>",cu+(val?" · "+val:"")]);
-    else if(k==="sube") out.push(["wh","🐋 A wallet went from <b>"+mlvPc(a[3])+"</b> to <b>"+mlvPc(a[4])+"</b>",cu+(val?" · in: "+val:"")]);
-    else if(k==="baja") out.push(["dn",a[4]!=null?"🐋 A top holder went from <b>"+mlvPc(a[3])+"</b> to <b>"+mlvPc(a[4])+"</b>":"🐋 A top holder (it had <b>"+mlvPc(a[3])+"</b>) left the top 20",cu+(val?" · out: "+val:"")]);
+    if(k==="in") out.push(["wh","🐋 A new wallet comes into the top 20 with <b>"+mlvPc(a[4])+"</b>",cu+(val?" · "+val:"")]);
+    else if(k==="up") out.push(["wh","🐋 A wallet went from <b>"+mlvPc(a[3])+"</b> to <b>"+mlvPc(a[4])+"</b>",cu+(val?" · in: "+val:"")]);
+    else if(k==="down") out.push(["dn",a[4]!=null?"🐋 A top holder went from <b>"+mlvPc(a[3])+"</b> to <b>"+mlvPc(a[4])+"</b>":"🐋 A top holder (it had <b>"+mlvPc(a[3])+"</b>) left the top 20",cu+(val?" · out: "+val:"")]);
     else if(k==="envio") out.push(["dn","🐋 A top holder sent tokens to <b>"+esc(a[6]||"an exchange")+"</b>",cu+(val?" · "+val:"")]);
     else if(k==="exch") out.push(["px","🐋 Exchanges went from <b>"+mlvPc(a[3])+"</b> to <b>"+mlvPc(a[4])+"</b>",cu]);
   });
@@ -5075,9 +5084,9 @@ function whhAviso(a,d){
   var c="am",tit,p;
   if(k==="envio"){ tit=(quien==="The largest wallet"?"The largest wallet sent {p} of the supply to {x}":"A wallet sent {p} of the supply to {x}").replace("{p}",whPc(de-(ya||0))).replace("{x}",xn||"an exchange");
     p=whhCuando(t)+val+". "+"It is wallet {w}, which held {d0} and now holds {d1}.".replace("{d0}",whPc(de)).replace("{d1}",whPc(ya||0)).replace("{w}",wl)+" "+"On an exchange they can be sold without going through the chain."+desde; }
-  else if(k==="baja"){ tit=ya==null?(quien==="The largest wallet"?"The largest wallet dropped from {d0} and left the top 20":"A wallet dropped from {d0} and left the top 20").replace("{d0}",whPc(de)):(quien==="The largest wallet"?"The largest wallet dropped from {d0} to {d1}":"A wallet dropped from {d0} to {d1}").replace("{d0}",whPc(de)).replace("{d1}",whPc(ya));
+  else if(k==="down"){ tit=ya==null?(quien==="The largest wallet"?"The largest wallet dropped from {d0} and left the top 20":"A wallet dropped from {d0} and left the top 20").replace("{d0}",whPc(de)):(quien==="The largest wallet"?"The largest wallet dropped from {d0} to {d1}":"A wallet dropped from {d0} to {d1}").replace("{d0}",whPc(de)).replace("{d1}",whPc(ya));
     p=whhCuando(t)+val+". "+"Wallet {w}.".replace("{w}",wl)+desde; }
-  else if(k==="sube"||k==="entra"){ c="tq"; tit=k==="entra"?"A wallet enters the top 20 with {d1}".replace("{d1}",whPc(ya)):"A wallet grew from {d0} to {d1}".replace("{d0}",whPc(de)).replace("{d1}",whPc(ya));
+  else if(k==="up"||k==="in"){ c="tq"; tit=k==="in"?"A wallet enters the top 20 with {d1}".replace("{d1}",whPc(ya)):"A wallet grew from {d0} to {d1}".replace("{d0}",whPc(de)).replace("{d1}",whPc(ya));
     p=whhCuando(t)+val+". "+"Wallet {w}.".replace("{w}",wl)+desde; }
   else if(k==="exch"){ c="tq"; tit=(ya>de?"Exchanges go up from {d0} to {d1}":"Exchanges go down from {d0} to {d1}").replace("{d0}",whPc(de)).replace("{d1}",whPc(ya));
     p=whhCuando(t)+". "+"What all known exchanges hold among the 20 largest accounts."; }
@@ -5086,17 +5095,41 @@ function whhAviso(a,d){
   var kw=w&&SRE.knownWallet&&SRE.knownWallet(w);
   if(kw&&kw.t==="project"&&k!=="exch"){ var qn="{n} ({rol})".replace("{n}",kw.n).replace("{rol}",pjRol(kw.r));
     tit=(k==="envio"?"The project wallet {q} sent {p} of the supply to {x}".replace("{p}",whPc(de-(ya||0))).replace("{x}",xn||"an exchange"):
-      k==="baja"?(ya==null?"The project wallet {q} dropped from {d0} and left the top 20":"The project wallet {q} dropped from {d0} to {d1}"):"The project wallet {q} grew to {d1}")
+      k==="down"?(ya==null?"The project wallet {q} dropped from {d0} and left the top 20":"The project wallet {q} dropped from {d0} to {d1}"):"The project wallet {q} grew to {d1}")
       .replace("{q}",qn).replace("{d0}",whPc(de||0)).replace("{d1}",whPc(ya||0)); }
-  return "<div class='whh-av "+c+"'><b>"+esc(tit)+"</b><p>"+p+"</p></div>";
+  var tg=k==="envio"?["to exchange","r"]:k==="exch"?["exchanges","g"]:k==="down"?["down","a"]:["up","a"];
+  return "<div class='whh-av "+c+(k==="envio"?" rj":"")+"'><b>"+esc(tit)+"</b><span class='bxt "+tg[1]+"'>"+esc(tg[0])+"</span><p>"+p+"</p></div>";
+}
+// 5/12: movimientos al momento de las wallets vigiladas (webhooks de Helius; la API los da con 15 min de retraso)
+// m = [t, wallet, dir, otra parte, exchange, tokens, usd, % del total, repite (t), cuántos juntos]
+var WHH_PRO=false;   // avisos al momento en el bot Pro: cuando existan, enseñar el enlace y la caja
+function whhMov(m){
+  var t=m[0],w=m[1],dir=m[2],otro=m[3],xn=m[4],usd=m[6],pc=m[7],rep=m[8],n=m[9];
+  var wl="<a href='https://solscan.io/account/"+esc(w)+"' target='_blank' rel='noopener'>"+esc(short(w))+"</a>";
+  var cant=pc!=null&&pc>=0.1?"{p} of the supply".replace("{p}",whPc(pc)):sapM(usd), tit, tg, c="tq";
+  if(dir<0&&xn){ tit="A wallet sent {c} to {x}".replace("{c}",cant).replace("{x}",xn); tg=["to exchange","r"]; c="rj"; }
+  else if(dir>0&&xn){ tit="A wallet took {c} out of {x}".replace("{c}",cant).replace("{x}",xn); tg=["out of exchange","v"]; }
+  else if(dir<0){ tit="A wallet moved out {c}".replace("{c}",cant); tg=["out","a"]; c="am"; }
+  else { tit="A wallet received {c}".replace("{c}",cant); tg=["in","a"]; }
+  var kw=SRE.knownWallet&&SRE.knownWallet(w);
+  if(kw&&kw.t==="project") tit=tit.replace("A wallet","The project wallet {q}".replace("{q}","{n} ({rol})".replace("{n}",kw.n).replace("{rol}",pjRol(kw.r))));
+  var p=whhCuando(t)+" · "+"about {v}".replace("{v}",sapM(usd))+(n>1?" "+"in {n} moves in a row".replace("{n}",n):"")+". "+"Wallet {w}.".replace("{w}",wl)+
+    (dir<0&&xn?" "+"On an exchange they can be sold without going through the chain.":"");
+  var r=rep?"<p class='bxrep'>🔁 <b>"+"Not the first time:"+"</b> "+"it did the same on {f}.".replace("{f}",fdate(rep)+" "+ftime(rep))+"</p>":"";
+  return "<div class='whh-av "+c+"'><b>"+esc(tit)+"</b><span class='bxt "+tg[1]+"'>"+esc(tg[0])+"</span><p>"+p+"</p>"+r+"</div>";
 }
 function whhHtml(d){
   if(!d.seguido) return "<div class='whh-b'><h3 class='whh-k'>"+"Since we started tracking it"+"</h3><p class='whh-v'>"+"We do not track this token yet. We track the Ecosystem tokens and the most analyzed on SolFlag (up to 60, for 14 days): if it enters the list, here you will see who holds it, how that changes and its large trades."+"</p></div>";
   var H=d.hist, a=H[0], z=H[H.length-1], out="";
   // 1) avisos
-  var av=d.avisos.slice().sort(function(x,y){ return y[0]-x[0]||(x[1]==="exch")-(y[1]==="exch"); }).slice(0,4).map(function(x){ return whhAviso(x,d); }).join("");
-  out+="<div class='whh-b'><h3 class='whh-k'>"+"What changed"+" <small>"+"alerts from the 20 largest accounts"+"</small></h3>"+
-    (av||"<p class='whh-v'>"+"No large moves in the 20 largest accounts since {f}.".replace("{f}",fdate(d.desde))+"</p>")+"</div>";
+  // 5/12: los movimientos al momento (movs) y, de antes de que empezaran, los avisos de las fotos; los 5 más nuevos
+  var MV=d.movs||[], ini=MV.length?MV[MV.length-1][0]:Infinity;
+  var it=MV.map(function(x){ return [x[0],whhMov(x)]; }).concat(d.avisos.filter(function(x){ return x[0]<ini||x[1]==="exch"; }).map(function(x){ return [x[0],whhAviso(x,d),x[1]==="exch"]; }));
+  var av=it.sort(function(x,y){ return y[0]-x[0]||(x[2]?1:0)-(y[2]?1:0); }).slice(0,5).map(function(x){ return x[1]; }).join("");
+  out+="<div class='whh-b'><div class='bxcab'><h3 class='whh-k'>"+"What changed"+" <small>"+"moves of the 20 largest accounts"+"</small></h3>"+
+    "<span class='bxret'>"+"15 min delayed"+(WHH_PRO?" · <a href='https://t.me/SolFlagBot'>"+"real time in Pro →"+"</a>":"")+"</span></div>"+
+    (av||"<p class='whh-v'>"+"No large moves in the 20 largest accounts since {f}.".replace("{f}",fdate(d.desde))+"</p>")+
+    (WHH_PRO?"<div class='bxpro'><span>🐋 <b>"+"Alert me in real time"+"</b> "+"when a whale of this token moves tokens or sends them to an exchange."+"</span><a href='https://t.me/SolFlagBot'>"+"Watch on Telegram · Pro"+"</a></div>":"")+"</div>";
   // 2) historial
   if(H.length>=2){
     var W=1000,G=170,t0=a[0],t1=z[0],mx=10;
@@ -5921,8 +5954,8 @@ function smFila(t,i){
   li.push(W.length?"<li><span>"+"Whales ($10k+)"+"</span><b class='"+(neto>=0?"sm-up":"sm-dn")+"'>"+(neto>=0?"buy {v} net":"sell {v} net").replace("{v}",peUsd(Math.abs(neto)))+"</b><small>"+"{c} buys · {v} sells".replace("{c}",peUsd(com)).replace("{v}",peUsd(ven))+"</small></li>"
     :"<li><span>"+"Whales ($10k+)"+"</span><b>"+"no trades today"+"</b></li>");
   var av=(t.av||[]).filter(function(a){ return a[0]>dia; })[0], at="";
-  if(av) at=av[1]==="entra"?"a new wallet comes in with {p}".replace("{p}",smPc(av[4])):av[1]==="sube"?"one goes from {a} to {p}".replace("{a}",smPc(av[3])).replace("{p}",smPc(av[4])):av[1]==="baja"?"one drops from {a} to {p}".replace("{a}",smPc(av[3])).replace("{p}",smPc(av[4])):av[1]==="exchange"?"one sends tokens to an exchange":"";
-  if(at) li.push("<li><span>"+"Top 20 holders"+"</span><b class='"+(av[1]==="baja"||av[1]==="exchange"?"sm-dn":"sm-up")+"'>"+at+"</b><small>"+smHora(av[0])+" · wallet "+esc(smCorta(av[2]))+"</small></li>");
+  if(av) at=av[1]==="in"?"a new wallet comes in with {p}".replace("{p}",smPc(av[4])):av[1]==="up"?"one goes from {a} to {p}".replace("{a}",smPc(av[3])).replace("{p}",smPc(av[4])):av[1]==="down"?"one drops from {a} to {p}".replace("{a}",smPc(av[3])).replace("{p}",smPc(av[4])):av[1]==="exchange"?"one sends tokens to an exchange":"";
+  if(at) li.push("<li><span>"+"Top 20 holders"+"</span><b class='"+(av[1]==="down"||av[1]==="exchange"?"sm-dn":"sm-up")+"'>"+at+"</b><small>"+smHora(av[0])+" · wallet "+esc(smCorta(av[2]))+"</small></li>");
   return "<article class='sm-t'><header><span class='sm-n'>"+(i+1)+"</span><a class='sm-nom' href='"+u+"'>"+(t.logo?"<img src='"+esc(t.logo)+"' alt='' loading='lazy'>":"<i class='sm-ini'>"+esc(t.sym.slice(0,2))+"</i>")+
     "<div><b>"+esc(t.n)+"</b><span class='kick'>"+esc(SM_AP[t.ap]||"")+"</span></div></a></header>"+
     "<p class='sm-x'><b>"+smX(t.x)+"</b><span>"+"its usual volume"+"</span></p>"+

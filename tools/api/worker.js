@@ -35,7 +35,10 @@ import { ficha, HOST as FICHA_HOST } from "./ficha.js";
 import { acciones } from "./acciones.js";
 import { cotiza } from "./cotiza.js";
 import { apoya } from "./apoya.js";
-import { recibir as hookRecibir, sincronizar as hookSincronizar } from "./movs.js";
+import { recibir as hookRecibir, sincronizar as hookSincronizar, movimientos } from "./movs.js";
+import { knownWallet } from "solana-risk-engine";
+// nombre del exchange (o custodio) de una wallet de la lista del motor, o null
+export const esExch = (a) => { const k = knownWallet(a); return k && (k.t === "exchange" || k.t === "custodian") ? k.n || "exchange" : null; };
 import { obtener as selloObtener, vuelta as selloVuelta, selloSVG, info as selloInfo } from "./sello.js";
 
 export const V = 1;
@@ -331,6 +334,7 @@ export async function quienTodos(db, ahora) {
 // [t, mayor, top10w, exch, pools, precio]; los últimos 30 días todas las fotos y, antes, la última de cada día), los 10 avisos más nuevos (tabla avisos: [t, k, w, de, a,
 // dest, nombre del exchange, tokens, precio]) y las operaciones de más de 1.000 $ de 24 h ([t, vende 1/0, usd, w, tx],
 // hasta 40, la más nueva primero). seguido = false si la recogida aún no tiene fotos de ese token.
+// movs (5/12): movimientos de las wallets vigiladas de 25.000 $ o más de 7 días, con 15 min de retraso (ver movs.js).
 export async function ballenas(db, m, ahora) {
   const no = (e) => /no such table/i.test(String(e && e.message)), out = { v: V, mint: m, seguido: false, desde: null, hist: [], avisos: [], ops: [] };
   try {
@@ -346,6 +350,8 @@ export async function ballenas(db, m, ahora) {
     const o = (await db.prepare("SELECT t, sell, usd, w, tx FROM ops WHERE m = ? AND t > ? ORDER BY t DESC LIMIT 40").bind(m, ahora - 864e5).all()).results || [];
     out.ops = o.map((x) => [x.t, x.sell, x.usd, x.w, x.tx]);
   } catch (e) { if (!no(e)) throw e; }
+  // 5/12: movimientos al momento de las wallets vigiladas (webhooks de Helius), con 15 min de retraso: movs.js
+  out.movs = await movimientos(db, m, ahora, esExch);
   return out;
 }
 

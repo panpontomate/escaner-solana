@@ -2545,6 +2545,15 @@ input[type=text],input[type=number],input[type=url],textarea,select{background:r
 #whh .whh-av>b{font-size:1rem;color:#fbbf24}
 #whh .whh-av.tq{border-color:#7ab8c4}#whh .whh-av.tq>b{color:var(--fg)}
 #whh .whh-av p{margin:3px 0 0;color:var(--muted);font-size:.88rem}
+#whh .bxt{display:inline-block;vertical-align:2px;font:600 .7rem/1.6 Manrope,sans-serif;border:1px solid;border-radius:99px;padding:0 8px;margin-left:8px}
+#whh .bxt.r{color:#ff6b6b;border-color:rgba(255,107,107,.45)}#whh .bxt.v{color:#4ade80;border-color:rgba(74,222,128,.4)}#whh .bxt.a{color:#fbbf24;border-color:rgba(251,191,36,.45)}#whh .bxt.g{color:#8ec5cf;border-color:rgba(142,197,207,.4)}
+#whh .whh-av.rj{border-left-color:#ff6b6b}#whh .whh-av.rj>b{color:#ff6b6b}
+#whh .whh-av p.bxrep{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:rgba(251,191,36,.08);color:var(--fg);font-size:.86rem}
+#whh .bxcab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px}
+#whh .bxret{font-size:.8rem;color:var(--muted)}#whh .bxret a{color:#8ec5cf;font-weight:600;text-decoration:none}
+#whh .bxpro{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px;padding:10px 14px;border:1px solid rgba(142,197,207,.35);border-radius:12px;font-size:.88rem;color:var(--muted)}
+#whh .bxpro b{color:var(--fg)}#whh .bxpro a{margin-left:auto;border:1px solid #8ec5cf;color:#8ec5cf;border-radius:10px;padding:6px 12px;font-weight:700;text-decoration:none;white-space:nowrap}
+@media (max-width:700px){#whh .bxpro a{margin-left:0}}
 #whh .whh-av a{color:#7ab8c4}
 #whh .whh-hs{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px 28px;align-items:center}
 #whh .whh-g{position:relative;padding:0 0 22px 36px}
@@ -5088,15 +5097,39 @@ function whhAviso(a,d){
     tit=(k==="envio"?"La wallet del proyecto {q} mandó el {p} del total a {x}".replace("{p}",whPc(de-(ya||0))).replace("{x}",xn||"un exchange"):
       k==="baja"?(ya==null?"La wallet del proyecto {q} bajó del {d0} y salió de las 20 mayores":"La wallet del proyecto {q} bajó del {d0} al {d1}"):"La wallet del proyecto {q} subió al {d1}")
       .replace("{q}",qn).replace("{d0}",whPc(de||0)).replace("{d1}",whPc(ya||0)); }
-  return "<div class='whh-av "+c+"'><b>"+esc(tit)+"</b><p>"+p+"</p></div>";
+  var tg=k==="envio"?["a exchange","r"]:k==="exch"?["exchanges","g"]:k==="baja"?["baja","a"]:["sube","a"];
+  return "<div class='whh-av "+c+(k==="envio"?" rj":"")+"'><b>"+esc(tit)+"</b><span class='bxt "+tg[1]+"'>"+esc(tg[0])+"</span><p>"+p+"</p></div>";
+}
+// 5/12: movimientos al momento de las wallets vigiladas (webhooks de Helius; la API los da con 15 min de retraso)
+// m = [t, wallet, dir, otra parte, exchange, tokens, usd, % del total, repite (t), cuántos juntos]
+var WHH_PRO=false;   // avisos al momento en el bot Pro: cuando existan, enseñar el enlace y la caja
+function whhMov(m){
+  var t=m[0],w=m[1],dir=m[2],otro=m[3],xn=m[4],usd=m[6],pc=m[7],rep=m[8],n=m[9];
+  var wl="<a href='https://solscan.io/account/"+esc(w)+"' target='_blank' rel='noopener'>"+esc(short(w))+"</a>";
+  var cant=pc!=null&&pc>=0.1?"el {p} del total".replace("{p}",whPc(pc)):sapM(usd), tit, tg, c="tq";
+  if(dir<0&&xn){ tit="Una wallet mandó {c} a {x}".replace("{c}",cant).replace("{x}",xn); tg=["a exchange","r"]; c="rj"; }
+  else if(dir>0&&xn){ tit="Una wallet sacó {c} de {x}".replace("{c}",cant).replace("{x}",xn); tg=["sale de exchange","v"]; }
+  else if(dir<0){ tit="Una wallet soltó {c}".replace("{c}",cant); tg=["sale","a"]; c="am"; }
+  else { tit="Una wallet recibió {c}".replace("{c}",cant); tg=["entra","a"]; }
+  var kw=SRE.knownWallet&&SRE.knownWallet(w);
+  if(kw&&kw.t==="project") tit=tit.replace("Una wallet","La wallet del proyecto {q}".replace("{q}","{n} ({rol})".replace("{n}",kw.n).replace("{rol}",pjRol(kw.r))));
+  var p=whhCuando(t)+" · "+"unos {v}".replace("{v}",sapM(usd))+(n>1?" "+"en {n} movimientos seguidos".replace("{n}",n):"")+". "+"Wallet {w}.".replace("{w}",wl)+
+    (dir<0&&xn?" "+"En un exchange se pueden vender sin pasar por la cadena.":"");
+  var r=rep?"<p class='bxrep'>🔁 <b>"+"No es la primera vez:"+"</b> "+"el {f} hizo lo mismo.".replace("{f}",fdate(rep)+" "+ftime(rep))+"</p>":"";
+  return "<div class='whh-av "+c+"'><b>"+esc(tit)+"</b><span class='bxt "+tg[1]+"'>"+esc(tg[0])+"</span><p>"+p+"</p>"+r+"</div>";
 }
 function whhHtml(d){
   if(!d.seguido) return "<div class='whh-b'><h3 class='whh-k'>"+"Desde que lo seguimos"+"</h3><p class='whh-v'>"+"Aún no seguimos este token. Seguimos los del Ecosistema y los más analizados en SolFlag (hasta 60, durante 14 días): si entra en la lista, aquí verás quién la tiene, cómo cambia y sus operaciones grandes."+"</p></div>";
   var H=d.hist, a=H[0], z=H[H.length-1], out="";
   // 1) avisos
-  var av=d.avisos.slice().sort(function(x,y){ return y[0]-x[0]||(x[1]==="exch")-(y[1]==="exch"); }).slice(0,4).map(function(x){ return whhAviso(x,d); }).join("");
-  out+="<div class='whh-b'><h3 class='whh-k'>"+"Lo que ha cambiado"+" <small>"+"avisos de las 20 mayores cuentas"+"</small></h3>"+
-    (av||"<p class='whh-v'>"+"Sin movimientos grandes en las 20 mayores cuentas desde el {f}.".replace("{f}",fdate(d.desde))+"</p>")+"</div>";
+  // 5/12: los movimientos al momento (movs) y, de antes de que empezaran, los avisos de las fotos; los 5 más nuevos
+  var MV=d.movs||[], ini=MV.length?MV[MV.length-1][0]:Infinity;
+  var it=MV.map(function(x){ return [x[0],whhMov(x)]; }).concat(d.avisos.filter(function(x){ return x[0]<ini||x[1]==="exch"; }).map(function(x){ return [x[0],whhAviso(x,d),x[1]==="exch"]; }));
+  var av=it.sort(function(x,y){ return y[0]-x[0]||(x[2]?1:0)-(y[2]?1:0); }).slice(0,5).map(function(x){ return x[1]; }).join("");
+  out+="<div class='whh-b'><div class='bxcab'><h3 class='whh-k'>"+"Lo que ha cambiado"+" <small>"+"movimientos de las 20 mayores cuentas"+"</small></h3>"+
+    "<span class='bxret'>"+"Con 15 min de retraso"+(WHH_PRO?" · <a href='https://t.me/SolFlagBot'>"+"al momento en Pro →"+"</a>":"")+"</span></div>"+
+    (av||"<p class='whh-v'>"+"Sin movimientos grandes en las 20 mayores cuentas desde el {f}.".replace("{f}",fdate(d.desde))+"</p>")+
+    (WHH_PRO?"<div class='bxpro'><span>🐋 <b>"+"Avísame al momento"+"</b> "+"cuando una ballena de este token mueva tokens o los mande a un exchange."+"</span><a href='https://t.me/SolFlagBot'>"+"Vigilar en Telegram · Pro"+"</a></div>":"")+"</div>";
   // 2) historial
   if(H.length>=2){
     var W=1000,G=170,t0=a[0],t1=z[0],mx=10;
