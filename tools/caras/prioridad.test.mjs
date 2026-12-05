@@ -44,3 +44,11 @@ test("choose: the best by points, ties by arrival, and the random share among th
   // few slots: still mostly by points (5 slots, 1 at random)
   assert.equal(Object.values(elegir(cien, 5)).filter((x) => x === "azar").length, 1);
 });
+
+import { vivosLigero } from "./prioridad.mjs";
+test("vivosLigero (5/12): solo los que valen ≥ 10 k$ y llevan ≥ 20 compras en la última hora", () => {
+  const par = (m, mc, buys, dexId = "pumpfun", liq = 5000) => ({ baseToken: { address: m }, marketCap: mc, txns: { h1: { buys } }, dexId, liquidity: { usd: liq } });
+  const filas = [{ m: "A", t: 1 }, { m: "B", t: 2 }, { m: "C", t: 3 }, { m: "D", t: 4 }];
+  const r = vivosLigero([par("A", 15000, 30), par("B", 15000, 5), par("C", 5000, 99), par("D", 9000, 10, "pumpswap", 1), par("D", 12000, 15, "pumpswap", 9000)], filas);
+  assert.deepEqual(r.map((x) => [x.mint, x.dex, x.liq]), [["A", "pump-fun", 5000], ["D", "pumpswap", 9000]]);
+});

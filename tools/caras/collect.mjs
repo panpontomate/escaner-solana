@@ -18,9 +18,9 @@ import { DAY, oldToken, INFRA_PER_HOUR, rcWatch, emptyState, addToken, addRolesL
 import { emptyBase, observe, classify, mergeAporte, pruneBase, publishBase, equipos, EQ_MIN } from "./base.mjs";
 import { regEntry, regDue, regResolve, regRecheck, regRejudge, regPrune, regPublish, regFill, regMissing, dayOf, daySummary, mergeDay } from "./registro.mjs";
 import { createClient, analyzeToken } from "solana-risk-engine";
-import { puntos, elegir } from "./prioridad.mjs";
+import { puntos, elegir, vivosLigero } from "./prioridad.mjs";
 import { elegirAvisos, textoAviso, resumenDia, seguimientos, enviar as enviarRadar } from "./radar.mjs";
-import { emptyQueue, queueLaunch, queueBuyers, buyerCandidates, trimQueue, d1Config, flush, pedidosPendientes, marcarPedidos, pedidoLaunch, PEDIDOS_MAX, fromHelius, HELIUS_LIMIT, sinPagador } from "./plano.mjs";
+import { emptyQueue, queueLaunch, queueBuyers, buyerCandidates, trimQueue, d1Config, flush, pedidosPendientes, marcarPedidos, pedidoLaunch, PEDIDOS_MAX, fromHelius, HELIUS_LIMIT, sinPagador, ligeroEntre } from "./plano.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STATE = path.join(HERE, "estado.json");
@@ -33,6 +33,7 @@ const APORTES = path.join(HERE, "aportes");
 const ENGINE_V = JSON.parse(fs.readFileSync(path.join(HERE, "package.json"), "utf8")).dependencies["solana-risk-engine"];
 const RPC = process.env.SOLANA_RPC || "https://solana-rpc.publicnode.com";
 const MAX_NEW = +process.env.CARAS_MAX_NEW || 120;      // tokens nuevos por ejecución
+const LIGERO_MAX = +process.env.CARAS_LIGERO_MAX || 60;  // 5/12: vivos del registro ligero por ejecución (además de MAX_NEW)
 const MAX_INFRA = 40;                                    // comprobaciones de actividad por ejecución
 const REG_MAX = +process.env.REG_MAX || 40;              // tokens nuevos analizados con el motor por ejecución
 const REG = path.join(DATOS, "registro");
@@ -193,9 +194,25 @@ for (let p = 1; p <= 5 && fresh.length < MAX_NEW; p++) {
   });
   await sleep(2500);   // GeckoTerminal: 30 peticiones por minuto
 }
+// 1b'. (5/12) los de Pump.fun que siguen en la curva no salen en GeckoTerminal: del registro ligero (D1 lanzl), los creados
+// hace 20–100 min que siguen vivos (prioridad.mjs vivosLigero). Entran como los demás (mirada barata → segunda mirada)
+if (D1) {
+  try {
+    const filas = (await ligeroEntre(D1, now - 100 * 60e3, now - 20 * 60e3)).filter((x) => !QUOTES.includes(x.m) && !state.tokens[x.m] && !state.seen[x.m] && !fresh.some((f) => f.mint === x.m));
+    let vivos = [];
+    for (let i = 0; i < filas.length; i += 30) {
+      const pairs = await getJson("https://api.dexscreener.com/tokens/v1/solana/" + filas.slice(i, i + 30).map((x) => x.m).join(","));
+      if (Array.isArray(pairs)) vivos = vivos.concat(vivosLigero(pairs, filas.slice(i, i + 30)));
+      await sleep(250);
+    }
+    log.ligero = { mirados: filas.length, vivos: vivos.length };
+    if (fresh.length > MAX_NEW) fresh.length = MAX_NEW;   // que el tope de GeckoTerminal no se coma a estos
+    fresh.push(...vivos.slice(0, LIGERO_MAX));
+  } catch (e) { log.ligeroFallo = e.message.slice(0, 120); }
+}
 // 1a. mirada barata a todos: RugCheck, quién pagó la creación, creador y financiador
 const vistos = [];
-for (const f of fresh.slice(0, MAX_NEW)) {
+for (const f of fresh.slice(0, MAX_NEW + LIGERO_MAX)) {
   const t = { t: f.t, seen: now, dex: f.dex, liq: f.liq };
   let nrc = false, me = null;
   try {

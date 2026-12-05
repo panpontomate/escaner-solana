@@ -147,3 +147,10 @@ export async function pedidosPendientes(cfg, max) {
   return ((r && r[0] && r[0].results) || []).map(function (x) { return x.m; });
 }
 export async function marcarPedidos(cfg, ms, now) { await query(cfg, pedidosHechos(ms, now)); }
+
+// 5/12: lanzamientos de Pump.fun del registro ligero (D1 lanzl) creados entre `desde` y `hasta` (ms). Caras solo ve los
+// pools de GeckoTerminal, que no trae los tokens que siguen en la curva de Pump.fun: de ahí salen los que siguen vivos.
+export async function ligeroEntre(cfg, desde, hasta, max = 3000) {
+  const r = await query(cfg, { sql: "SELECT m, t FROM lanzl WHERE t > ? AND t <= ? ORDER BY t LIMIT ?", params: [desde, hasta, max] });
+  return ((r && r[0] && r[0].results) || []).map(function (x) { return { m: x.m, t: x.t }; });
+}

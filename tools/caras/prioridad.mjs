@@ -49,3 +49,22 @@ export function elegir(lista, n, rnd = Math.random, azar = Math.round(n * AZAR))
   for (let k = 0; k < nAzar && resto.length; k++) out[resto.splice(Math.floor(rnd() * resto.length), 1)[0]] = "azar";
   return out;
 }
+
+// 5/12: de los lanzamientos del registro ligero, los que a los 20–90 min siguen vivos: valen ≥ VIVO_MC y llevan
+// ≥ VIVO_COMPRAS compras en la última hora (medido: ~13 de ~1.000 por hora; los demás mueren en minutos).
+// pairs = respuesta de DexScreener tokens/v1; filas = [{m, t}]. Devuelve entradas como las de GeckoTerminal.
+export const VIVO_MC = 10000, VIVO_COMPRAS = 20;
+export function vivosLigero(pairs, filas) {
+  const out = [];
+  for (const f of filas || []) {
+    const ps = (pairs || []).filter(function (p) { return p && p.baseToken && p.baseToken.address === f.m; });
+    if (!ps.length) continue;
+    const mc = ps.reduce(function (s, p) { return Math.max(s, p.marketCap || p.fdv || 0); }, 0);
+    const compras = ps.reduce(function (s, p) { return s + (((p.txns || {}).h1 || {}).buys || 0); }, 0);
+    if (mc < VIVO_MC || compras < VIVO_COMPRAS) continue;
+    const mejor = ps.slice().sort(function (a, b) { return ((b.liquidity || {}).usd || 0) - ((a.liquidity || {}).usd || 0); })[0];
+    const dex = mejor.dexId === "pumpfun" ? "pump-fun" : mejor.dexId;
+    out.push({ mint: f.m, t: f.t, dex: dex, liq: Math.round((mejor.liquidity && mejor.liquidity.usd) || 0) || undefined, ligero: 1 });
+  }
+  return out;
+}
