@@ -42,6 +42,7 @@ jobs:
         run: node tools/caras/nube.mjs bajar
       - name: Recolectar
         env:
+          GASTO_PIEZA: caras
           SOLANA_RPC: ${{ secrets.SOLANA_RPC }}
           PUB_DIR: _pub
           # tokens nuevos analizados con el motor por vuelta (12/11/2026: de 40 a 70, todos los que entran; Helius
@@ -57,7 +58,7 @@ jobs:
           AVISO_TELEGRAM_CHAT: ${{ secrets.AVISO_TELEGRAM_CHAT }}
           # 27/11: el radar de lanzamientos (tools/caras/radar.mjs) se apaga: el canal t.me/SolFlagRadar lo lleva ahora
           # la recogida (tools/recogida/radar.mjs, avisos de los proyectos que seguimos). Sin el token, collect.mjs no publica.
-        run: node tools/caras/collect.mjs
+        run: node --import ./tools/gasto/contador.mjs tools/caras/collect.mjs
       # Mapa del momento de la página Escáner (datos/momento.json), con su propio motor. Si falla, se queda el anterior y
       # el resto del recolector sigue igual. 27/11: cada 3 h en vez de cada hora (~1.000 créditos de Helius menos al día):
       # se rehace cuando el que hay tiene 2 h 50 min o más (así, si GitHub se salta una vuelta, lo rehace la siguiente)
@@ -65,6 +66,10 @@ jobs:
         continue-on-error: true
         timeout-minutes: 8
         env:
+          GASTO_PIEZA: momento
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_D1_ID: ${{ secrets.CF_D1_ID }}
           SOLANA_RPC: ${{ secrets.SOLANA_RPC }}
           PUB_DIR: _pub
         run: |
@@ -72,7 +77,7 @@ jobs:
             echo "Mapa del momento: el de ahora es reciente, toca cada 3 h"; exit 0
           fi
           npm ci --prefix tools/momento --no-audit --no-fund
-          node tools/momento/momento.mjs
+          node --import ./tools/gasto/contador.mjs tools/momento/momento.mjs
       - uses: actions/cache/save@v6
         if: always()
         with:
