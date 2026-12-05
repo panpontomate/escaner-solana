@@ -1568,11 +1568,26 @@ body.scanp #scanpage .tr .tx em.dn{color:#ff8d8d;background:rgba(255,107,107,.08
 .pchips{display:none}
 @media (min-width:1200px){
   body.scanp .live2{grid-template-columns:repeat(12,minmax(0,1fr));
-    grid-template-areas:"tr tr tr tr fr fr fr fr ml ml ml ml" "vo vo vo pq pq pq df df df im im im" "cs cs cs cs ay ay ay ay mm mm mm mm" "rc rc rc rc rc rc rc rc rc rc rc rc";align-items:stretch}
-  body.scanp #slista{grid-area:ml} body.scanp #svol{grid-area:vo} body.scanp #speq{grid-area:pq} body.scanp #sdefi{grid-area:df}
+    grid-template-areas:"vo vo vo vo su su su su pq pq pq pq" "tr tr tr tr tr tr tr df df df df df" "tr tr tr tr tr tr tr fr fr fr fr fr" "im im im im cs cs cs cs ay ay ay ay" "rc rc rc rc rc rc rc rc rc rc rc rc";align-items:stretch;gap:14px;grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) auto auto}
+  body.scanp #svol{grid-area:vo} body.scanp #ssube{grid-area:su} body.scanp #speq{grid-area:pq} body.scanp #sdefi{grid-area:df}
+  body.scanp #scanpage .card{padding:14px 16px 12px}
+  body.scanp #scanpage .card h2{font-size:1.12rem} body.scanp #scanpage .card h2 small{font-size:.88rem}
+  body.scanp #scanpage .pf,body.scanp #scanpage .tr{padding:6px 2px;min-height:0}
+  body.scanp #scanpage .lsrc{font-size:.74rem}
+  body.scanp #scanpage .pgr{font-size:2rem}
   body.scanp #simi{grid-area:im} body.scanp #scre{grid-area:cs} body.scanp #sayer{grid-area:ay}
+  body.scanp #sarows{display:flex;flex-direction:column;flex:1} body.scanp #sarows>.lsrc{order:9}
+  /* Mi lista: botón arriba a la derecha que la abre encima de todo */
+  /* Recién lanzados: «Ficha →» en la misma línea que el dex y la liquidez, para que quepa al lado de la tendencia */
+  body.scanp #snrows .tr b{display:block} body.scanp #snrows .tr small{display:inline} body.scanp #snrows .fic{margin:0 0 0 8px}
+  body.scanp #scanpage #snrows>.tr{min-height:0;padding:3px 4px;line-height:1.2}
+  body.scanp #scanpage #snrows .lav{width:26px;height:26px;font-size:.66rem}
+  body.scanp #scanpage{position:relative}
+  body.scanp .sapbar .mlbtn{display:inline-flex}
+  body.scanp #scanpage #slista{position:absolute;right:0;top:var(--mltop,200px);width:440px;max-height:70vh;overflow:auto;z-index:30;display:none!important;box-shadow:0 18px 50px rgba(0,0,0,.6);border-color:rgba(122,184,196,.45);background:#0b0920!important}
+  body.scanp #scanpage.mlopen #slista{display:flex!important}
   body.scanp .live2>.card:not([hidden]),body.scanp .rcol>.card:not([hidden]){display:flex;flex-direction:column}
-  body.scanp #scanpage:not(.sapmeme) #strows>:nth-child(n+6){display:none}
+  body.scanp #scanpage:not(.sapmeme) #strows>:nth-child(n+11){display:none}
   body.scanp .live2>.card .lsrc{margin-top:auto;padding-top:8px}
   body.scanp #strend .lbase,body.scanp #sfresh .lbase{display:none}
 }
@@ -2183,6 +2198,8 @@ body.scanp #form .row .btn{border-radius:999px}
 #scanpage .lbase{background:rgba(122,184,196,.06)}
 /* apartados de la pestaña Escáner (20/11/2026, maqueta escaner-categorias-aprobado.html) */
 .sapbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.sapbar .mlbtn{display:none;margin-left:auto;align-items:center;gap:6px;font:700 13px Manrope,sans-serif;color:#7ab8c4;background:rgba(8,6,22,.9);border:1px solid rgba(122,184,196,.45);border-radius:999px;padding:6px 14px;cursor:pointer}
+.sapbar .mlbtn:hover,.sapbar .mlbtn[aria-expanded="true"]{background:#7ab8c4;color:#05040d}
 .sapbar .seg{border:1px solid var(--line2);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.9rem;color:#d8d2f5;background:rgba(255,255,255,.04);cursor:pointer}
 .sapbar .seg[aria-pressed="true"]{background:#7ab8c4;border-color:#7ab8c4;color:#0b1720}
 #sapbox{margin-bottom:16px;display:grid;gap:16px}
@@ -3062,7 +3079,7 @@ body:not(.landing) #skyL,body:not(.landing) #hola{display:none}
     <div class="pnum" id="snum" hidden><div><b class="r" id="snh">–</b><span>tokens born in the last hour</span><small>Pump.fun and Meteora</small></div><div><b class="g" id="snv">–</b><span>still alive the next day</span></div><div><b id="sna">–</b><span>launches analyzed in 24 h</span></div></div>
     <div class="cinta" id="scinta" hidden aria-label="Tokens en verde y lo último que has visto"><div class="ctrack" id="sctrack"></div></div>
     <p class="cdisc" id="scdisc" hidden>«Green» = it passed the checks when analyzed. It is not a buy recommendation.</p>
-    <div class="sapbar" id="sapbar" role="group" aria-label="Apartados"><button type="button" class="seg" data-sap="todos" aria-pressed="true">All</button><button type="button" class="seg" data-sap="meme" aria-pressed="false">Meme</button><button type="button" class="seg" data-sap="rwa" aria-pressed="false">Tokenized assets</button><button type="button" class="seg" data-sap="defi" aria-pressed="false">DeFi</button><button type="button" class="seg" data-sap="juegos" aria-pressed="false">Games</button><button type="button" class="seg" data-sap="ia" aria-pressed="false">AI</button><button type="button" class="seg" data-sap="apps" aria-pressed="false">Apps and bots</button><button type="button" class="seg" data-sap="otros" aria-pressed="false">Other</button></div>
+    <div class="sapbar" id="sapbar" role="group" aria-label="Apartados"><button type="button" class="seg" data-sap="todos" aria-pressed="true">All</button><button type="button" class="seg" data-sap="meme" aria-pressed="false">Meme</button><button type="button" class="seg" data-sap="rwa" aria-pressed="false">Tokenized assets</button><button type="button" class="seg" data-sap="defi" aria-pressed="false">DeFi</button><button type="button" class="seg" data-sap="juegos" aria-pressed="false">Games</button><button type="button" class="seg" data-sap="ia" aria-pressed="false">AI</button><button type="button" class="seg" data-sap="apps" aria-pressed="false">Apps and bots</button><button type="button" class="seg" data-sap="otros" aria-pressed="false">Other</button><button type="button" class="mlbtn" id="smlbtn" aria-expanded="false" aria-controls="slista">☆ My list</button></div>
     <div id="sapbox" hidden></div>
     <div class="pchips" id="spchips" role="tablist" aria-label="Panel sections"></div>
     <div class="live2">
@@ -3089,6 +3106,7 @@ body:not(.landing) #skyL,body:not(.landing) #hola{display:none}
       </div>
     <section class="card pn" id="slista"><div class="lhd"><h2>My list, <small>what you follow</small></h2><button type="button" class="pmas" data-golist>Open</button></div><div class="prows" id="slrows"></div><div id="slcmp"></div></section>
     <section class="card pn" id="svol"><div class="lhd"><h2>Top volume, <small>24 h · no SOL or stablecoins</small></h2></div><div class="prows" id="svrows"><p class="hint">Loading…</p></div><p class="lsrc">Source: GeckoTerminal. High volume does not mean it is safe.</p></section>
+    <section class="card pn" id="ssube"><div class="lhd"><h2>Top 3 Solana, <small>by market cap</small></h2></div><div class="prows" id="ssrows"><p class="hint">Loading…</p></div><p class="lsrc">The 3 Solana projects with the largest market cap, excluding memes, tokenized assets and tokens from other chains. Not a recommendation.</p></section>
     <section class="card pn" id="speq"><div class="lhd"><h2>Top 3 under $100k, <small>still alive</small></h2></div><div class="prows" id="sprows"><p class="hint">Loading…</p></div><p class="lsrc">From the ones we analyzed at birth: still alive after more than 7 days, no serious alert and some volume. Not a recommendation.</p></section>
     <section class="card pn" id="sdefi"><div class="lhd"><h2>DeFi of the week, <small id="sdsub">deposits on Solana, 7 days</small></h2><a class="pmas" id="sdeco" href="/ecosistema/">Ecosystem</a></div><div class="prows" id="sdrows"><p class="hint">Loading…</p></div><p class="lsrc">Source: DefiLlama. Protocols with more than $50M deposited on Solana.</p></section>
     <section class="card pn" id="simi"><div class="lhd"><h2>Today's copycats, <small>copying a known name</small></h2></div><div class="prows" id="sirows"><p class="hint">Loading…</p></div><p class="lsrc">New today on Pump.fun and Meteora with the same ticker as a known token or brand. SolFlag registry.</p></section>
@@ -6308,7 +6326,7 @@ function liveOn(){ var c=document.body.classList; return c.contains("scanp"); } 
    Escáner y otra vez cada 10 min si la pestaña está a la vista */
 var PN={ts:0,run:false,d:null,eco:null,vol:null,cur:"strend"};
 var PN_MAJ=/^(W?SOL|USDC|USDT|USD[A-Z0-9]*|PYUSD|EURC|JITOSOL|MSOL|BSOL|JUPSOL|INF|CBBTC|WBTC|WETH|ETH|BTC|ZBTC|JLP)$/i;
-var PN_CH=[["strend","Trending"],["sfresh","New"],["slista","My list"],["svol","Volume"],["speq","Top 3"],["sdefi","DeFi"],["simi","Copycats"],["scre","Creators"],["sayer","Yesterday"],["smmap","Map"],["srecent","Searches"]];
+var PN_CH=[["svol","Volume"],["ssube","Top 3 Solana"],["speq","Under $100k"],["strend","Trending"],["sfresh","New"],["simi","Copycats"],["scre","Creators"],["slista","My list"],["sdefi","DeFi"],["sayer","Yesterday"],["srecent","Searches"]];
 function pnNum(n){ return Number(n||0).toLocaleString("en-US"); }
 function pnPill(v){ return "<span class='"+(v>=0?"up":"dn")+"'>"+(v>=0?"+":"")+esc(v.toLocaleString("en-US",{maximumFractionDigits:1}))+" %</span>"; }
 async function pnLoad(){
@@ -6320,21 +6338,21 @@ async function pnLoad(){
     fetch(API+"lanzaderas?v=2").then(function(x){ return x.ok?x.json():null; }).catch(function(){ return null; }),
     fetch("/datos/ecosistema.json",{cache:"no-cache"}).then(function(x){ return x.ok?x.json():null; }).catch(function(){ return null; })]);
   PN.d=r[0]; PN.eco=r[2];
-  pnNums(r[0],r[1]); pnPeq(); pnImi(); pnAyer(); pnDefi();
+  pnNums(r[0],r[1]); pnPeq(); pnSube(); pnImi(); pnAyer(); pnDefi();
   await loadHotW(); pnCre();
   try{
-    var j=await jfetch(GT+"pools?page=1&sort=h24_volume_usd_desc&include=base_token");
-    var toks={}; (j.included||[]).forEach(function(t){ toks[t.id]=t.attributes||{}; });
-    var seen={}, rows=[];
-    (j.data||[]).forEach(function(p){
-      if(rows.length>=5) return;
+    var js=[await jfetch(GT+"pools?page=1&sort=h24_volume_usd_desc&include=base_token")];
+    var toks={}, seen={}, all=[];
+    js.forEach(function(j){ (j.included||[]).forEach(function(t){ toks[t.id]=t.attributes||{}; }); });
+    js.forEach(function(j){ (j.data||[]).forEach(function(p){
       var rel=p.relationships||{}, id=rel.base_token&&rel.base_token.data&&rel.base_token.data.id, m=id&&id.replace(/^solana_/,"");
       var a=p.attributes||{}, t=toks[id]||{}, sym=t.symbol||String(a.name||"?").split(" / ")[0];
       if(!m||seen[m]||KNOWN[m]||PN_MAJ.test(sym)) return;
       seen[m]=1;
-      rows.push({m:m,sym:sym,img:t.image_url&&!/missing/.test(t.image_url)?t.image_url:null,vol:Number(a.volume_usd&&a.volume_usd.h24)||0,raro:/[^\x00-\x7F]/.test(sym)});
-    });
-    PN.vol=rows;
+      all.push({m:m,sym:sym,img:t.image_url&&!/missing/.test(t.image_url)?t.image_url:null,vol:Number(a.volume_usd&&a.volume_usd.h24)||0,raro:/[^\x00-\x7F]/.test(sym),
+        liq:Number(a.reserve_in_usd)||0,ch:Number(a.price_change_percentage&&a.price_change_percentage.h24)});
+    }); });
+    PN.vol=all.slice(0,3); PN.volTodos=all;
   }catch(e){ PN.vol=[]; }
   pnVol(); pnImi();
   PN.run=false; pnChips();
@@ -6360,6 +6378,17 @@ function pnVol(){
     return "<button type='button' class='pf' data-analyze='"+esc(x.m)+"'>"+tokAv(x.img,x.sym,x.m)+"<span style='min-width:0'><b>$"+esc(x.sym)+"</b>"+(x.raro?"<small class='pal'>⚠ Letters from another alphabet: copies a known name</small>":"<small>24 h volume</small>")+"</span><span class='pd'>"+esc(usdShort(x.vol))+"</span></button>"; }).join("")
     :"<p class='hint'>GeckoTerminal is not answering right now.</p>";
 }
+/* Top 3 Solana: los mismos tres que llevan la marca «🏆 Top 3 de Solana» al analizarlos (perfiles.json: por capitalización,
+   sin memes, activos tokenizados ni tokens de otra red). Nombre, logo, capitalización y cambio de 24 h, de ecosistema.json */
+function pnSube(){
+  perfilesData().then(function(P){
+    var by={}; ((PN.eco&&PN.eco.rows)||[]).forEach(function(r){ if(r.mint&&!by[r.mint]) by[r.mint]=r; });
+    var L=Object.keys(P||{}).filter(function(m){ return P[m]&&P[m].top; }).sort(function(a,b){ return P[a].top-P[b].top; }).slice(0,3);
+    $("#ssrows").innerHTML=L.length?L.map(function(m){ var r=by[m]||{}, sym=r.sym||short(m);
+      return "<button type='button' class='pf' data-analyze='"+esc(m)+"'>"+tokAv(r.logo||null,sym,m)+"<span style='min-width:0'><b>$"+esc(sym)+"</b><small>"+esc((r.n?r.n+" · ":"")+"cap. "+usdShort(r.mcap||P[m].mcap||0))+"</small></span><span class='pd'>"+(r.c24!=null?pnPill(r.c24*100):"")+"</span></button>"; }).join("")
+      :"<p class='hint'>No data right now.</p>";
+  });
+}
 function pnPeq(){
   var L=(PN.d&&PN.d.peq)||[];
   $("#sprows").innerHTML=L.length?L.map(function(x){
@@ -6367,10 +6396,11 @@ function pnPeq(){
     :"<p class='hint'>None meets every rule today.</p>";
 }
 function pnImi(){
-  var L=(PN.d&&PN.d.imitadores)||[], h="";
-  (PN.vol||[]).filter(function(x){ return x.raro; }).slice(0,1).forEach(function(x){
+  var L=(PN.d&&PN.d.imitadores)||[], h="", n=0;
+  (PN.volTodos||PN.vol||[]).filter(function(x){ return x.raro; }).slice(0,1).forEach(function(x){
     h+="<button type='button' class='pf' data-analyze='"+esc(x.m)+"'>"+tokAv(x.img,x.sym,x.m)+"<span style='min-width:0'><b>$"+esc(x.sym)+"</b><small class='pal'>"+esc("⚠ letters from another alphabet · "+usdShort(x.vol)+" volume")+"</small></span><span class='pd'>1<small>in the volume top</small></span></button>"; });
-  h+=L.slice(0,5).map(function(x){
+  n=h?1:0;
+  h+=L.slice(0,4-n).map(function(x){
     return "<div class='pf'>"+tokAv(null,x.s)+"<span style='min-width:0'><b>$"+esc(x.s)+"</b><small>new copies in 24 h</small></span><span class='pd'>"+pnNum(x.n)+"<small>copies</small></span></div>"; }).join("");
   $("#sirows").innerHTML=h||"<p class='hint'>No data right now.</p>";
 }
@@ -6385,6 +6415,9 @@ function pnCre(){
 function pnAyer(){
   var a=PN.d&&PN.d.ayer;
   $("#sarows").innerHTML=a&&a.n?"<p class='pgr'>"+pnNum(a.muertos)+" of "+pnNum(a.n)+"</p><p class='ptx'>launches with a <b>serious alert</b> at birth were dead at 24 h ("+Math.round(100*a.muertos/a.n)+" %).</p><p class='lsrc'>SolFlag registry: what we flagged red when we saw them born, and how they were one day later.</p>"
+    +(a.l&&a.l.length?"<div class='prows'>"+a.l.map(function(x){
+      return "<button type='button' class='pf' data-analyze='"+esc(x.m)+"'>"+tokAv(x.img,x.sym||x.m,x.m)+"<span style='min-width:0'><b>"+esc(x.sym?"$"+x.sym:short(x.m))+"</b><small>"+esc("severe alert at launch · cap after 24 h: "+usdShort(x.mc24||0))+"</small></span><span class='pd'><span class='dn'>dead</span></span></button>";
+    }).join("")+"</div>":"")
     :"<p class='hint'>No data right now.</p>";
 }
 function pnDefi(){
@@ -6409,7 +6442,14 @@ function pnChips(){
 function pnIr(id){ PN.cur=id; pnChips();
   /* el mapa pequeño se dibuja mal si se cargó oculto (ancho 0): al enseñarlo se vuelve a cargar */
   if(id==="smmap"){ var f=$("#smframe"); if(f&&f.src) f.src=f.src; } var b=document.querySelector("[data-pnc='"+id+"']"); if(b&&b.scrollIntoView) b.scrollIntoView({block:"nearest",inline:"center"}); }
+/* Mi lista en el ordenador: se abre debajo del botón de arriba a la derecha y se cierra al pulsar fuera o con Esc */
+function pnAbreLista(abrir){ var sp=$("#scanpage"), b=$("#smlbtn"); if(!sp||!b) return;
+  if(abrir){ sp.style.setProperty("--mltop",(b.getBoundingClientRect().bottom-sp.getBoundingClientRect().top+8)+"px"); }
+  sp.classList.toggle("mlopen",!!abrir); b.setAttribute("aria-expanded",String(!!abrir)); }
+document.addEventListener("keydown",function(ev){ if(ev.key==="Escape") pnAbreLista(false); });
 document.addEventListener("click",function(ev){
+  var mb=ev.target.closest&&ev.target.closest("#smlbtn"); if(mb){ pnAbreLista(!$("#scanpage").classList.contains("mlopen")); return; }
+  if(ev.target.closest&&!ev.target.closest("#slista")) pnAbreLista(false);
   var c=ev.target.closest&&ev.target.closest("[data-pnc]"); if(c){ pnIr(c.getAttribute("data-pnc")); return; }
   var l=ev.target.closest&&ev.target.closest("[data-golist]"); if(l){ var t=document.getElementById("tabL"); if(t) t.click(); }
 });
@@ -6452,7 +6492,7 @@ function paintScanPage(){
   if(!trend.rows||Date.now()-trend.ts>300000) setTimeout(function(){ if(liveOn()) loadTrend(); },300); else paintTrend();
   if(Date.now()-fresh.ts>=30000) loadFresh(); else paintFresh(true);
   if(!fresh.timer) fresh.timer=setInterval(liveTick,10000);
-  paintCinta(); loadMoment();
+  paintCinta();   // 5/12: el Mapa del momento ya no sale en el Escáner (pesaba mucho)
   var l=recentAll().slice(0,6);
   $("#srecent").hidden=!l.length;
   $("#srclist").innerHTML=l.map(recentHtml).join("");

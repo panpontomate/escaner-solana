@@ -30,19 +30,22 @@ export function elegirPeq(cand, pares, now) {
 }
 
 export async function panelData(db, fetchFn, now = Date.now()) {
-  const [nh, an, imi, ay, cand] = await Promise.all([
+  const [nh, an, imi, ay, cand, ayL] = await Promise.all([
     all(db, "SELECT COUNT(*) AS n FROM lanzl WHERE t > ?1", [now - H]),
     all(db, "SELECT COUNT(*) AS n FROM lanz WHERE lvl IS NOT NULL AND t > ?1", [now - D]),
     all(db, "SELECT UPPER(sym) AS s, COUNT(*) AS n FROM lanzl WHERE t > ?1 AND UPPER(sym) IN (" + CONOCIDOS.map((_, i) => "?" + (i + 2)).join(",") + ") GROUP BY UPPER(sym) ORDER BY n DESC LIMIT 5", [now - D, ...CONOCIDOS]),
     all(db, "SELECT COUNT(*) AS n, SUM(dead24 = 1) AS muertos FROM lanz WHERE lvl = 'HIGH' AND dead24 IS NOT NULL AND t BETWEEN ?1 AND ?2", [now - 2 * D, now - D]),
     all(db, "SELECT m, t FROM lanz WHERE t BETWEEN ?1 AND ?2 AND dead24 = 0 AND lvl = 'MEDIUM' ORDER BY mc24 DESC LIMIT 90", [now - 60 * D, now - 7 * D]),
+    // ejemplos de «Ayer avisamos»: los 3 con más liquidez al nacer que marcamos en rojo y murieron
+    all(db, "SELECT m, liq, mc24 FROM lanz WHERE lvl = 'HIGH' AND dead24 = 1 AND t BETWEEN ?1 AND ?2 ORDER BY liq DESC LIMIT 3", [now - 2 * D, now - D]),
   ]);
   let pares = [];
-  for (let i = 0; i < cand.length; i += 30) {
+  const todos = cand.concat(ayL.map((r) => ({ m: r.m })));
+  for (let i = 0; i < todos.length; i += 30) {
     // como la ficha: con user-agent, 4 s y otro intento (desde Cloudflare DexScreener a veces no contesta)
     let r = null;
     for (let k = 0; k < 3 && !Array.isArray(r); k++) {
-      r = await fetchFn("https://api.dexscreener.com/tokens/v1/solana/" + cand.slice(i, i + 30).map((c) => c.m).join(","), { headers: { "user-agent": "SolFlag/1.0 (+https://solflag.com)" },
+      r = await fetchFn("https://api.dexscreener.com/tokens/v1/solana/" + todos.slice(i, i + 30).map((c) => c.m).join(","), { headers: { "user-agent": "SolFlag/1.0 (+https://solflag.com)" },
         signal: AbortSignal.timeout(4000), cf: { cacheTtlByStatus: { "200-299": 600, "300-599": 0 }, cacheEverything: true } }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
       if (!Array.isArray(r) && k < 2) await new Promise((res) => setTimeout(res, 700));
     }
@@ -53,7 +56,8 @@ export async function panelData(db, fetchFn, now = Date.now()) {
     nacidosHora: (nh[0] || {}).n || 0,
     analizados24: (an[0] || {}).n || 0,
     imitadores: imi.map((r) => ({ s: r.s, n: r.n })),
-    ayer: { n: (ay[0] || {}).n || 0, muertos: (ay[0] || {}).muertos || 0 },
+    ayer: { n: (ay[0] || {}).n || 0, muertos: (ay[0] || {}).muertos || 0,
+      l: ayL.map((r) => { const p = mejorPar(pares, r.m); return { m: r.m, sym: p ? p.baseToken.symbol : null, img: (p && p.info && p.info.imageUrl) || null, liq: Math.round(r.liq || 0), mc24: Math.round(r.mc24 || 0) }; }) },
     peq: elegirPeq(cand, pares, now),
   };
 }

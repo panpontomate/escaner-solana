@@ -19,12 +19,12 @@ test("elegirPeq: solo entre 20 k$ y 100 k$ con volumen, los 3 con más volumen",
 });
 
 test("panelData junta el registro y sobrevive a DexScreener caído", async () => {
-  const res = [[{ n: 887 }], [{ n: 1144 }], [{ s: "BTC", n: 65 }], [{ n: 669, muertos: 643 }], [{ m: "a", t: 0 }]];
+  const res = [[{ n: 887 }], [{ n: 1144 }], [{ s: "BTC", n: 65 }], [{ n: 669, muertos: 643 }], [{ m: "a", t: 0 }], [{ m: "x", liq: 9000, mc24: 0 }]];
   let i = 0;
   const db = { prepare: () => ({ bind: () => ({ all: async () => ({ results: res[i++] }) }) }) };
   const d = await panelData(db, async () => { throw new Error("caído"); }, 1e13);
   assert.equal(d.nacidosHora, 887); assert.equal(d.analizados24, 1144);
   assert.deepEqual(d.imitadores, [{ s: "BTC", n: 65 }]);
-  assert.deepEqual(d.ayer, { n: 669, muertos: 643 });
+  assert.deepEqual(d.ayer, { n: 669, muertos: 643, l: [{ m: "x", sym: null, img: null, liq: 9000, mc24: 0 }] });
   assert.deepEqual(d.peq, []);
 });
