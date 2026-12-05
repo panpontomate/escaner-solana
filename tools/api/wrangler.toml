@@ -11,6 +11,7 @@ crons = ["3,18,33,48 * * * *", "7 * * * *"]
 # 5/12: registro ligero (ligero.yml) cada 15 min con la recogida; encendido con Helius de pago
 [vars]
 LIGERO = "1"
+HOOK_ON = "1"   # ballenas al momento (webhook de Helius); "0" lo apaga
 
 [[d1_databases]]
 binding = "DB"
