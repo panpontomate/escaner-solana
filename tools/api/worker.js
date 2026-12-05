@@ -24,6 +24,7 @@
 //                                  cuentas y operaciones grandes de 24 h (Escáner › Ballenas, 5 min en caché)
 //   POST /api/rpc                  plan B de RPC de la web (Helius; solo lectura, 60/min por conexión y tope diario)
 //   (por token.solflag.com, la ficha pública de cada token: ver ficha.js, y el sello en /sello/<mint>.svg: ver sello.js)
+//   POST /api/hook/helius          webhook de Helius: movimientos de las wallets vigiladas (movs.js, cabecera secreta)
 //   POST /api/visto/<mint>         la web avisa de que alguien escaneó ese token: se apunta solo el token y cuántas
 //                                  veces (tabla pedidos), nada de quién. El recolector lo analiza después él mismo
 //
@@ -34,6 +35,7 @@ import { ficha, HOST as FICHA_HOST } from "./ficha.js";
 import { acciones } from "./acciones.js";
 import { cotiza } from "./cotiza.js";
 import { apoya } from "./apoya.js";
+import { recibir as hookRecibir, sincronizar as hookSincronizar } from "./movs.js";
 import { obtener as selloObtener, vuelta as selloVuelta, selloSVG, info as selloInfo } from "./sello.js";
 
 export const V = 1;
@@ -436,6 +438,8 @@ export async function handle(req, env) {
   const p = new URL(req.url).pathname.replace(/\/+$/, "").split("/");
   if (req.method === "POST" && p.length === 4 && p[1] === "api" && p[2] === "visto") return visto(req, env, p[3]);
   if (req.method === "POST" && p.length === 3 && p[1] === "api" && p[2] === "rpc") return rpcPlanB(req, env);
+  // 5/12: Helius avisa aquí de cada movimiento de las wallets vigiladas (movs.js; con cabecera secreta)
+  if (req.method === "POST" && p.length === 4 && p[1] === "api" && p[2] === "hook" && p[3] === "helius") return hookRecibir(req, env);
   if (req.method !== "GET") return fail(405, "only GET");
   if (p.length === 4 && p[1] === "api" && p[2] === "sello") {
     if (!ADDR.test(p[3])) return fail(400, "not a Solana address");
@@ -623,6 +627,8 @@ export default {
     const h = new Date(event.scheduledTime).getUTCHours();
     // 28/11: ecosistema (con normal.json para «Los 3 que más se mueven») y emisores también se los saltaba GitHub: van en la vuelta de la hora
     ctx.waitUntil(Promise.all([h === 6 ? lanzarWorkflow(env, "ecosistema.yml") : null, h === 7 ? lanzarWorkflow(env, "emisores.yml") : null]));
+    // 5/12: lista de wallets vigiladas → webhook de Helius (solo si cambió)
+    try { console.log("hook: " + await hookSincronizar(env, event.scheduledTime)); } catch (e) { console.log("hook: " + (e && e.message)); }
     await sello;
   },
   async fetch(req, env, ctx) {

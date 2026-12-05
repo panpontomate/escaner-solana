@@ -27,3 +27,14 @@ test("cambio en las 20 mayores: 0,3 puntos o más", () => {
   assert.equal(cambioQuien([10, 30, 5, 0], { mayor: 10, top10w: 30, exch: 5.4, proy: 0 }), true);
   assert.equal(cambioQuien(null, { mayor: 1, top10w: 1, exch: 1 }), false);
 });
+
+import { vigilarDe } from "./recoger.mjs";
+test("vigilarDe: las 10 mayores wallets y las del proyecto; fuera exchanges y programas", () => {
+  const top = [["c1", "50", "x1"], ["c2", "40", "p1"], ["c3", "30", "j1"], ...Array.from({ length: 12 }, (_, i) => ["w" + i, String(20 - i), "w" + i]), ["c9", "5", "w0"]];
+  const tipo = { x1: "x", p1: "p", j1: "j" }; for (let i = 0; i < 12; i++) tipo["w" + i] = "w";
+  const l = vigilarDe(top, tipo);
+  assert.equal(l.filter((x) => x[1] === "w").length, 10);
+  assert.deepEqual(l[0], ["w0", "w"]);
+  assert.ok(l.some((x) => x[0] === "j1" && x[1] === "j"));
+  assert.ok(!l.some((x) => x[0] === "x1" || x[0] === "p1"));
+});

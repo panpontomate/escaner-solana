@@ -1,0 +1,66 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { extraer, direcciones, recibir, sincronizar, HOOK_URL } from "./movs.js";
+
+const M = "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx", W = "BmDYcavQw3hKZAvXQt5QMkj5dBtpmhCCGJkH26SRkPxA", GATE = "CLNEVwuSAiGsvPtE74yLhda4beNfd8qfZXVKkUcAJZDL";
+const tx = (o) => Object.assign({ signature: "sig1", timestamp: 1764570780, type: "TRANSFER", tokenTransfers: [] }, o);
+
+test("extraer: solo la wallet vigilada y en su token, con dirección", () => {
+  const vig = new Map([[W, new Set([M])]]);
+  const txs = [tx({ tokenTransfers: [
+    { mint: M, fromUserAccount: W, toUserAccount: GATE, tokenAmount: 24309109 },
+    { mint: "OTRO", fromUserAccount: W, toUserAccount: GATE, tokenAmount: 5 },          // otro token: fuera
+    { mint: M, fromUserAccount: GATE, toUserAccount: W, tokenAmount: 10 },               // entra
+    { mint: M, fromUserAccount: "x", toUserAccount: "y", tokenAmount: 99 }               // nadie vigilado
+  ] }), tx({ signature: "falló", transactionError: { x: 1 }, tokenTransfers: [{ mint: M, fromUserAccount: W, toUserAccount: GATE, tokenAmount: 1 }] })];
+  const f = extraer(txs, vig);
+  assert.equal(f.length, 2);
+  assert.deepEqual(f[0], ["sig1", 0, 1764570780000, M, W, -1, GATE, 24309109, "TRANSFER"]);
+  assert.deepEqual(f[1].slice(4, 8), [W, 1, GATE, 10]);
+});
+
+test("direcciones: todas las de las transferencias, sin repetir", () => {
+  assert.deepEqual(direcciones([tx({ tokenTransfers: [{ fromUserAccount: "a", toUserAccount: "b" }, { fromUserAccount: "b", toUserAccount: "c" }] })]).sort(), ["a", "b", "c"]);
+  assert.deepEqual(direcciones(null), []);
+});
+
+// D1 de mentira: guarda las consultas y devuelve lo que diga «resp» según el SQL
+function falsoDB(resp = () => []) {
+  const hechas = [];
+  const st = (sql) => { const o = { sql, params: [], bind(...p) { o.params = p; return o; }, async all() { hechas.push(o); return { results: resp(sql, o.params) }; }, async run() { hechas.push(o); return {}; } }; return o; };
+  return { hechas, prepare: st, async batch(l) { hechas.push(...l); return []; } };
+}
+
+test("recibir: sin la cabecera secreta, 401 y no toca D1", async () => {
+  const DB = falsoDB(), req = new Request("https://x/api/hook/helius", { method: "POST", body: "[]", headers: { authorization: "malo" } });
+  assert.equal((await recibir(req, { DB, HELIUS_HOOK_SECRET: "bueno" })).status, 401);
+  assert.equal(DB.hechas.length, 0);
+});
+
+test("recibir: guarda el movimiento y apunta el gasto", async () => {
+  const DB = falsoDB((sql) => /FROM vigilo/.test(sql) ? [{ w: W, m: M }] : []);
+  const body = JSON.stringify([tx({ tokenTransfers: [{ mint: M, fromUserAccount: W, toUserAccount: GATE, tokenAmount: 7 }] })]);
+  const r = await recibir(new Request("https://x/api/hook/helius", { method: "POST", body, headers: { authorization: "bueno" } }), { DB, HELIUS_HOOK_SECRET: "bueno" });
+  assert.equal(r.status, 200);
+  const ins = DB.hechas.find((h) => /INSERT INTO mov/.test(h.sql)), g = DB.hechas.find((h) => /gastoh/.test(h.sql));
+  assert.deepEqual(ins.params.slice(3, 8), [M, W, -1, GATE, 7]);
+  assert.equal(g.params[1], 1);
+});
+
+test("sincronizar: crea el webhook la primera vez y no repite si la lista no cambia", async () => {
+  let guardado = {};
+  const DB = falsoDB((sql, p) => /FROM mov/.test(sql) ? [] : /FROM vigilo/.test(sql) ? [{ w: W }, { w: GATE }] : /FROM hook/.test(sql) ? Object.entries(guardado).map(([k, v]) => ({ k, v })) : []);
+  DB.batch = async (l) => { for (const s of l) guardado[s.sql.includes("'id'") ? "id" : "huella"] = s.params[0]; };
+  const llamadas = [];
+  const f = async (url, o) => { llamadas.push([url, o && o.method, o && o.body && JSON.parse(o.body)]); return new Response(o && o.method ? JSON.stringify({ webhookID: "h1" }) : "[]", { status: 200 }); };
+  const env = { DB, SOLANA_RPC: "https://mainnet.helius-rpc.com/?api-key=K", HELIUS_HOOK_SECRET: "s" };
+  assert.match(await sincronizar(env, Date.now(), f), /creado \(2 wallets/);
+  const post = llamadas.find((l) => l[1] === "POST");
+  assert.equal(post[2].webhookURL, HOOK_URL); assert.deepEqual(post[2].accountAddresses, [W, GATE].sort()); assert.equal(post[2].authHeader, "s");
+  assert.match(await sincronizar(env, Date.now(), f), /igual/);
+  assert.equal(llamadas.filter((l) => l[1]).length, 1);
+});
+
+test("sincronizar: sin clave de Helius no hace nada", async () => {
+  assert.equal(await sincronizar({ DB: falsoDB(), SOLANA_RPC: "https://api.mainnet-beta.solana.com" }, 0), "sin clave");
+});

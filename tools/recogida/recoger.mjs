@@ -143,11 +143,22 @@ export function listaConocidas(txt) {
 }
 async function exchangesConocidos(est, ahora) {
   if (est.exch && est.exch.n && est.exch.pj && est.exch.t > ahora - 864e5 && est.exch.l.includes("3RtJvxpkok13LGQsQ3Ye4QvCkbP3ioMpra7ccuf9XqsF")) return new Set(est.exch.l);
-  const txt = await fetch("https://cdn.jsdelivr.net/npm/solana-risk-engine@latest/src/known.js").then((r) => r.ok ? r.text() : "").catch(() => "");
+  // 5/12: el motor ya no sale a npm/jsDelivr; la lista va dentro del repo (tools/vendor, la pone empaquetar.mjs)
+  let txt = ""; try { txt = fs.readFileSync(new URL("../vendor/solana-risk-engine/src/known.js", import.meta.url), "utf8"); } catch { txt = ""; }
   const k = listaConocidas(txt);
   if (k.l.length) est.exch = { t: ahora, l: k.l, n: k.n, pj: k.pj };
   return new Set(k.l.length ? k.l : (est.exch && est.exch.l) || []);
 }
+// Ballenas al momento (5/12): qué wallets de cada token vigilan los webhooks de Helius. De la foto de las 20 mayores
+// cuentas: las 10 mayores wallets (w) y todas las del propio proyecto (j). Fuera exchanges y programas. Va a la tabla
+// vigilo de D1 y el Worker se la pasa a Helius cada hora (con el tope de 3.000 wallets).
+export function vigilarDe(top, tipo, max = 10) {
+  const por = {};
+  for (const [, n, d] of top || []) if (d && (tipo[d] === "w" || tipo[d] === "j")) por[d] = (por[d] || 0) + Number(n);
+  const l = Object.entries(por).sort((a, b) => b[1] - a[1]);
+  return [...l.filter(([d]) => tipo[d] === "w").slice(0, max).map(([d]) => [d, "w"]), ...l.filter(([d]) => tipo[d] === "j").map(([d]) => [d, "j"])];
+}
+export const VIG_SCHEMA = "CREATE TABLE IF NOT EXISTS vigilo (w TEXT, m TEXT, rol TEXT, t INTEGER, PRIMARY KEY (w, m))";
 // dueño de cada cuenta de token (respuesta jsonParsed de getMultipleAccounts); las que no existen o no son de token, fuera
 export function duenos(cuentas, valores) {
   const out = {};
@@ -353,6 +364,18 @@ async function main() {
       await d1({ sql: "INSERT INTO quien (m, t, mayor, top10w, exch, pools, mn, proy) VALUES " + l.map(() => "(?,?,?,?,?,?,?,?)").join(",") + " ON CONFLICT(m) DO UPDATE SET t=excluded.t, mayor=excluded.mayor, top10w=excluded.top10w, exch=excluded.exch, pools=excluded.pools, mn=excluded.mn, proy=excluded.proy",
         params: l.flatMap(([m, q]) => [m, ahora, q.mayor, q.top10w, q.exch, q.pools, q.jo && PJ[q.jo] ? PJ[q.jo].join("|") : null, q.proy || 0]) }); }
   } catch (e) { console.log("quien:", e.message); }
+  // ballenas al momento: solo los tokens cuya lista cambió desde la última vez
+  let nVig = 0;
+  if (D1) try {
+    est.vig = est.vig || {}; await d1({ sql: VIG_SCHEMA });
+    for (const f of filas) if (f.top) {
+      const l = vigilarDe(f.top, tipo), k = l.map((x) => x.join(":")).join(",");
+      if (!l.length || est.vig[f.m] === k) continue;
+      await d1({ sql: "DELETE FROM vigilo WHERE m = ?", params: [f.m] });
+      await d1({ sql: "INSERT INTO vigilo (w, m, rol, t) VALUES " + l.map(() => "(?,?,?,?)").join(","), params: l.flatMap(([w, r]) => [w, f.m, r, ahora]) });
+      est.vig[f.m] = k; nVig++;
+    }
+  } catch (e) { console.log("vigilo:", e.message); }
   let hist = null;
   if (D1 && hayFoto) try { hist = await historial(est, filas, tipo, ahora); } catch (e) { console.log("historial:", e.message); }
   try { await radar(est, ahora, eco, pares, hist ? hist[2] : [], tipo); } catch (e) { console.log("radar:", e.message); }
@@ -360,7 +383,7 @@ async function main() {
   fs.appendFileSync(path.join(SALIDA, dia + ".jsonl"), filas.map((f) => JSON.stringify(f)).join("\n") + "\n");
   est.ultima = ahora;
   fs.writeFileSync(fEst, JSON.stringify(est));
-  console.log(`recogida: ${filas.length} tokens · ${filas.filter((f) => f.dx).length} con pool · ${filas.reduce((s, f) => s + (f.ops ? f.ops.length : 0), 0)} operaciones grandes nuevas · Helius: ${nFotos} fotos (${Object.entries(motivos).map(([k, n]) => k + " " + n).join(", ") || "ninguna"}), ${nSup} supply · ${fijos.length} fijos de la web (${nuevoFijo.size} nuevos) · ${enD1} operaciones a D1 · quién la tiene: ${quien.length}${hist ? ` · historial ${hist[0]} fotos, ${hist[1]} avisos` : ""}`);
+  console.log(`recogida: ${filas.length} tokens · ${filas.filter((f) => f.dx).length} con pool · ${filas.reduce((s, f) => s + (f.ops ? f.ops.length : 0), 0)} operaciones grandes nuevas · Helius: ${nFotos} fotos (${Object.entries(motivos).map(([k, n]) => k + " " + n).join(", ") || "ninguna"}), ${nSup} supply · ${fijos.length} fijos de la web (${nuevoFijo.size} nuevos) · ${enD1} operaciones a D1 · quién la tiene: ${quien.length} · vigilo: ${nVig}${hist ? ` · historial ${hist[0]} fotos, ${hist[1]} avisos` : ""}`);
 }
 // Radar del canal t.me/SolFlagRadar (27/11, radar.mjs): ballenas, volumen, uso real, novedades y resumen de las 21:00.
 // Sin RADAR_TELEGRAM_TOKEN no hace nada; con RADAR_PRUEBA=1 solo escribe en el log lo que mandaría.

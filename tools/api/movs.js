@@ -1,0 +1,108 @@
+// Ballenas al momento (5/12/2026): webhooks de Helius → este Worker → D1.
+//
+// · La recogida (Bot-Hosting) apunta en la tabla vigilo qué wallets de cada token mirar: las 10 mayores wallets y las del
+//   propio proyecto, sacadas de su foto de las 20 mayores cuentas.
+// · Cada hora (reloj de las :07) sincronizar() pasa esa lista a UN webhook de Helius (tipo enhanced): como mucho
+//   TOPE wallets, sin las que se mueven a lo loco (más de LOCA movimientos en 24 h: bots, market makers).
+// · Helius llama a POST /api/hook/helius con cada transacción de esas wallets (1 crédito por evento). recibir() comprueba
+//   la cabecera secreta, se queda con las transferencias del token por el que vigilamos a esa wallet y las guarda en mov.
+// · La web las lee con 15 min de retraso (RETRASO); al momento solo el bot Pro (más adelante).
+export const TOPE = 3000, LOCA = 200, RETRASO = 15 * 60000;
+export const HOOK_URL = "https://api.solflag.com/api/hook/helius";
+export const MOV_SCHEMA = [
+  "CREATE TABLE IF NOT EXISTS vigilo (w TEXT, m TEXT, rol TEXT, t INTEGER, PRIMARY KEY (w, m))",
+  "CREATE TABLE IF NOT EXISTS mov (sig TEXT, i INTEGER, t INTEGER, m TEXT, w TEXT, dir INTEGER, otro TEXT, tok REAL, tipo TEXT, PRIMARY KEY (sig, i))",
+  "CREATE INDEX IF NOT EXISTS mov_mt ON mov (m, t)",
+  "CREATE INDEX IF NOT EXISTS mov_wt ON mov (w, t)",
+  "CREATE TABLE IF NOT EXISTS hook (k TEXT PRIMARY KEY, v TEXT)"
+];
+
+// De las transacciones de Helius (enhanced), los movimientos de wallets vigiladas EN SU token.
+// vig = Map(wallet → Set(mint)). Fila: [sig, i, t, m, w, dir (+1 entra, -1 sale), otro, tok, tipo]
+export function extraer(txs, vig) {
+  const out = [];
+  for (const tx of Array.isArray(txs) ? txs : []) {
+    if (!tx || !tx.signature || tx.transactionError) continue;
+    const t = (tx.timestamp || 0) * 1000, tipo = String(tx.type || "UNKNOWN").slice(0, 24);
+    (tx.tokenTransfers || []).forEach((x, j) => {
+      const m = x && x.mint, n = Number(x && x.tokenAmount);
+      if (!m || !(n > 0)) return;
+      const de = x.fromUserAccount, a = x.toUserAccount;
+      if (de && vig.has(de) && vig.get(de).has(m)) out.push([tx.signature, j * 2, t, m, de, -1, a || null, n, tipo]);
+      if (a && vig.has(a) && vig.get(a).has(m)) out.push([tx.signature, j * 2 + 1, t, m, a, 1, de || null, n, tipo]);
+    });
+  }
+  return out;
+}
+
+// direcciones que salen en las transferencias (para preguntar a D1 solo por esas)
+export function direcciones(txs) {
+  const s = new Set();
+  for (const tx of Array.isArray(txs) ? txs : []) for (const x of (tx && tx.tokenTransfers) || []) {
+    if (x.fromUserAccount) s.add(x.fromUserAccount); if (x.toUserAccount) s.add(x.toUserAccount);
+  }
+  return [...s];
+}
+
+// Comparación de la cabecera sin atajos de tiempo
+function igual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
+export async function recibir(req, env) {
+  if (!env.HELIUS_HOOK_SECRET || !igual(req.headers.get("authorization") || "", env.HELIUS_HOOK_SECRET)) return new Response("no", { status: 401 });
+  let txs; try { txs = await req.json(); } catch { return new Response("json", { status: 400 }); }
+  const dirs = direcciones(txs), vig = new Map();
+  for (let i = 0; i < dirs.length; i += 90) {
+    const l = dirs.slice(i, i + 90);
+    const r = await env.DB.prepare("SELECT w, m FROM vigilo WHERE w IN (" + l.map(() => "?").join(",") + ")").bind(...l).all();
+    for (const { w, m } of r.results || []) { if (!vig.has(w)) vig.set(w, new Set()); vig.get(w).add(m); }
+  }
+  const filas = extraer(txs, vig), st = [];
+  for (let i = 0; i < filas.length; i += 10) {
+    const l = filas.slice(i, i + 10);
+    st.push(env.DB.prepare("INSERT INTO mov (sig, i, t, m, w, dir, otro, tok, tipo) VALUES " + l.map(() => "(?,?,?,?,?,?,?,?,?)").join(",") + " ON CONFLICT DO NOTHING").bind(...l.flat()));
+  }
+  // gasto: 1 crédito por transacción entregada (tabla gastoh, como el contador de los scripts)
+  const n = Array.isArray(txs) ? txs.length : 0, dia = new Date().toISOString().slice(0, 10);
+  if (n) st.push(env.DB.prepare("INSERT INTO gastoh (d, p, m, n, c) VALUES (?, 'webhook', 'evento', ?, ?) ON CONFLICT(d, p, m) DO UPDATE SET n = n + excluded.n, c = c + excluded.c").bind(dia, n, n));
+  if (st.length) await env.DB.batch(st);
+  return new Response("ok");
+}
+
+// Lista para Helius: wallets vigiladas al día (foto de los últimos 3 días), sin las locas, como mucho TOPE.
+export async function lista(db, ahora) {
+  const loc = await db.prepare("SELECT w FROM mov WHERE t > ? GROUP BY w HAVING COUNT(*) > ?").bind(ahora - 864e5, LOCA).all();
+  const fuera = new Set((loc.results || []).map((x) => x.w));
+  const r = await db.prepare("SELECT w, MAX(rol = 'j') j, COUNT(*) n FROM vigilo WHERE t > ? GROUP BY w ORDER BY j DESC, n DESC LIMIT ?").bind(ahora - 3 * 864e5, TOPE + fuera.size).all();
+  return { ws: (r.results || []).map((x) => x.w).filter((w) => !fuera.has(w)).slice(0, TOPE).sort(), locas: fuera.size };
+}
+
+// Una vez por hora: si la lista cambió, se la pasa al webhook de Helius (lo crea la primera vez).
+export async function sincronizar(env, ahora, fetchFn = fetch) {
+  const key = (/api-key=([^&]+)/.exec(env.SOLANA_RPC || "") || [])[1];
+  if (!key || !env.HELIUS_HOOK_SECRET) return "sin clave";
+  for (const sql of MOV_SCHEMA) await env.DB.prepare(sql).run();
+  const { ws, locas } = await lista(env.DB, ahora);
+  if (!ws.length) return "lista vacía";
+  const huella = ws.length + ":" + ws.join("").length + ":" + ws[0] + ws[ws.length - 1] + ":" + ws.reduce((h, w) => (h * 31 + w.charCodeAt(5) + w.charCodeAt(20)) % 1e9, 7);
+  const ant = await env.DB.prepare("SELECT k, v FROM hook").all(), H = Object.fromEntries((ant.results || []).map((x) => [x.k, x.v]));
+  if (H.huella === huella && H.id) return "igual (" + ws.length + ")";
+  const cuerpo = { webhookURL: HOOK_URL, transactionTypes: ["ANY"], accountAddresses: ws, webhookType: "enhanced", authHeader: env.HELIUS_HOOK_SECRET };
+  const base = "https://api.helius.xyz/v0/webhooks", q = "?api-key=" + key;
+  let id = H.id;
+  if (!id) {   // ¿ya hay uno nuestro (por la URL)?
+    const l = await fetchFn(base + q).then((r) => r.ok ? r.json() : []).catch(() => []);
+    const ya = (Array.isArray(l) ? l : []).find((h) => h.webhookURL === HOOK_URL); if (ya) id = ya.webhookID;
+  }
+  const r = await fetchFn(base + (id ? "/" + id : "") + q, { method: id ? "PUT" : "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo) });
+  if (!r.ok) return "Helius " + r.status + " " + (await r.text()).slice(0, 160);
+  const j = await r.json().catch(() => ({})); id = j.webhookID || id;
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO hook (k, v) VALUES ('id', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(id),
+    env.DB.prepare("INSERT INTO hook (k, v) VALUES ('huella', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(huella)
+  ]);
+  return (H.id ? "actualizado" : "creado") + " (" + ws.length + " wallets, " + locas + " locas fuera)";
+}
