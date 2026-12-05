@@ -2745,6 +2745,67 @@ body:not(.landing) #skyL,body:not(.landing) #hola{display:none}
   #ctok .dif li+li{border-left:0;padding-left:0;border-top:1px solid rgba(196,181,253,.16);margin-top:6px;padding-top:8px}
   #ctok .fila{grid-template-columns:1fr 1fr;gap:2px 12px}#ctok .fila .l{grid-column:1/-1;order:-1;padding-top:4px}
 }
+/* 5/12: en el ordenador, la comparación es un PANEL que se ve entero de un vistazo (maqueta maquetas/comparar-panel):
+   cabecera de duelo con «lo que más los diferencia» en medio, tarjetas en 3 columnas y barras enfrentadas en cada
+   cifra (violeta = primer token, turquesa = segundo). Las piezas del panel (.pmid, .pmeta, .bars, .tcab) no salen
+   por debajo de 1100 px: ahí la lista de siempre */
+#ctok .pmid,#ctok .pmeta,#ctok .fila .bars,#ctok .tcab{display:none}
+@media (min-width:1100px){
+  #cmpTabsW:has(~#ctok.pn:not([hidden])),#ctok.pn{width:min(1480px,calc(100vw - 64px))}
+  #cmpTabsW:has(~#ctok.pn:not([hidden])) #cmpTabs{margin-top:10px;padding:3px}
+  #cmpTabsW:has(~#ctok.pn:not([hidden])) #cmpTabs button{min-height:30px;padding:0 14px;font-size:.85rem}
+  #ctok.pn{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:28px;align-items:center}
+  #ctok.pn[hidden]{display:none}
+  #ctok.pn .ch{display:block;padding:12px 0 0}
+  #ctok.pn .ch .kick,#ctok.pn .csub,#ctok.pn .cvs,#ctok.pn .cej,#ctok.pn .cab .mid,#ctok.pn>.cr>.dif,#ctok.pn .grp.qes,#ctok.pn .grp.tam,#ctok.pn .nota .mk{display:none}
+  #ctok.pn h2.cth{font-size:1.75rem;margin:0;white-space:nowrap}
+  #ctok.pn h2.cth em{display:inline}
+  #ctok.pn .cin{margin-top:12px}
+  #ctok.pn .cin label{display:none}
+  #ctok.pn .cin .x{padding:0}
+  #ctok.pn .cin input,#ctok.pn .cin .btn{min-height:44px}
+  #ctok.pn .cr{grid-column:1/-1;margin-top:16px;border-top:0}
+  #ctok.pn .cab{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:center;padding:16px 22px;border:1px solid rgba(255,255,255,.07);border-radius:16px;
+    background:linear-gradient(90deg,rgba(139,92,246,.10),rgba(10,10,20,.4) 40%,rgba(10,10,20,.4) 60%,rgba(45,212,191,.10))}
+  #ctok.pn .tk .q{font-size:.8rem;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #ctok.pn .pmeta{display:flex;gap:14px;margin-top:6px;font-size:.78rem;color:#cfc8ee}
+  #ctok.pn .pmeta b{color:#fff}
+  #ctok.pn .tk.d .pmeta{justify-content:flex-end}
+  #ctok.pn .pmid{display:block;text-align:center}
+  #ctok.pn .pvs{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#7ab8c4;color:#140e31;font-weight:900;margin-bottom:8px}
+  #ctok.pn .pmid .dif{padding:0;border:0}
+  #ctok.pn .pmid .dif ul{display:block!important;margin:6px 0 0}
+  #ctok.pn .pmid .dif li,#ctok.pn .pmid .dif li+li{padding:0 0 4px;border:0;margin:0;font-size:.84rem;line-height:1.4}
+  #ctok.pn .pgrid{display:grid;grid-template-columns:1fr 1fr 1.15fr;grid-template-rows:auto 1fr;gap:14px;margin-top:12px}
+  #ctok.pn .grp{border:1px solid rgba(255,255,255,.07);border-radius:14px;background:rgba(14,14,26,.72);padding:12px 16px 10px}
+  #ctok.pn .grp>p{text-align:left;font-size:.7rem;margin:0 0 8px}
+  #ctok.pn .grp.ctl{grid-column:1;grid-row:1}#ctok.pn .grp.ent{grid-column:1;grid-row:2}
+  #ctok.pn .grp.tie{grid-column:2;grid-row:1}#ctok.pn .grp.his{grid-column:2;grid-row:2}
+  #ctok.pn .grp.uso{grid-column:3;grid-row:1/3}
+  #ctok.pn .grp.qym{grid-column:1/3;grid-row:3}
+  #ctok.pn .fila{grid-template-columns:110px minmax(0,1fr) 110px;grid-template-rows:auto auto;gap:3px 10px;align-items:center;padding:4px 0}
+  #ctok.pn .fila .l{grid-column:1/-1;grid-row:1;font-size:.72rem}
+  #ctok.pn .fila .va{grid-column:1;grid-row:2;text-align:left;font-size:.88rem}
+  #ctok.pn .fila .vb{grid-column:3;grid-row:2;text-align:right;font-size:.88rem}
+  #ctok.pn .fila small{font-size:.66rem}
+  #ctok.pn .fila i.mk{display:none}
+  #ctok.pn .fila .bars{grid-column:2;grid-row:2;display:grid;grid-template-columns:1fr 1fr;gap:3px;height:8px}
+  #ctok.pn .fila .bars i{height:8px;border-radius:4px}
+  #ctok.pn .fila .bars .ba{justify-self:end;background:linear-gradient(90deg,rgba(139,92,246,.35),#8b5cf6)}
+  #ctok.pn .fila .bars .bb{justify-self:start;background:linear-gradient(90deg,#2dd4bf,rgba(45,212,191,.35))}
+  #ctok.pn .fila .bars.sin::after{content:"";grid-column:1/-1;align-self:center;height:1px;background:rgba(255,255,255,.08)}
+  #ctok.pn .grp.tabla .tcab,#ctok.pn .grp.tabla .fila{display:grid;grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:auto;padding:9px 0;border-top:1px solid rgba(255,255,255,.05)}
+  #ctok.pn .grp.tabla .tcab{border:0;padding:0 0 4px;font-size:.7rem;color:#a99fd6}
+  #ctok.pn .tcab span{text-align:center}
+  #ctok.pn .tcab i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#8b5cf6}
+  #ctok.pn .tcab span+span+span i{background:#2dd4bf}
+  #ctok.pn .grp.tabla .fila .l{grid-column:1;grid-row:1;text-align:left;font-size:.8rem}
+  #ctok.pn .grp.tabla .fila .va{grid-column:2;grid-row:1;text-align:center;white-space:nowrap}
+  #ctok.pn .grp.tabla .fila .vb{grid-column:3;grid-row:1;text-align:center;white-space:nowrap}
+  #ctok.pn .grp.tabla .fila .bars{display:none}
+  #ctok.pn .pie{margin-top:12px;padding:10px 0;border-bottom:0}
+  #ctok.pn .nota{font-size:.72rem;margin-top:4px}
+}
 </style>
 <link rel="stylesheet" href="/pie.css?v=1">
 <script>window.instPedida=location.hash==="#instalar";</script>
@@ -9129,26 +9190,37 @@ function cmpDifs(a,b){
   if(la&&lb&&(la/lb>=1.8||lb/la>=1.8)){ var hl=la>lb?a:b; out.push(["",ph("<b>{a} has {r} times more liquidity in its main pool</b> ({vh} against {vl}).",{a:esc(hl.T.sym),r:cmpVeces(Math.max(la,lb)/Math.min(la,lb)),vh:peUsd(Math.max(la,lb)),vl:peUsd(Math.min(la,lb))})]); }
   return out.slice(0,3);
 }
-function cmpCara(x,lado){ var nv=CMP_NV[x.r.lvl]||[(LEVELS[x.r.lvl]&&LEVELS[x.r.lvl].label)||"—","var(--muted)"], img=x.T.icon||x.r.img;
+function cmpCara(x,lado,meta){ var nv=CMP_NV[x.r.lvl]||[(LEVELS[x.r.lvl]&&LEVELS[x.r.lvl].label)||"—","var(--muted)"], img=x.T.icon||x.r.img;
   return "<div class='tk "+lado+"'>"+(img?"<img src='"+esc(img)+"' alt=''>":"")+"<div><a class='nm' href='?token="+esc(x.T.id)+"'>"+esc(x.r.name||x.T.nombre)+"</a><span class='sy'>$"+esc(x.r.sym||x.T.sym)+"</span><br>"+
-    "<span class='lv' style='color:"+nv[1]+"'>"+esc(nv[0])+"</span>"+(x.r.pdat&&x.r.pdat.que&&x.r.pdat.que.es?"<p class='q'>"+esc(x.r.pdat.que.es)+"</p>":"")+"</div></div>"; }
+    "<span class='lv' style='color:"+nv[1]+"'>"+esc(nv[0])+"</span>"+(meta||"")+(x.r.pdat&&x.r.pdat.que&&x.r.pdat.que.es?"<p class='q'>"+esc(x.r.pdat.que.es)+"</p>":"")+"</div></div>"; }
 function cmpPinta(a,b){
   var F=cmpFilas(a,b), D=cmpDifs(a,b), g="", h="";
   var ia=a.T.icon||a.r.img, ib=b.T.icon||b.r.img;
   $("#ctok .cvs").innerHTML="<div class='o oa'>"+(ia?"<img src='"+esc(ia)+"' alt=''>":"")+"</div><div class='vs'>vs</div><div class='o ob'>"+(ib?"<img src='"+esc(ib)+"' alt=''>":"")+"</div>";
-  h+="<div class='cab'>"+cmpCara(a,"i")+"<p class='mid'>"+"Data from today"+"</p>"+cmpCara(b,"d")+"</div>";
-  if(D.length) h+="<div class='dif'><p class='kick'>"+"What sets them apart most"+"</p><ul style='grid-template-columns:repeat("+D.length+",minmax(0,1fr))'>"+D.map(function(x){ return "<li class='"+x[0]+"'>"+x[1]+"</li>"; }).join("")+"</ul></div>";
+  // panel del ordenador (5/12): apartado y capitalización junto a cada token, y «lo que más los diferencia» entre los dos
+  var fv=function(lab,x){ var f=F.filter(function(q){ return q[1]===lab; })[0]; return f?f[2](x).t:"—"; };
+  var meta=function(x){ var ap=fv("Section",x), cp=fv("Market cap",x);
+    return "<div class='pmeta'>"+(ap!=="—"?"<span>"+esc(ap)+"</span>":"")+(cp!=="—"?"<span>"+"Market cap"+" <b>"+esc(cp)+"</b></span>":"")+"</div>"; };
+  var dif=D.length?"<div class='dif'><p class='kick'>"+"What sets them apart most"+"</p><ul style='grid-template-columns:repeat("+D.length+",minmax(0,1fr))'>"+D.map(function(x){ return "<li class='"+x[0]+"'>"+x[1]+"</li>"; }).join("")+"</ul></div>":"";
+  h+="<div class='cab'>"+cmpCara(a,"i",meta(a))+"<p class='mid'>"+"Data from today"+"</p><div class='pmid'><span class='pvs'>VS</span>"+dif+"</div>"+cmpCara(b,"d",meta(b))+"</div>";
+  h+=dif+"<div class='pgrid'>";
+  var GC={"What it is":"qes","Who controls it":"ctl tabla","Who holds it":"tie","Getting in and out":"ent","Real use":"uso","Burns and buybacks":"qym","Size":"tam","History":"his tabla"};
+  var tcab="<div class='tcab'><span></span><span><i></i>$"+esc(a.r.sym||a.T.sym)+"</span><span><i></i>$"+esc(b.r.sym||b.T.sym)+"</span></div>";
   F.forEach(function(f){
-    if(f[0]!==g){ if(g) h+="</div>"; g=f[0]; h+="<div class='grp'><p>"+esc(g)+"</p>"; }
+    if(f[0]!==g){ if(g) h+="</div>"; g=f[0]; var gc=GC[g]||""; h+="<div class='grp "+gc+"'><p>"+esc(g)+"</p>"+(/tabla/.test(gc)?tcab:""); }
     var A=f[2](a), B=f[2](b), ca=A.c||"", cb=B.c||"", mA="", mB="";
     if(f[3]&&A.v!=null&&B.v!=null&&A.v!==B.v){ var gana=f[3]>0?A.v>B.v:A.v<B.v; if(f[3]>0){ if(gana){ ca+=" m"; mA="<i class='mk'>●</i>"; } else { cb+=" m"; mB="<i class='mk'>●</i>"; } } }
-    h+="<div class='fila'><span class='va "+ca+"'>"+esc(A.t)+mA+(A.s?"<small>"+esc(A.s)+"</small>":"")+"</span><span class='l'>"+esc(f[1])+"</span><span class='vb "+cb+"'>"+mB+esc(B.t)+(B.s?"<small>"+esc(B.s)+"</small>":"")+"</span></div>";
+    // barras enfrentadas: solo si las dos cifras son números positivos
+    var mx=Math.max(A.v||0,B.v||0), bars=(typeof A.v==="number"&&typeof B.v==="number"&&A.v>=0&&B.v>=0&&mx>0)?
+      "<span class='bars' aria-hidden='true'><i class='ba' style='width:"+Math.max(4,100*A.v/mx).toFixed(1)+"%'></i><i class='bb' style='width:"+Math.max(4,100*B.v/mx).toFixed(1)+"%'></i></span>":"<span class='bars sin' aria-hidden='true'></span>";
+    h+="<div class='fila'><span class='va "+ca+"'>"+esc(A.t)+mA+(A.s?"<small>"+esc(A.s)+"</small>":"")+"</span><span class='l'>"+esc(f[1])+"</span><span class='vb "+cb+"'>"+mB+esc(B.t)+(B.s?"<small>"+esc(B.s)+"</small>":"")+"</span>"+bars+"</div>";
   });
   if(g) h+="</div>";
+  h+="</div>";
   h+="<div class='pie'><span class='url'>"+"Share this comparison with its link."+"</span><span class='bts'><button class='btn small ghost' type='button' id='cmpCopy'>"+"Copy link"+"</button>"+
     "<a class='btn small' href='?token="+esc(a.T.id)+"'>"+"Analyse"+" "+esc(a.T.sym)+" ›</a><a class='btn small' href='?token="+esc(b.T.id)+"'>"+"Analyse"+" "+esc(b.T.sym)+" ›</a></span></div>"+
     "<p class='nota'>"+"● marks the highest figure in each row; it does not say which is better. These are facts from the chain and our data, not a recommendation to buy or sell. Real use: DefiLlama; holders and names: Jupiter; liquidity and volume: DexScreener."+"</p>";
-  $("#cmpRes").innerHTML=h;
+  $("#cmpRes").innerHTML=h; $("#ctok").classList.add("pn");
 }
 var cmpCur=null;
 async function cmpGo(){
