@@ -15,6 +15,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { listas } from "./listas.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const REPO = process.env.GH_REPO || "panpontomate/escaner-solana";
@@ -129,13 +130,17 @@ export const PIEZAS = {
   recogida: { min: [3, 18, 33, 48], fn: recogida },
   ligero: { min: [3, 18, 33, 48], fn: ligero },
   caras: { min: [7], fn: caras },
+  // 6/12: las listas de GeckoTerminal del Escáner (listas.mjs), en el mismo proceso: solo son 1–6 peticiones
+  listas: { min: Array.from({ length: 60 }, (_, i) => i), callado: true, fn: () => listas(new Date().getUTCMinutes(), { log, env: PRUEBA ? {} : process.env }) },
 };
 const enMarcha = new Set(), hecho = {};
 async function lanzar(nombre) {
   if (APAGADO.has(nombre) || enMarcha.has(nombre)) { if (enMarcha.has(nombre)) log("…", nombre, "sigue en marcha: se salta esta vuelta"); return; }
-  enMarcha.add(nombre); const t0 = Date.now(); log("▶", nombre);
+  // las piezas «calladas» (cada minuto) solo escriben en el registro cuando algo falla
+  const habla = !PIEZAS[nombre].callado;
+  enMarcha.add(nombre); const t0 = Date.now(); if (habla) log("▶", nombre);
   try { await PIEZAS[nombre].fn(); } catch (e) { log("✖", nombre, e && e.message); }
-  finally { enMarcha.delete(nombre); log("■", nombre, Math.round((Date.now() - t0) / 1000) + " s"); }
+  finally { enMarcha.delete(nombre); if (habla) log("■", nombre, Math.round((Date.now() - t0) / 1000) + " s"); }
 }
 function tic() {
   const d = new Date(), clave = d.toISOString().slice(0, 16), m = d.getUTCMinutes();

@@ -5750,10 +5750,17 @@ function trendSeen(){
 }
 // un hueco libre del navegador (sin pasar de 1,5 s) para no cortar el scroll ni lo que toque el usuario
 function idleSlot(){ return new Promise(function(res){ if(window.requestIdleCallback) requestIdleCallback(function(){ res(); },{timeout:1500}); else setTimeout(res,60); }); }
+/* 6/12: las listas (tendencia, nuevos, volumen) las pide a GeckoTerminal nuestro recolector y las sirve la API;
+   si la API no las tiene al día, se piden a GeckoTerminal como antes */
+async function gtLista(k,ruta){
+  try{ var r=await fetch(API+"gt/"+k); if(r.ok){ var j=await r.json(); if(j&&j.data&&j.data.length) return j; } }catch(e){}
+  return jfetch(GT+ruta);
+}
 async function loadTrend(){
   var run=++trend.run; trend.ts=Date.now(); trend.err=false; trend.rows=null; paintTrend();
   try{
-    var j=await jfetch(GT+"trending_pools?include=base_token&duration="+(trend.dur==="h1"?"1h":trend.dur==="h6"?"6h":trend.dur==="h24"?"24h":"5m")+"&page=1");
+    var dd=trend.dur==="h1"?"1h":trend.dur==="h6"?"6h":trend.dur==="h24"?"24h":"5m";
+    var j=await gtLista("t"+dd,"trending_pools?include=base_token&duration="+dd+"&page=1");
     var toks={}; (j.included||[]).forEach(function(t){ toks[t.id]=t.attributes||{}; });
     var seen={}, rows=[];
     (j.data||[]).forEach(function(p){
@@ -5809,7 +5816,7 @@ var fresh={rows:null,seen:{},run:0,ts:0,err:false,timer:null};
 async function loadFresh(){
   var run=++fresh.run; fresh.ts=Date.now();
   try{
-    var j=await jfetch(GT+"new_pools?page=1&include=base_token");
+    var j=await gtLista("nuevos","new_pools?page=1&include=base_token");
     var toks={}; (j.included||[]).forEach(function(t){ toks[t.id]=t.attributes||{}; });
     var seen={}, rows=[];
     (j.data||[]).forEach(function(p){
@@ -6341,7 +6348,7 @@ async function pnLoad(){
   pnNums(r[0],r[1]); pnPeq(); pnSube(); pnImi(); pnAyer(); pnDefi();
   await loadHotW(); pnCre();
   try{
-    var js=[await jfetch(GT+"pools?page=1&sort=h24_volume_usd_desc&include=base_token")];
+    var js=[await gtLista("vol","pools?page=1&sort=h24_volume_usd_desc&include=base_token")];
     var toks={}, seen={}, all=[];
     js.forEach(function(j){ (j.included||[]).forEach(function(t){ toks[t.id]=t.attributes||{}; }); });
     js.forEach(function(j){ (j.data||[]).forEach(function(p){
@@ -7119,7 +7126,7 @@ state.nsrc="new";
 async function loadNew(){
   var run=++news.run; news.rows=null; news.err=""; renderNew();
   try{
-    var j=await jfetch(GT+(state.nsrc==="new"?"new_pools?page=1":"trending_pools?page=1&duration=24h")+"&include=base_token");
+    var j=await (state.nsrc==="new"?gtLista("nuevos","new_pools?page=1&include=base_token"):gtLista("t24h","trending_pools?page=1&duration=24h&include=base_token"));
     var toks={}; (j.included||[]).forEach(function(t){ toks[t.id]=t.attributes||{}; });
     var seen={}, rows=[];
     (j.data||[]).forEach(function(p){

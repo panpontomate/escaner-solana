@@ -11,6 +11,7 @@
 //   GET  /api/caida/<pool>?m=<mint>&desde=<unix>&hasta=<unix>   en una caída brusca (máx. 30 min), las wallets que más
 //                                  tokens soltaron (Helius); una semana en la caché si ya pasó
 //   GET  /api/logo/<mint>         el logo del token (getAsset de Helius), una semana en la caché
+//   GET  /api/gt/<lista>          listas de GeckoTerminal del Escáner (nuevos, t5m, t1h, t6h, t24h, vol), las pide el recolector
 //   GET  /api/panel               el Escáner como panel: nacidos en 1 h, imitadores, «ayer avisamos», top 3 < 100 k$ (panel.js)
 //   GET  /api/lanzaderas          por plataforma: tokens que vimos nacer y cuántos murieron a las 24 h (registro)
 //   GET  /api/sello/<mint>?lang=en   para la página /sello/: si el token puede llevar el sello y por qué (sello.js)
@@ -436,6 +437,7 @@ async function rpcPlanB(req, env) {
 
 // La caché guarda por URL: con «?x=1», «?x=2»… cada petición se saltaba la caché y gastaba créditos (28/11).
 // Solo ventas, caída y marcas leen parámetros; en el resto se quitan para la clave de la caché.
+const GT_LISTAS = ["nuevos", "t5m", "t1h", "t6h", "t24h", "vol"];
 const CON_PARAMS = /^\/api\/(ventas|caida|marcas)\//;
 export function claveCache(req) {
   const u = new URL(req.url);
@@ -473,6 +475,17 @@ export async function handle(req, env) {
   }
   if (p.length === 3 && p[1] === "api" && p[2] === "lanzaderas") {
     try { const res = json(await lanzaderas(env.DB)); res.headers.set("cache-control", "public, max-age=21600"); return res; } catch (e) { return fail(503, "database unavailable"); }
+  }
+  // 6/12: listas de GeckoTerminal que pide el recolector de Bot-Hosting (tools/servidor/listas.mjs), tal cual vienen.
+  // Si son viejas (el recolector se paró), 503: la web vuelve a pedirlas ella a GeckoTerminal
+  if (p.length === 4 && p[1] === "api" && p[2] === "gt") {
+    const k = p[3], viejo = k === "nuevos" ? 5 * 60000 : 15 * 60000;
+    if (!GT_LISTAS.includes(k)) return fail(404, "unknown list");
+    try {
+      const row = await env.DB.prepare("SELECT at, j FROM gtl WHERE k = ?").bind(k).first();
+      if (!row || Date.now() - row.at > viejo) return fail(503, "list not fresh");
+      return new Response(row.j, { headers: Object.assign({}, HEAD, { "cache-control": "public, max-age=" + (k === "nuevos" ? 30 : 120) }) });
+    } catch (e) { return fail(503, "database unavailable"); }
   }
   // 5/12: el Escáner como panel (panel.js); 10 min en caché porque mira DexScreener para el «Top 3 de menos de 100 k$»
   if (p.length === 3 && p[1] === "api" && p[2] === "panel") {
