@@ -105,6 +105,9 @@ async function caras() {
   await node("tools/caras/collect.mjs", { env: { GASTO_PIEZA: "caras", PUB_DIR: PUB, REG_MAX: process.env.REG_MAX || "55" }, quitar: ["RADAR_TELEGRAM_TOKEN"], max: 40 * MIN });
   if (momentoToca()) await node("tools/momento/momento.mjs", { env: { GASTO_PIEZA: "momento", PUB_DIR: PUB }, max: 8 * MIN });
   if (!PRUEBA) await correr(process.execPath, ["tools/caras/nube.mjs", "subir"], { max: 3 * MIN });
+  // la memoria de una PRUEBA no vale (sin D1 ni KV): fuera del disco, para que la vuelta de verdad no la tome por
+  // «más nueva» que la de Cloudflare (nube.mjs elige por fecha) y pierda lo recordado
+  else fs.rmSync(ESTADO_CARAS, { force: true });
   // al subir a la rama datos, pages.yml publica solflag.com (on: push: branches: [datos])
   if (await subir(PUB, "datos", "caras.json, base de wallets y registro: actualizado")) log("caras: datos subidos, se publica la web");
 }
