@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isOnCurve } from "./curva.mjs";
-import { avisosBallenas, avisosMovs, volumenes, avisoVolumen, avisosDiarios, elegir, resumenDia } from "./radar.mjs";
+import { avisosBallenas, avisosMovs, volumenes, avisoVolumen, avisosDiarios, avisoOrigen, elegir, resumenDia, ESPERA } from "./radar.mjs";
 import { enviar as enviarTG, madrid } from "../caras/radar.mjs";
 
 export const TOKENS = [
@@ -469,6 +469,22 @@ async function radar(est, ahora, eco, pares, avNuevos, tipo) {
     st.diario = eco.fecha;
     cands.push(...avisosDiarios(eco, await json("https://solflag.com/datos/perfiles.json"), ahora));
   }
+  // 6/12: lanzamientos de las últimas 6 h: ¿de dónde viene el dinero? (/api/origen calcula una vez y guarda). La liquidez
+  // (≥ 20 k$, o ≥ 30 k$ de capitalización si sigue en la curva) se mira AHORA en DexScreener, solo en los que tienen el dinero de una wallet en serie: al analizarlos casi
+  // ninguno llega (el 6/12, 11 de ~200 en 12 h)
+  if (D1) try {
+    const r = await d1({ sql: "SELECT m, t, liq, cr, fu FROM lanz WHERE t > ? AND fu IS NOT NULL ORDER BY t DESC LIMIT 25", params: [ahora - 6 * 3600e3] });
+    const L = ((r[0] && r[0].results) || []).filter((l) => !(st.k && st.k["o:" + l.m] && ahora - st.k["o:" + l.m] < ESPERA.o));
+    for (const l of L) {
+      const o = await json("https://api.solflag.com/api/origen/" + l.fu);
+      if (!o || !o.fu || o.exch || !(o.resolved >= 5)) continue;
+      const tk = await json("https://api.solflag.com/api/token/" + l.m);
+      const dx = await json("https://api.dexscreener.com/tokens/v1/solana/" + l.m);
+      const p = Array.isArray(dx) && dx[0];
+      const a = avisoOrigen(Object.assign({}, l, { sym: p && p.baseToken && p.baseToken.symbol, liq: (p && p.liquidity && p.liquidity.usd) || 0, mc: (p && (p.marketCap || p.fdv)) || 0 }), tk && tk.behind, o);
+      if (a) cands.push(a);
+    }
+  } catch (e) { console.log("radar origen:", e.message); }
   const msgs = elegir(cands, st, ahora);
   const res = resumenDia(st, top, ahora); if (res) msgs.push(res);
   for (const msg of msgs) {

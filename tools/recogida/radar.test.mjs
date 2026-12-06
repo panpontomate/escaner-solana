@@ -42,3 +42,24 @@ test("elegir: tope del día, sin repetir y un aviso por token", () => {
   assert.match(r.text, /MPLX 4\.6×/); assert.match(r.text, /Alerts today:<\/b> 6/);
   assert.equal(resumenDia(st, [], Date.UTC(2026, 10, 27, 20, 30)), null);
 });
+
+test("origen (6/12): creador nuevo + dinero de una wallet detrás de muchos lanzamientos muertos; exchanges y creadores con historial fuera", async () => {
+  const { avisoOrigen, elegir, TOPE_TIPO } = await import("./radar.mjs");
+  const l = { m: "BZZFrzuQ5noe72wnhNhoeunY5RwTKRJ8uCNrjZE5pump", t: Date.UTC(2026, 11, 6, 12, 0), liq: 28416, sym: "pinkmlk", cr: "Cc3hzVnSrkDqFhBgLgVpfcWsqgyShpwgbw7NCBzRTSe5", fu: "8Sm6E4d6FxeWuh2YGiPXGPwSikT1GnvEv6GE9JBoGjWW" };
+  const B = { creator: { wallet: l.cr, resolved: 0 }, funder: { wallet: l.fu } };
+  const o = { fu: "EMXJqHznGSnSzeMyigBGQNEFw4EeaNDbj1UwaFTpp3sg", exch: null, n: 113, creadores: 53, resolved: 104, dead24: 104 };
+  const a = avisoOrigen(l, B, o);
+  assert.match(a.text, /^🧬 <b>New face, old money: \$pinkmlk<\/b>/);
+  assert.match(a.text, /funded <b>53 creators<\/b>: <b>113 launches, 104 dead within 24 h<\/b>/);
+  assert.match(a.text, /Creator <code>Cc3h…TSe5<\/code> ← funded by <code>8Sm6…oGjWW<\/code> ← funded by <code>EMXJ…Tpp3sg<\/code>|Creator <code>Cc3h…/);
+  assert.equal(a.k, "o:" + l.m);
+  assert.equal(avisoOrigen(l, B, { ...o, exch: "MoonPay Hot Wallet 2" }), null);
+  assert.equal(avisoOrigen({ ...l, liq: 5000 }, B, o), null);
+  assert.match(avisoOrigen({ ...l, liq: 0, mc: 36920 }, B, o).text, /Market cap: <b>\$37k<\/b>/);   // en la curva
+  assert.equal(avisoOrigen(l, { ...B, creator: { wallet: l.cr, resolved: 8 } }, o), null);
+  assert.equal(avisoOrigen(l, B, { ...o, dead24: 50 }), null);
+  // como mucho TOPE_TIPO.o al día
+  const st = {}, ahora = Date.UTC(2026, 11, 6, 12, 0);
+  const cands = Array.from({ length: 7 }, (_, i) => ({ k: "o:m" + i, pri: 4, m: "m" + i, resumen: "r" + i }));
+  assert.equal(elegir(cands, st, ahora).length, Math.min(TOPE_TIPO.o, 6));
+});

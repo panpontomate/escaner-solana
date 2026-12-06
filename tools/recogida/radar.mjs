@@ -7,6 +7,8 @@
 //   4 uso real   un proyecto que cobra > 300 k$ al mes cambia sus comisiones más de un 30 % en 30 días (Ecosistema)
 //   5 novedades  web caída de un proyecto (perfiles.json), hackeo nuevo (DefiLlama, campo hk), acaba de sacar token
 //   6 resumen    a las 21:00 de Madrid
+//   7 origen     (6/12) lanzamiento con ≥ 20 k$ de liquidez (o ≥ 30 k$ de capitalización en la curva) y creador nuevo, cuyo dinero viene de una wallet detrás de
+//                muchos lanzamientos muertos (/api/origen; exchanges fuera). Como mucho ORIGEN_DIA al día
 // Límites: MAX_DIA avisos al día (lo demás va al resumen) y un aviso por token y tipo (cada uno con su espera).
 // En inglés, como el canal. Hechos, nunca «scam». Publica @SolFlagBot solo con sendMessage.
 import { madrid } from "../caras/radar.mjs";
@@ -15,7 +17,10 @@ export const MAX_DIA = 6;
 export const VECES_MIN = 3, VOL_MIN = 50000, PUNTOS_MIN = 3, FEES_MIN = 300000, FEES_CAMBIO = 0.3;
 const H = 3600e3, D = 864e5;
 // cuánto se espera antes de repetir el mismo aviso (por clave)
-export const ESPERA = { b: D, v: D, u: 30 * D, w: 7 * D, hk: 365 * D, nt: 365 * D };
+export const ESPERA = { b: D, v: D, u: 30 * D, w: 7 * D, hk: 365 * D, nt: 365 * D, o: 365 * D };
+// tope al día por tipo (dentro de MAX_DIA)
+export const TOPE_TIPO = { o: 5 };
+export const ORIGEN_LIQ = 20000, ORIGEN_MC = 30000, ORIGEN_MIN = 5, ORIGEN_MUERTOS = 0.9;
 const SITE = "https://solflag.com/en/";
 const APN = { defi: "DeFi", juegos: "Games", apps: "Apps and bots", rwa: "Tokenized assets", ia: "AI", otros: "Other", meme: "Meme" };
 const APK = { DeFi: "defi", Juegos: "juegos", "Apps y bots": "apps", "Activos tokenizados": "rwa", IA: "ia", Otros: "otros", Meme: "meme" };
@@ -139,6 +144,24 @@ export function avisosDiarios(eco, perf, ahora) {
   return out;
 }
 
+// 7) origen (6/12): l = {m, t, liq, sym, cr, fu} de lanz (+ símbolo de DexScreener), behind = /api/token/<m>.behind,
+//    o = /api/origen/<fu>. Solo creador nuevo (menos de 3 lanzamientos con resultado) y dinero de una wallet que no es
+//    exchange, no está ya en la cadena y está detrás de ≥ ORIGEN_MIN lanzamientos con resultado, 9 de cada 10 muertos
+export function avisoOrigen(l, behind, o) {
+  // en la curva de Pump.fun DexScreener no da liquidez: vale la capitalización
+  if (!l || !(l.liq >= ORIGEN_LIQ || l.mc >= ORIGEN_MC) || !o || !o.fu || o.exch || !(o.resolved >= ORIGEN_MIN) || o.dead24 / o.resolved < ORIGEN_MUERTOS) return null;
+  const B = behind || {}, x = B.creator || B.payer;
+  if (x && x.resolved >= 3) return null;
+  if (["payer", "creator", "funder"].some((k) => B[k] && B[k].wallet === o.fu)) return null;
+  const cr = (x && x.wallet) || l.cr, sym = l.sym || "this token";
+  const t = [(l.sym ? "🧬 <b>New face, old money: $" + esc(l.sym) + "</b>" : "🧬 <b>New face, old money</b>"), "",
+    "The creator wallet is new, but its SOL came from a wallet that has funded <b>" + o.creadores + (o.creadores === 1 ? " creator" : " creators") + "</b>: <b>" + o.n + " launches, " + o.dead24 + " dead within 24 h</b>.", "",
+    "Creator <code>" + esc(corta(cr)) + "</code> ← funded by <code>" + esc(corta(l.fu)) + "</code> ← funded by <code>" + esc(corta(o.fu)) + "</code>", "",
+    (l.liq >= ORIGEN_LIQ ? "Liquidity: <b>" + usd(l.liq) + "</b>" : "Market cap: <b>" + usd(l.mc) + "</b>") + " · launched at " + hhmm(l.t) + " (Madrid)", "",
+    "<i>On-chain facts from the SolFlag registry, not an accusation. Not financial advice.</i>"];
+  return { k: "o:" + l.m, pri: 4, m: l.m, text: t.join("\n"), botones: [scan(l.m, l.sym)], resumen: (l.sym ? "$" + l.sym : sym) + ": new creator, money from a wallet behind " + o.n + " launches (" + o.dead24 + " dead)" };
+}
+
 // st = estado del radar (en estado.json de la recogida). Quita lo ya avisado dentro de su espera y aplica el tope del
 // día; devuelve los que se mandan. Los que no caben van al resumen (st.hoy.mas)
 export function elegir(cands, st, ahora) {
@@ -153,8 +176,10 @@ export function elegir(cands, st, ahora) {
     st.k[c.k] = ahora;
     // un aviso por token y día, aunque sea de otro tipo (salvo hackeos)
     const otro = c.m && c.pri > 0 && out.some((x) => x.m === c.m);
-    if (st.hoy.n >= MAX_DIA || otro) { st.hoy.mas.push(c.resumen); continue; }
-    st.hoy.n++; st.hoy.res.push(c.resumen); out.push(c);
+    const tipo = c.k.split(":")[0], tope = TOPE_TIPO[tipo];
+    st.hoy.t = st.hoy.t || {};
+    if (st.hoy.n >= MAX_DIA || otro || (tope && (st.hoy.t[tipo] || 0) >= tope)) { st.hoy.mas.push(c.resumen); continue; }
+    st.hoy.n++; st.hoy.t[tipo] = (st.hoy.t[tipo] || 0) + 1; st.hoy.res.push(c.resumen); out.push(c);
   }
   return out;
 }
