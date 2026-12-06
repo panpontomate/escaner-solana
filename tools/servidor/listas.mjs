@@ -4,7 +4,8 @@
 // gtl) y el Worker las sirve en /api/gt/<clave> tal cual vienen. Si la API falla, la web vuelve a GeckoTerminal.
 //
 //   nuevos   cada minuto      (Recién lanzados y la lista de nuevos)
-//   t5m t1h t6h t24h vol      cada 5 minutos (Tendencia con sus 4 plazos y Mayor volumen)
+//   t5m t1h t6h t24h  cada 5 minutos (Tendencia con sus 4 plazos)
+//   vol               cada 5 minutos, 2 minutos después (Mayor volumen): como 6.ª petición seguida daba siempre 429 (6/12)
 const GT = "https://api.geckoterminal.com/api/v2/networks/solana/";
 export const LISTAS = {
   nuevos: "new_pools?page=1&include=base_token",
@@ -19,7 +20,9 @@ const PAUSA = 6000;   // entre peticiones a GeckoTerminal: con 2,5 s la 6.ª ya 
 
 // las que tocan en este minuto
 export function tocan(minuto) {
-  return minuto % 5 === 0 ? Object.keys(LISTAS) : ["nuevos"];
+  if (minuto % 5 === 0) return ["nuevos", "t5m", "t1h", "t6h", "t24h"];
+  if (minuto % 5 === 2) return ["nuevos", "vol"];
+  return ["nuevos"];
 }
 
 export async function listas(minuto, { fetchFn = fetch, env = process.env, esperar = (ms) => new Promise((r) => setTimeout(r, ms)), log = console.log } = {}) {
