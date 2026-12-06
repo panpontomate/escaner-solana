@@ -775,6 +775,11 @@ details.pmenu.lmore>summary{background:var(--surface-2);color:var(--fg);border:1
 .wv{grid-area:v;text-align:right}
 .wv b{display:block;font-size:.95rem}
 .wv small{color:var(--muted);font-size:.76rem}
+/* 6/12: cantidad de cada token; círculo del nivel en vez de pastilla; hueco de «Banderas» para que las columnas no se corran */
+.wv .wcant{display:block;font:500 .74rem "IBM Plex Mono",monospace;color:#b9b2dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wt .wn small .lvdot{margin-left:2px}
+.wt .wp{text-align:center}
+.wa .wflx{display:none}
 .wp{grid-area:p;display:none}
 .ww{grid-area:w;font-size:.88rem;color:var(--fg);margin-top:4px}
 .ww.ok{display:none}
@@ -802,7 +807,7 @@ details.pmenu.lmore>summary{background:var(--surface-2);color:var(--fg);border:1
 @media (max-width:520px){#results.wmode .wacts{grid-template-columns:repeat(3,minmax(0,1fr))}}   /* móvil: dos filas de tres casillas */
 #results.wmode .wacts>.wconf{font-size:.62rem;letter-spacing:-.01em;padding-inline:1px}
 @media (min-width:1000px){
-  #results.wmode .wt1{grid-template-columns:34px minmax(80px,1fr) 112px 100px minmax(110px,1.8fr) auto;grid-template-areas:"av n v p w a";gap:10px}
+  #results.wmode .wt1{grid-template-columns:34px minmax(80px,1fr) 130px 28px minmax(110px,1.8fr) auto;grid-template-areas:"av n v p w a";gap:10px}
   #results.wmode .wv b{white-space:nowrap}
   #results.wmode .ww{font-size:.84rem}
   #results.wmode .wa{gap:6px}
@@ -810,6 +815,8 @@ details.pmenu.lmore>summary{background:var(--surface-2);color:var(--fg);border:1
   #results.wmode .wa .star{width:38px}
   #results.wmode .wp{display:block}
   #results.wmode .wn .pill{display:none}
+  #results.wmode .wn .lvdot{display:none}
+  #results.wmode .wa .wflx{display:inline-block;visibility:hidden}
   #results.wmode .ww{margin-top:0}
   #results.wmode .ww.ok{display:block;color:var(--muted)}
   #results.wmode .wa{margin-top:0}
@@ -2464,8 +2471,9 @@ input[type=text],input[type=number],input[type=url],textarea,select{background:r
 
 @media (min-width:1100px){
   /* filas de «Sus tokens»: token, valor, riesgo y botones en una línea; el motivo debajo */
-  #results.wview .wt1{grid-template-columns:34px minmax(0,1fr) 110px 150px auto;grid-template-areas:"av n v p a" "av w w w w";gap:4px 12px}
-  #results.wview .wp{display:block}#results.wview .wn small .pill{display:none}
+  #results.wview .wt1{grid-template-columns:34px minmax(0,1fr) 150px 28px auto;grid-template-areas:"av n v p a" "av w w w w";gap:4px 12px}
+  #results.wview .wp{display:block}#results.wview .wn small .pill,#results.wview .wn small .lvdot{display:none}
+  #results.wview .wa .wflx{display:inline-block;visibility:hidden}
   #results.wview .ww{margin-top:0;color:var(--muted)}
   /* botones en una fila de pastillas, como en la maqueta */
   #results.wview .wacts{display:flex;flex-wrap:wrap;gap:10px;max-width:none}
@@ -5037,17 +5045,19 @@ function takeHtml(c,hid){
 function wtokRow(r,L){
   var tot=state.results.reduce(function(s,x){ return s+x.valor; },0)||1;
   var risky=lvRisky(r.lvl), fav=!!lista.t[r.mint];
+  /* 6/12: cuántos tokens tiene (lo leído de la wallet), además del valor y el % */
+  var cant=state.bal&&Number(state.bal[r.mint])||0;
   var ORD={bad:0,warn:1,na:2,ok:3};
   var lh=r.lights?r.lights.slice().sort(function(a,b){ return (ORD[a.s]==null?2:ORD[a.s])-(ORD[b.s]==null?2:ORD[b.s]); }).map(function(l){
     return "<div class='lt lt-"+l.s+"'><i class='ld'></i><div><b>"+LKEYS[l.k]+" <em class='lfl'>"+esc(FLAGTXT[l.s]||"")+"</em></b><span>"+esc(l.t)+"</span></div></div>";
   }).join(""):"";
   return "<article class='tok wt lvl-"+L.cls+"'><div class='wt1'>"+tokAv(r.img,r.sym)+
-    "<div class='wn'><b>"+esc(r.sym)+"</b><small>"+(sameName(r.name,r.sym)?"":"<span class='wnm'>"+esc(r.name)+"</span>")+"<span class='pill'>"+esc(lvlLabel(r))+"</span></small></div>"+
-    "<div class='wv'><b>"+usd(r.valor)+"</b><small>"+Math.round(r.valor/tot*100)+"% of the wallet</small></div>"+
-    "<div class='wp'><span class='pill'>"+esc(lvlLabel(r))+"</span></div>"+
+    "<div class='wn'><b>"+esc(r.sym)+"</b><small>"+(sameName(r.name,r.sym)?"":"<span class='wnm'>"+esc(r.name)+"</span>")+lvDot(r)+"</small></div>"+
+    "<div class='wv'><b>"+usd(r.valor)+"</b>"+(cant>0?"<span class='wcant'>"+(cant<0.01?"<"+fmtNum(0.01):fmtNum(cant))+" "+esc(r.sym)+"</span>":"")+"<small>"+Math.round(r.valor/tot*100)+"% of the wallet</small></div>"+
+    "<div class='wp'>"+lvDot(r)+"</div>"+
     "<div class='ww"+(risky?"":" ok")+"'>"+esc(wtWhy(r))+"</div>"+
     "<div class='wa'><button class='btn small wan' type='button' data-analyze='"+esc(r.mint)+"'>Analyse</button>"+
-      (lh?"<button class='btn small ghost' type='button' data-wfl aria-expanded='false'>Flags <span aria-hidden='true'>▾</span></button>":"")+
+      (lh?"<button class='btn small ghost' type='button' data-wfl aria-expanded='false'>Flags <span aria-hidden='true'>▾</span></button>":"<button class='btn small ghost wflx' type='button' disabled tabindex='-1' aria-hidden='true'>Flags <span aria-hidden='true'>▾</span></button>")+
       "<button class='star' type='button' data-favt='"+esc(r.mint)+"' aria-pressed='"+fav+"' title='Follow this token' aria-label='Follow this token'>"+(fav?"★":"☆")+"</button></div>"+
     "</div>"+(lh?"<div class='lights wfl' hidden>"+lh+"</div>":"")+"</article>";
 }

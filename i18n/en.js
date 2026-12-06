@@ -1848,6 +1848,7 @@ export const TEXT = {
   "Lo importante": "What matters",
   "% de la wallet</small></div>": "% of the wallet</small></div>",
   "<button class='btn small ghost' type='button' data-wfl aria-expanded='false'>Banderas <span aria-hidden='true'>▾</span></button>": "<button class='btn small ghost' type='button' data-wfl aria-expanded='false'>Flags <span aria-hidden='true'>▾</span></button>",
+  "<button class='btn small ghost wflx' type='button' disabled tabindex='-1' aria-hidden='true'>Banderas <span aria-hidden='true'>▾</span></button>": "<button class='btn small ghost wflx' type='button' disabled tabindex='-1' aria-hidden='true'>Flags <span aria-hidden='true'>▾</span></button>",
   "><summary>Otros tokens · ": "><summary>Other tokens · ",
   // Mi lista y logo (31/10)
   "' title='Abrir el análisis de esta wallet'>": "' title='Open the analysis of this wallet'>",
