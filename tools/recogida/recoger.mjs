@@ -70,9 +70,10 @@ export function motivoFoto(ult, mov, dx, ops, liq0, ahora) {
 // 5/12: hasta 500 tokens con «quién la tiene». A los de siempre (fijos, Ecosistema, los más analizados) se suman
 // «extra» elegidos con nuestros datos: lanzamientos que analizó el escáner y siguen vivos (lanz), lo analizado en la web
 // en 30 días (pedidos), los que tienen nota estos días (notas) y las listas de GeckoTerminal que ya guarda el recolector
-// (gtl). Entra si ahora tiene ≥ 50 k$ de liquidez o ≥ 100 k$ de volumen en 24 h (DexScreener, gratis) y sale a los 3
+// (gtl) y, desde el 6/12, los lanzamientos de las últimas 24 h aún sin resultado (lanz). Entra si ahora tiene ≥ 25 k$ de
+// liquidez o ≥ 50 k$ de volumen en 24 h (6/12; antes 50 k$ / 100 k$: llegaba a ~330 de 500) (DexScreener, gratis) y sale a los 3
 // días sin cumplirlo. Los extra solo llevan la foto de cada hora: ni operaciones de GeckoTerminal, ni webhook, ni Radar.
-export const TOTAL_MAX = 500, EXTRA_LIQ = 50000, EXTRA_VOL = 100000, EXTRA_DIAS = 3, EXTRA_CADA = 3600e3;
+export const TOTAL_MAX = 500, EXTRA_LIQ = 25000, EXTRA_VOL = 50000, EXTRA_DIAS = 3, EXTRA_CADA = 3600e3;
 export const cumpleExtra = (p) => !!p && ((p.liq || 0) >= EXTRA_LIQ || ((p.vol && p.vol.h24) || 0) >= EXTRA_VOL);
 // visto = { mint: última vez que cumplió }, P = pools() de los candidatos, base = mints que ya se siguen
 export function eligeExtra(visto, P, base, ahora, max) {
@@ -89,6 +90,7 @@ export function mintsDeGt(j) {
 async function candidatosExtra(ahora) {
   const set = new Set(), q = async (sql, params) => { try { const r = await d1({ sql, params }); return (r[0] && r[0].results) || []; } catch (e) { console.log("extra:", e.message); return []; } };
   for (const r of await q("SELECT m FROM lanz WHERE dead24 = 0")) set.add(r.m);
+  for (const r of await q("SELECT m FROM lanz WHERE dead24 IS NULL AND t > ?", [ahora - 864e5])) set.add(r.m);
   for (const r of await q("SELECT m FROM pedidos WHERE t1 > ?", [ahora - 30 * 864e5])) set.add(r.m);
   for (const r of await q("SELECT DISTINCT m FROM notas WHERE dia >= ?", [new Date(ahora - 3 * 864e5).toISOString().slice(0, 10)])) set.add(r.m);
   for (const r of await q("SELECT j FROM gtl")) { try { for (const m of mintsDeGt(JSON.parse(r.j))) set.add(m); } catch {} }

@@ -46,10 +46,10 @@ test("avisosMovs (5/12): ballena al momento a exchange, con repetición; sin inf
   assert.match(c[0].text, /sent <b>24\.3M STONK<\/b> \(3\.9% of the supply, about <b>\$841k<\/b>\) to <b>Gate<\/b> in 2 moves in a row/);
   assert.match(c[0].text, /🔁 <b>Not the first time:<\/b> on 1 Dec/);
 });
-test("extra (5/12): entra con 50 k$ de liquidez o 100 k$ de volumen y sale a los 3 días sin cumplirlo", () => {
-  assert.equal(cumpleExtra({ liq: 60000, vol: { h24: 0 } }), true);
-  assert.equal(cumpleExtra({ liq: 1000, vol: { h24: 150000 } }), true);
-  assert.equal(cumpleExtra({ liq: 1000, vol: { h24: 5000 } }), false);
+test("extra (6/12): entra con 25 k$ de liquidez o 50 k$ de volumen y sale a los 3 días sin cumplirlo", () => {
+  assert.equal(cumpleExtra({ liq: 30000, vol: { h24: 0 } }), true);
+  assert.equal(cumpleExtra({ liq: 1000, vol: { h24: 60000 } }), true);
+  assert.equal(cumpleExtra({ liq: 20000, vol: { h24: 40000 } }), false);
   const visto = { viejo: T - 4 * 864e5, ayer: T - 864e5, base: T };
   const P = { a: { liq: 9e4, vol: { h24: 2e5 } }, b: { liq: 6e4, vol: { h24: 9e5 } }, c: { liq: 10, vol: { h24: 10 } } };
   const l = eligeExtra(visto, P, new Set(["base"]), T, 10);
