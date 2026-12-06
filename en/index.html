@@ -6473,8 +6473,14 @@ async function pnLoad(){
   pnVol(); pnImi();
   PN.run=false; pnChips();
 }
+/* 6/12: con todo:true (registro ligero con 5.000 resultados o más), el «1 de N» vivo a las 24 h sale de TODAS las
+   creaciones, no solo de las analizadas (decidido 5/12); el total analizado sigue del índice */
+function pnTodo(){
+  var t=PN.L&&PN.L.todo&&PN.L.total;
+  if(t&&t.con>t.muertos) $("#snv").textContent="1 in "+Math.round(t.con/(t.con-t.muertos));
+}
 function pnNums(d,L){
-  var t=L&&L.total;
+  var t=L&&L.total; PN.L=L;
   /* 5/12: «vivos a las 24 h» y el total salen del registro (indice.json, como /acierto/) en loadDatos; aquí solo los nacidos */
   if(d) $("#snh").textContent=pnNum(d.nacidosHora);
   $("#snl").href=LACIERTO; $("#snum").hidden=!d; loadDatos();
@@ -6629,7 +6635,7 @@ function loadDatos(){
     $("#sdtxt").innerHTML="<b>"+n.toLocaleString("en-US")+"</b> new tokens analyzed when first seen. <b>"+pt+"%</b> are dead within a day."+
       " Still alive after 24 h: <b>"+(h24-d24).toLocaleString("en-US")+" of "+h24.toLocaleString("en-US")+"</b>."+" <a href='/en/accuracy/'>See data and accuracy</a>";
     /* 5/12: el bloque de abajo ya no sale; sus cifras van arriba, en las tres del Escáner */
-    $("#snv").textContent="1 in "+Math.round(h24/Math.max(1,h24-d24)); $("#sna").textContent=n.toLocaleString("en-US");
+    $("#snv").textContent="1 in "+Math.round(h24/Math.max(1,h24-d24)); $("#sna").textContent=n.toLocaleString("en-US"); pnTodo();
     sdatos.ok=true; paintCinta();
     // portada: las mismas cifras en grande
     var pct=function(a,b){ var v=100*a/b; return (a<b&&v>99.9?99.9:v).toFixed(1)+"%"; }, dm=/^\d{4}-(\d{2})-(\d{2})$/.exec(d0);
