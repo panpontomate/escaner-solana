@@ -1437,6 +1437,40 @@ body.scanp #form .eyebrow{margin-bottom:8px}
 #whobox .hc.g{border-left-color:var(--bajo);background:rgba(74,222,128,.07)}
 #whobox .hc b{color:var(--fg)}
 #whobox .hc small{display:block;color:var(--muted);margin-top:5px;font-size:12.5px;line-height:1.45}
+/* Origen de las wallets (6/12): la wallet que dio los fondos a la que dio los fondos, y de dónde sacaron el SOL las 20 mayores */
+#whobox .whr.og3 .role{color:#ff8a8a}
+#whobox .hc .og-l{display:block;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,107,107,.2)}
+#whobox .hc>.og-l:first-child{margin-top:0;padding-top:0;border-top:0}
+@media (min-width:1100px){
+  #results.tview:not(.wview) #t-who.ancho{grid-column:1/-1!important;order:3}
+  #results.tview.whoancho:not(.wview) .tc2{grid-row:span 1}
+  #results.tview.whoancho:not(.wview) #list{align-self:stretch;flex-direction:column}
+  #results.tview.whoancho:not(.wview) #list>.tok{flex:1 1 auto}
+  #t-who.ancho #whobox .who{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:34px;align-items:stretch}
+  #t-who.ancho #whobox .who .whr{position:relative;margin:0;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;align-items:start}
+  #t-who.ancho #whobox .who .whr>.btn{grid-column:1/-1;justify-self:start;align-self:end;margin-top:8px}
+  #t-who.ancho #whobox .who .whr+.whr::before{content:"←";position:absolute;left:-26px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:20px}
+}
+#whh .og-al{border-left:3px solid var(--alto);background:rgba(255,107,107,.07);padding:9px 13px;border-radius:0 10px 10px 0;margin:10px 0 12px;font-size:.92rem}
+#whh .og-ok{border-left:3px solid var(--bajo);background:rgba(74,222,128,.07);padding:9px 13px;border-radius:0 10px 10px 0;margin:10px 0 12px;font-size:.92rem}
+#whh .og-al b,#whh .og-ok b{color:var(--fg)}
+#whh .og-ch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+#whh .og-ch span{border:1px solid rgba(196,181,253,.3);border-radius:99px;padding:3px 11px;font-size:.84rem;color:var(--muted)}
+#whh .og-ch b{color:var(--fg);font-family:'IBM Plex Mono',monospace;font-weight:600}
+#whh .og-ch .x{border-color:rgba(142,197,207,.45)}#whh .og-ch .g{border-color:rgba(255,107,107,.5);color:#ff8a8a}
+#whh .og-t{width:100%;max-width:640px;border-collapse:collapse;font-size:.86rem}
+#whh .og-t td{padding:6px 8px;border-top:1px solid rgba(196,181,253,.14)}
+#whh .og-t td:nth-child(1){color:var(--muted);width:28px}
+#whh .og-t td:nth-child(3){text-align:right;font-family:'IBM Plex Mono',monospace}
+#whh .og-t .og-w{all:unset;cursor:pointer;font-family:'IBM Plex Mono',monospace;color:var(--fg)}
+#whh .og-t .og-w:hover,#whh .og-t .og-w:focus-visible{color:#8ec5cf;text-decoration:underline}
+#whh .og-t .tg{display:inline-block;border:1px solid rgba(142,197,207,.4);color:#8ec5cf;border-radius:99px;padding:0 8px;font-size:.76rem}
+#whh .og-t .tg.g{border-color:rgba(255,107,107,.5);color:#ff8a8a}
+#whh .og-t .nd{color:var(--muted)}
+#whh .og-t tr.og-mas-f{display:none}#whh .og.abierto .og-t tr.og-mas-f{display:table-row}
+#whh .og-mas{all:unset;cursor:pointer;display:inline-block;margin-top:8px;color:#8ec5cf;font-weight:600;font-size:.86rem}
+#whh .og-src{margin:8px 0 0;font-size:.76rem;color:var(--muted)}
+@media (max-width:700px){#whh .og-t td:nth-child(1){display:none}}
 @media (min-width:1100px){
   .wrap.tv-wide{max-width:1380px}
   #results.tview{grid-template-columns:minmax(380px,460px) minmax(0,1fr);gap:20px;max-width:1380px}
@@ -5233,8 +5267,46 @@ function whhLoad(r){
   var box=$("#whh"); if(!box) return; box.innerHTML="";
   fetch(API+"ballenas/"+r.mint).then(function(x){ return x.ok?x.json():null; }).then(function(d){
     if(state.token!==r||!d) return; var b=$("#whh"); if(b) b.innerHTML=whhHtml(d);
+    if(d.seguido) ogTopLoad(r);
   }).catch(function(){});
 }
+// De dónde sacaron el SOL las 20 mayores (6/12, /api/origen-top; solo tokens que seguimos): grupo = 2 o más con el mismo
+// financiador que no es un exchange (nuestra lista y los nombres de Helius)
+function ogTopLoad(r){
+  fetch(API+"origen-top/"+r.mint).then(function(x){ return x.ok?x.json():null; }).then(function(o){
+    var b=$("#whog"); if(state.token!==r||!o||!b) return;
+    if((o.filas||[]).filter(function(f){ return f[2]==="w"; }).length<2) return;   // solo pools o una wallet: no hay nada que comparar
+    b.innerHTML=ogTopHtml(o); b.hidden=false;
+  }).catch(function(){});
+}
+function ogTopHtml(o){
+  var G=o.grupos||[], E=o.exch||[], F=o.filas||[], gk={};
+  G.forEach(function(g,i){ gk[g.fu]=i+1; });
+  var h="<h3 class='whh-k'>"+"Where their SOL came from"+" <small>"+"who sent the first SOL to each of the 20 largest"+"</small></h3>";
+  if(G.length) h+=G.map(function(g){ return "<p class='og-al'><b>"+"{n} of the 20 largest were funded by the same wallet: together {p}.".replace("{n}",g.n).replace("{p}",whPc(g.pct))+"</b> "+
+    "It is {w}. It may be one person with their tokens spread across several wallets.".replace("{w}",short(g.fu)+(g.nm?" ("+g.nm+")":""))+"</p>"; }).join("");
+  else h+="<p class='og-ok'><b>"+"None share who funded them"+"</b>"+(E.length?", "+"except exchanges (that is normal: many people buy on an exchange and withdraw to their wallet).":".")+"</p>";
+  var ch=G.map(function(g,i){ return "<span class='g'>"+"group {k}".replace("{k}",i+1)+" <b>"+g.n+"</b> · "+whPc(g.pct)+"</span>"; })
+    .concat(E.map(function(x){ return "<span class='x'>"+esc(x.n)+" <b>"+x.c+"</b> · "+whPc(x.pct)+"</span>"; }));
+  if(o.distintas) ch.push("<span>"+"different wallets"+" <b>"+o.distintas+"</b></span>");
+  if(o.programas) ch.push("<span>"+"programs"+" <b>"+o.programas+"</b></span>");
+  if(o.sin) ch.push("<span>"+"no data"+" <b>"+o.sin+"</b></span>");
+  h+="<p class='og-ch'>"+ch.join("")+"</p>";
+  var de=function(f){
+    if(f[2]==="p") return "<span class='nd'>"+"program (pool, lock…)"+"</span>";
+    if(!f[3]) return "<span class='nd'>"+"no incoming SOL"+"</span>";
+    if(f[4]) return "← <span class='tg'>"+esc(f[4])+"</span>";
+    if(gk[f[3]]) return "← <span class='tg g'>"+"group {k}".replace("{k}",gk[f[3]])+"</span> <span class='nd'>"+esc(short(f[3]))+"</span>";
+    return "← <span class='nd'>"+esc(short(f[3]))+"</span>";
+  };
+  h+="<table class='og-t'>"+F.map(function(f,i){ return "<tr"+(i>=6?" class='og-mas-f'":"")+"><td>"+(i+1)+"</td><td>"+(f[2]==="p"?"<span class='nd'>"+esc(short(f[0]))+"</span>":"<button type='button' class='og-w' data-analyze='"+esc(f[0])+"'>"+esc(short(f[0]))+"</button>")+"</td><td>"+whPc(f[1])+"</td><td>"+de(f)+"</td></tr>"; }).join("")+"</table>";
+  if(F.length>6) h+="<button type='button' class='og-mas' data-ogmas='1'>"+"See all {n} ›".replace("{n}",F.length)+"</button>";
+  return h+"<p class='og-src'>"+"The first SOL transfer each wallet received, checked on-chain by SolFlag. Exchanges: our hand-checked list and Helius names. These are facts, not accusations."+"</p>";
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-ogmas]"); if(!b) return;
+  var o=b.closest(".og"); if(!o) return; o.classList.toggle("abierto"); b.textContent=o.classList.contains("abierto")?"See less ‹":"See all {n} ›".replace("{n}",o.querySelectorAll(".og-t tr").length);
+});
 function whhCuando(t){ return new Date(t).toDateString()===new Date().toDateString()?"Today at {h}".replace("{h}",ftime(t)):fdate(t)+" "+ftime(t); }
 function whhAviso(a,d){
   var t=a[0],k=a[1],w=a[2],de=a[3],ya=a[4],xn=a[6],tok=a[7],pr=a[8];
@@ -5318,7 +5390,8 @@ function whhHtml(d){
   var resto=Math.max(0,100-z[2]-(z[6]||0)-z[3]-z[4]);
   out+="<div class='whh-b'><h3 class='whh-k'>"+"Who holds it now"+" <small>"+"the 20 largest accounts, by owner"+"</small></h3>"+
     "<span class='whh-bar'><i class='w' style='width:"+z[2]+"%'></i><i class='j' style='width:"+(z[6]||0)+"%'></i><i class='x' style='width:"+z[3]+"%'></i><i class='p' style='width:"+z[4]+"%'></i><i class='r' style='width:"+resto+"%'></i></span>"+
-    "<p class='whh-ley'><span><i class='w'></i>"+"10 largest wallets {p}".replace("{p}",whPc(z[2]))+"</span>"+(z[6]>0?"<span><i class='j'></i>"+"the project {p}".replace("{p}",whPc(z[6]))+"</span>":"")+"<span><i class='x'></i>"+"exchanges {p}".replace("{p}",whPc(z[3]))+"</span><span><i class='p'></i>"+"programs {p}".replace("{p}",whPc(z[4]))+"</span><span><i class='r'></i>"+"the rest"+"</span></p></div>";
+    "<p class='whh-ley'><span><i class='w'></i>"+"10 largest wallets {p}".replace("{p}",whPc(z[2]))+"</span>"+(z[6]>0?"<span><i class='j'></i>"+"the project {p}".replace("{p}",whPc(z[6]))+"</span>":"")+"<span><i class='x'></i>"+"exchanges {p}".replace("{p}",whPc(z[3]))+"</span><span><i class='p'></i>"+"programs {p}".replace("{p}",whPc(z[4]))+"</span><span><i class='r'></i>"+"the rest"+"</span></p></div>"+
+    "<div class='whh-b og' id='whog' hidden></div>";
   // 4) operaciones grandes de 24 h
   var O=d.ops, co=0, ve=0; O.forEach(function(o){ if(o[1]) ve+=o[2]; else co+=o[2]; });
   out+="<div class='whh-b'><h3 class='whh-k'>"+"Large trades"+" <small>"+"over $1,000 · last 24 h"+"</small></h3>"+
@@ -5493,7 +5566,39 @@ async function loadWho(mint){
   }else if(who[mint]==="loading") return;
   var b=box(); if(!b) return;
   b.innerHTML=whoHtml(who[mint],state.token);
-  if(who[mint]&&who[mint].behind) hcSerie(who[mint].behind);
+  whoAncho();
+  if(who[mint]&&who[mint].behind){ hcSerie(who[mint].behind); origenLoad(mint,who[mint].behind); }
+}
+// Con 2 wallets o más, «Quién está detrás» va a todo el ancho en el ordenador con las wallets en fila (6/12): si no,
+// la columna izquierda crece más que la gráfica y deja un hueco
+function whoAncho(){
+  var n=document.querySelectorAll("#whobox .who .whr").length, s=$("#t-who"), r=$("#results");
+  if(s) s.classList.toggle("ancho",n>=2); if(r) r.classList.toggle("whoancho",n>=2);
+}
+// Origen (6/12): la wallet que dio los fondos al creador, ¿de quién recibió ella el SOL? (/api/origen; la API lo
+// calcula una vez en la cadena y lo guarda). Solo si esa otra ha dado fondos a 3 lanzamientos o más y no es un exchange
+var origenC={};
+async function origenLoad(mint,B){
+  var f=B&&B.funder&&B.funder.wallet; if(!f) return;
+  var o=origenC[f];
+  if(o===undefined){ origenC[f]=null; o=await fetch(API+"origen/"+f).then(function(x){ return x.ok?x.json():null; }).catch(function(){ return null; }); origenC[f]=o; }
+  if(!o||!o.fu||o.exch||!(o.n>=3)||!state.token||state.token.mint!==mint) return;
+  if([B.payer,B.creator,B.funder].some(function(x){ return x&&x.wallet===o.fu; })) return;
+  var who=document.querySelector("#whobox .who"); if(!who||who.querySelector(".og3")) return;
+  var fr=o.resolved?o.dead24/o.resolved:0, cls=o.resolved>=3&&fr>=0.9?" r":(o.resolved&&fr>=0.5?" y":"");
+  var txt=(o.creadores===1?"Funded 1 creator":"Funded {c} creators".replace("{c}",o.creadores))+" · "+"{n} launches".replace("{n}",o.n)+" · "+(o.dead24===1?"1 dead at 24 h":"{d} dead at 24 h".replace("{d}",o.dead24));
+  who.insertAdjacentHTML("beforeend","<div class='whr og3"+cls+"'>"+tokAv("",o.fu)+
+    "<div style='min-width:0'><span class='role'>"+"And that one was funded by"+"</span>"+
+    "<b class='mono wk' tabindex='0' data-wk='"+esc(o.fu)+"'>"+esc(short(o.fu))+"</b><small>"+esc(txt)+"</small>"+(o.resolved?"<div class='wbar'><i style='width:"+Math.round(fr*100)+"%'></i></div>":"")+"</div>"+
+    "<button type='button' class='btn small ghost' data-analyze='"+esc(o.fu)+"'>"+"See this wallet"+"</button></div>");
+  whoAncho();
+  if(!(o.resolved>=5&&fr>=0.9)) return;
+  var frase=" the wallet that funded it got its SOL from {w}, which has funded {c} creators: {n} launches, {d} dead at 24 h.".replace("{w}",short(o.fu)).replace("{c}",o.creadores).replace("{n}",o.n).replace("{d}",o.dead24);
+  var hc=document.querySelector("#whobox .hc"), sm=hc&&hc.querySelector("small");
+  if(hc&&sm) sm.insertAdjacentHTML("beforebegin","<span class='og-l'><b>"+"And the money goes further back:"+"</b>"+esc(frase)+"</span>");
+  else document.querySelector("#whobox").insertAdjacentHTML("afterbegin","<div class='hc'><span class='og-l'><b>"+"The money goes further back:"+"</b>"+esc(frase)+"</span></div>");
+  var li="<li class='ogs'><i style='background:var(--alto)'></i>"+esc("The money comes from a wallet behind {n} launches ({d} dead)".replace("{n}",o.n).replace("{d}",o.dead24))+"</li>";
+  document.querySelectorAll("ul.bp").forEach(function(ul){ if(!ul.querySelector(".ogs")) ul.insertAdjacentHTML("afterbegin",li); });
 }
 // grupos de wallets conectadas por envíos de SOL (base de wallets, 14/11): solo vienen los de 5 lanzamientos o más
 function eqOf(a){ var b=wbase.data, w=b&&b.wallets&&b.wallets[a]; return w&&w.eq&&b.equipos&&b.equipos[w.eq]||null; }

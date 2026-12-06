@@ -38,6 +38,7 @@ import { ficha, HOST as FICHA_HOST } from "./ficha.js";
 import { acciones } from "./acciones.js";
 import { cotiza } from "./cotiza.js";
 import { apoya } from "./apoya.js";
+import { origenDe, origenTop } from "./origen.js";
 import { recibir as hookRecibir, sincronizar as hookSincronizar, movimientos, esExch, recientes as hookRecientes, pro as hookPro, radar as hookRadar } from "./movs.js";
 import { obtener as selloObtener, vuelta as selloVuelta, selloSVG, info as selloInfo } from "./sello.js";
 
@@ -402,7 +403,7 @@ export function rpcValido(q) {
 // esquivan cambiando de IP; este cuenta el total del día en D1 (tabla gasto) y al pasarlo esas rutas dan 429 hasta
 // el día siguiente (UTC). COSTE = créditos aproximados por petición. Si D1 falla, no se corta nada.
 export const TOPE_DIA = 10000;
-export const COSTE = { rpc: 1, top: 1, logo: 10, apoya: 12, ventas: 10, caida: 10, sello: 5 };
+export const COSTE = { rpc: 1, top: 1, logo: 10, apoya: 12, ventas: 10, caida: 10, sello: 5, origen: 5, origenTop: 100 };
 export async function presupuesto(db, coste, ahora) {
   if (!db) return true;
   try {
@@ -539,6 +540,30 @@ export async function handle(req, env) {
     if (!ADDR.test(p[3])) return fail(400, "not a Solana address");
     try { const res = json(await ballenas(env.DB, p[3], Date.now())); res.headers.set("cache-control", "public, max-age=300"); return res; }
     catch (e) { return fail(503, "database unavailable"); }
+  }
+  // Origen de las wallets (6/12, origen.js): quién le dio los fondos a una wallet (se calcula una vez y se guarda)
+  if (p.length === 4 && p[1] === "api" && p[2] === "origen") {
+    if (!ADDR.test(p[3])) return fail(400, "not a Solana address");
+    if (!(await limiteCaro(req, env))) return fail(429, "too many requests");
+    if (!(await presupuesto(env.DB, COSTE.origen, Date.now()))) return sinPresupuesto();
+    try {
+      const o = await origenDe(env, p[3], fetch, Date.now());
+      if (!o) return fail(503, "rpc unavailable");
+      const res = json(Object.assign({ v: V }, o)); res.headers.set("cache-control", "public, max-age=3600"); return res;
+    } catch (e) { return fail(503, "unavailable"); }
+  }
+  // De dónde sacaron el SOL las 20 mayores cuentas (6/12): solo los tokens que sigue la recogida (tabla quien)
+  if (p.length === 4 && p[1] === "api" && p[2] === "origen-top") {
+    if (!ADDR.test(p[3])) return fail(400, "not a Solana address");
+    try {
+      const sig = await env.DB.prepare("SELECT 1 AS s FROM quien WHERE m = ?").bind(p[3]).first();
+      if (!sig) return fail(404, "not followed");
+      if (!(await limiteCaro(req, env))) return fail(429, "too many requests");
+      if (!(await presupuesto(env.DB, COSTE.origenTop, Date.now()))) return sinPresupuesto();
+      const o = await origenTop(env, p[3], fetch, Date.now());
+      if (!o) return fail(503, "rpc unavailable");
+      const res = json(Object.assign({ v: V }, o)); res.headers.set("cache-control", "public, max-age=21600"); return res;
+    } catch (e) { return fail(503, "unavailable"); }
   }
   // total de tokens de cada día (2/12, «Comparar»): una hora en la caché (se guarda una vez al día)
   if (p.length === 4 && p[1] === "api" && p[2] === "emision") {
