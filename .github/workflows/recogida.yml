@@ -3,9 +3,9 @@
 # Va a su propia rama «recogida» (un archivo por día), así no llena main de commits ni toca los datos de la web.
 # Si GitHub se salta ejecuciones, la siguiente recoge las operaciones grandes desde la última vista (hasta 300).
 name: recogida
+# 6/12: SIN horario: desde el 5/12 la recogida va en Bot-Hosting (tools/servidor/recolector.mjs). Este horario se quedó
+# puesto y las dos subían a la vez a la rama «recogida»: la copia de Bot-Hosting se quedó a medio fusionar y dejó de recoger.
 on:
-  schedule:
-    - cron: "3,18,33,48 * * * *"
   workflow_dispatch:
 permissions:
   contents: write

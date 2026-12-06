@@ -61,7 +61,9 @@ async function ramaAlDia(dir, rama) {
     await git(dir, ["config", "user.email", "recolector@solflag.com"]);
   }
   if ((await git(dir, ["fetch", "-q", "--depth", "1", "origin", rama])) !== 0) return false;
-  return (await git(dir, ["checkout", "-q", "-B", rama, "FETCH_HEAD"])) === 0 && (await git(dir, ["reset", "-q", "--hard", "FETCH_HEAD"])) === 0;
+  // 6/12: si una subida se quedó a medio rebase o fusión (otro subió a la vez), se deshace: manda lo que hay en GitHub
+  for (const a of [["rebase", "--abort"], ["merge", "--abort"]]) await git(dir, a, MIN);
+  return (await git(dir, ["checkout", "-q", "-f", "-B", rama, "FETCH_HEAD"])) === 0 && (await git(dir, ["reset", "-q", "--hard", "FETCH_HEAD"])) === 0;
 }
 // sube lo cambiado; si otro subió antes, reintenta encima (como el «git pull --rebase» de los workflows)
 async function subir(dir, rama, mensaje) {
@@ -72,7 +74,7 @@ async function subir(dir, rama, mensaje) {
   for (let i = 0; i < 3; i++) {
     if ((await git(dir, ["push", "-q", "origin", "HEAD:" + rama])) === 0) return true;
     await git(dir, ["fetch", "-q", "--depth", "20", "origin", rama]);
-    await git(dir, ["rebase", "-q", "FETCH_HEAD"]);
+    if ((await git(dir, ["rebase", "-q", "FETCH_HEAD"])) !== 0) { await git(dir, ["rebase", "--abort"]); break; }
   }
   log("✖ no se pudo subir", rama);
   return false;
