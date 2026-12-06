@@ -87,6 +87,21 @@ export const KNOWN_WALLETS = {
   "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa": { n: "Wintermute", t: "market_maker" },
   "44P5Ct5JkPz76Rs2K6juC65zXMpFRDrHatxcASJ4Dyra": { n: "Wintermute", t: "market_maker" },
   "5sTQ5ih7xtctBhMXHr3f1aWdaXazWrWfoehqWdqWnTFP": { n: "Wintermute", t: "market_maker" },
+  // 6 Dec 2026: funders of many new creators, labelled «Centralized Exchange» by Helius (batch-identity); without them
+  // a hot wallet that pays out to thousands of users looked like one wallet behind hundreds of dead launches
+  "5ndLnEYqSFiA5yUFHo6LVZ1eWc6Rhh11K5CfJNkoHEPs": { n: "FixedFloat", t: "exchange" },
+  "EjtCjDWj3HyL1a4dRritZLTtZrwvD3E1AAzp6evMUmVB": { n: "Indodax", t: "exchange" },
+  "9obNtb5GyUegcs3a1CbBkLuc5hEWynWfJC6gjz5uWQkE": { n: "Coinbase", t: "exchange" },
+  "D89hHJT5Aqyx1trP6EnGY9jJUB3whgnq3aUvvCqedvzf": { n: "Coinbase", t: "exchange" },
+  "DPqsobysNf5iA9w7zrQM8HLzCKZEDMkZsWbiidsAt1xo": { n: "Coinbase", t: "exchange" },
+  "5g7yNHyGLJ7fiQ9SN9mf47opDnMjc585kqXWt6d7aBWs": { n: "Coinbase", t: "exchange" },
+  "Cc3bpPzUvgAzdW9Nv7dUQ8cpap8Xa7ujJgLdpqGrTCu6": { n: "MoonPay", t: "exchange" },
+  "5F1seMKUqSNhv45f6FhB2cFmgJbk8U1avJw7M6TexUq1": { n: "MoonPay", t: "exchange" },
+  "HFWv1riXSRJ3nVnnLZ9xi1K4r3zppRvcfVuiAGqAA8Y6": { n: "Gemini", t: "exchange" },
+  "5z7gxL5u4jCW9D6acu28LEw4RKTiBSG1EmXbtCX7efg2": { n: "Revolut", t: "exchange" },
+  "EfwJn8cXCYhcGrsavxWSDbUFHPrCK9gvdCr6AVywFBPg": { n: "KuCoin", t: "exchange" },
+  "iGdFcQoyR2MwbXMHQskhmNsqddZ6rinsipHc4TNSdwu": { n: "Bybit", t: "exchange" },
+  "DwdrYTtTWHfnfJBiN2RH6EgPbquDQLjZTfTwpykPEq1g": { n: "Robinhood", t: "exchange" },
   "7sMiW38oLg5q9SKNoyPaH2Ee1VhpGdMCDrC4Lo4uLBBE": { n: "Wintermute", t: "market_maker" },
   // DWF Labs: its own disclosure of its Solana buying wallet (Andrei Grachev on X, 6 May 2025)
   "HwDkuDCUipJHHKodBBCjffFvrjhmd4iVVh7fq25fShvt": { n: "DWF Labs", t: "market_maker" },

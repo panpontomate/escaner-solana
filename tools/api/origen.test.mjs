@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { fuente, agrupar, primeraEntrada, exchDe } from "./origen.js";
 
-const W = "4j9kCRiUzPJ954qh8MQV4idnJB2HQ4daaNn4R6SrTBpL", A = "4ugDhHJ8XDXAeABmrNmGffFaLbJb9BkPyiFGVSV9ocwo", B = "iGdFcQoyR2MwbXMHQskhmNsqddZ6rinsipHc4TNSdwu";
+const W = "4j9kCRiUzPJ954qh8MQV4idnJB2HQ4daaNn4R6SrTBpL", A = "4ugDhHJ8XDXAeABmrNmGffFaLbJb9BkPyiFGVSV9ocwo", B = "FDxaiUrehsJqqmB3mBUb1E81QJQWKvvX82XZRV3nGtrW";
 const BINANCE = "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9";
 const sys = (type, info) => ({ program: "system", parsed: { type, info } });
 const tx = (ins, inner) => ({ transaction: { message: { instructions: ins } }, meta: { innerInstructions: inner || [] } });

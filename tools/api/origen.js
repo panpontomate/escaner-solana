@@ -111,7 +111,8 @@ export async function origenes(env, ws, fetchFn, ahora, gasto) {
   return out;
 }
 
-const esCex = (x) => !!x && /exchange/i.test(x.cat || "");
+// exchanges, y también puentes (Relay Solver) y cuentas de spam: no son una persona detrás de lanzamientos (6/12)
+const esCex = (x) => !!x && /exchange|bridge|spam/i.test(x.cat || "");
 
 // lo que ha hecho una wallet como financiadora en el registro (todos sus lanzamientos, no solo los de antes)
 export async function comoFinanciador(db, w) {
