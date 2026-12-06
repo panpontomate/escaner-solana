@@ -111,6 +111,8 @@ export async function origenes(env, ws, fetchFn, ahora, gasto) {
   return out;
 }
 
+const esCex = (x) => !!x && /exchange/i.test(x.cat || "");
+
 // lo que ha hecho una wallet como financiadora en el registro (todos sus lanzamientos, no solo los de antes)
 export async function comoFinanciador(db, w) {
   const r = await db.prepare("SELECT COUNT(*) AS n, COUNT(DISTINCT cr) AS cr, SUM(dead24 IS NOT NULL) AS resolved, SUM(dead24 = 1) AS dead24 FROM lanz WHERE fu = ?").bind(w).first() || {};
@@ -124,8 +126,12 @@ export async function origenDe(env, w, fetchFn, ahora) {
   const fu = o[w];
   if (fu === undefined) return null;                       // el RPC no contestó: no se guarda en la caché
   if (!fu) return { w: w, fu: null };
-  const ex = exchDe(fu);
-  return Object.assign({ w: w, fu: fu, exch: ex }, ex ? {} : await comoFinanciador(env.DB, fu));
+  let ex = exchDe(fu);
+  const f = ex ? null : await comoFinanciador(env.DB, fu);
+  // 6/12: muchos «financiadores en serie» son exchanges que no están en la lista del motor (MoonPay, Coinbase,
+  // FixedFloat, Gemini…): con 3 lanzamientos o más se pregunta su nombre a Helius (se guarda) antes de señalarla
+  if (f && f.n >= 3) { const nm = (await nombres(env, [fu], fetchFn, ahora))[fu]; if (esCex(nm)) ex = nm.nm; }
+  return Object.assign({ w: w, fu: fu, exch: ex }, ex ? {} : f);
 }
 
 // nombres de Helius de unas pocas direcciones (batch-identity, 100 créditos por petición), guardados en D1
@@ -145,7 +151,6 @@ export async function nombres(env, ws, fetchFn, ahora) {
   try { await db.prepare("INSERT INTO gastoh (d, p, m, n, c) VALUES (?, 'origen', 'identity', 1, 100) ON CONFLICT(d, p, m) DO UPDATE SET n = n + 1, c = c + 100").bind(new Date(ahora).toISOString().slice(0, 10)).run(); } catch (e) { /* */ }
   return out;
 }
-const esCex = (x) => !!x && /exchange/i.test(x.cat || "");
 
 // Reparto: filas [{w, pct, tipo 'w' wallet | 'p' programa, fu}] → resumen de exchanges y grupos (sin exchanges)
 export function agrupar(filas, nom) {
